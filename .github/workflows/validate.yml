@@ -228,7 +228,10 @@ jobs:
               tail = @(Get-Content -LiteralPath $_.FullName -Tail 2000)
             }
           })
-          ConvertTo-Json -InputObject $Snapshots -Depth 5 | Set-Content -Encoding utf8 (Join-Path $Diagnostics 'native-logs-after-tests.json')
+          # Normalize the hosted Windows account in JSON, including its DOS short name.
+          $Payload = ConvertTo-Json -InputObject $Snapshots -Depth 5
+          $Payload = $Payload -replace '(?i)\b[A-Z]:[\\/]+Users[\\/]+(?:runneradmin|runner~1)(?=[\\/])', '%RUNNER_PROFILE%'
+          $Payload | Set-Content -Encoding utf8 (Join-Path $Diagnostics 'native-logs-after-tests.json')
       - name: Check diagnostic files before upload
         id: diagnostics
         if: always()

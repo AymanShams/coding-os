@@ -1,5 +1,5 @@
 {
-  "aggregate_sha256": "8cf2f5d826cadf2aca61140c4ee122a07aa1007af51225c571515f7a339390c6",
+  "aggregate_sha256": "e7ce055be821d00eb646fc3e82e40e04a7ae749603a95631d33cd3a228398bce",
   "entries": [
     {
       "path": ".agents/skills/ai-coding-discipline/SKILL.md",
@@ -2188,8 +2188,8 @@
     },
     {
       "path": ".github/workflows/validate.yml",
-      "sha256": "8bc44c998e5a089c07cf31fb4ea10a607a71e1b4388cb76bf7506e5acb020de3",
-      "size": 15410
+      "sha256": "6cd7ddcb8a6bd6a2c722c68749c426554be7ddd92d2023ac63150667eb2e26da",
+      "size": 15652
     },
     {
       "path": "CHANGELOG.md",
