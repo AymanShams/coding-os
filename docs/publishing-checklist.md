@@ -45,6 +45,8 @@
 - Run `.\scripts\validate-pack.ps1 -RequireExternalScanners` after installing `gitleaks` and `trufflehog`.
 - Run `python -B .\tests\test_documentation_contracts.py`.
 - Run `.\scripts\release-safety-scan.ps1 -RequireExternalScanners -ScanGitHistory` after committing so the scan includes the exact local candidate commit before public release.
+- Use a project or GitHub noreply identity. Before pushing, run `python -B scripts/check_publication.py --base 0` with the release ZIP, draft release notes and pull request body files as additional arguments. Check branch names and use synthetic examples. Keep project-specific exclusions in the ignored local file `.release-exclusions.local.txt`. Never upload that file.
+- Retain the installation result only. Keep previous and candidate archives on the temporary runner. Review the public package and diagnostics before distribution.
 - Review every entry in `scripts/release-safety-trufflehog-allowlist.json`; entries must bind one detector, one exact path, one exact commit, one verification state, one raw-value SHA-256 digest, and one documented historical test-fixture reason. Never add broad path or detector exclusions.
 - Run `.\tests\install-uninstall-smoke.ps1`.
 - Confirm the GitHub Actions Ubuntu and macOS bash smoke tests pass.

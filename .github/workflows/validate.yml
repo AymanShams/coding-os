@@ -17,10 +17,16 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
       - name: Select Python 3.12
         uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+      - name: Check commit identities and pull request text
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before || '0' }}
+        run: python -B scripts/check_publication.py --base "$BASE"
       - name: Test redacted secret-scanner result gate
         run: python -B -m unittest tests.test_trufflehog_result_gate -v
       - name: Validate JSON Schema support
@@ -36,6 +42,8 @@ jobs:
             archive_sha256 = (Get-FileHash -Algorithm SHA256 -LiteralPath "$env:RUNNER_TEMP/codex-coding-os.zip").Hash.ToLowerInvariant()
             bundle_sha256 = (Get-Content -Raw install-bundle.manifest.json | ConvertFrom-Json).aggregate_sha256
           } | ConvertTo-Json | Set-Content -Encoding utf8 "$env:RUNNER_TEMP/package-identity.json"
+      - name: Check public archive and identity
+        run: python -B scripts/check_publication.py "$RUNNER_TEMP/codex-coding-os.zip" "$RUNNER_TEMP/package-identity.json"
       - name: Retain verified public package
         uses: actions/upload-artifact@v4
         with:
@@ -81,8 +89,12 @@ jobs:
             python3 -B /srv/supported_install_journey.py \
             --baseline-archive /srv/baseline.zip --baseline-commit "$baseline" \
             --candidate-archive /srv/candidate.zip --candidate-commit "$candidate"
-      - name: Retain supported installation evidence
+      - name: Check installation evidence
+        id: evidence
         if: always()
+        run: python -B scripts/check_publication.py "$RUNNER_TEMP/supported-install-journey/output"
+      - name: Retain supported installation evidence
+        if: always() && steps.evidence.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: supported-install-${{ github.sha }}
@@ -217,8 +229,15 @@ jobs:
             }
           })
           ConvertTo-Json -InputObject $Snapshots -Depth 5 | Set-Content -Encoding utf8 (Join-Path $Diagnostics 'native-logs-after-tests.json')
-      - name: Retain validation boundary diagnostics
+      - name: Check diagnostic files before upload
+        id: diagnostics
         if: always()
+        shell: pwsh
+        run: |
+          $Dir = Join-Path $env:RUNNER_TEMP 'validation-boundary-diagnostics'
+          if (Test-Path -LiteralPath $Dir) { python -B scripts/check_publication.py $Dir }
+      - name: Retain validation boundary diagnostics
+        if: always() && steps.diagnostics.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: validation-boundary-${{ matrix.os }}-${{ github.sha }}

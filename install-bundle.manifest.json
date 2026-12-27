@@ -1,5 +1,5 @@
 {
-  "aggregate_sha256": "cf26d66b431559cbbc4ac0f0e4e6037e8dfc55c0cf6fb9ea2ebd585a8e71d69e",
+  "aggregate_sha256": "8cf2f5d826cadf2aca61140c4ee122a07aa1007af51225c571515f7a339390c6",
   "entries": [
     {
       "path": ".agents/skills/ai-coding-discipline/SKILL.md",
@@ -2188,13 +2188,13 @@
     },
     {
       "path": ".github/workflows/validate.yml",
-      "sha256": "36d44873fd9eb94c79fed8c99cf32970d86d26e5cfb89b05eb34c01cf50389b1",
-      "size": 14406
+      "sha256": "8bc44c998e5a089c07cf31fb4ea10a607a71e1b4388cb76bf7506e5acb020de3",
+      "size": 15410
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "5bdc7e612e8d3453e5f23d6256857234d7303662db9b257178514dff463912d8",
-      "size": 29623
+      "sha256": "58b424934810e42ec7d19beadffa756574caee1de5cbb355487b3b9ed5c66fb5",
+      "size": 30001
     },
     {
       "path": "COMMERCIAL-USE.md",
@@ -2313,7 +2313,7 @@
     },
     {
       "path": "docs/getting-started.md",
-      "sha256": "a24218fbfc0bbac16bfd5f24a7eadd44acc08b29afd26177193c308f2ed124c6",
+      "sha256": "f27237c95b5161969f4e3a02856d8229c5b944fb659c9e2e9cbd3930e0a2f19b",
       "size": 16202
     },
     {
@@ -2343,8 +2343,8 @@
     },
     {
       "path": "docs/publishing-checklist.md",
-      "sha256": "db5c6ae5ab4738aa96760a4c64a8696b47dcd0f081b1d7bf203f8556257b5d2c",
-      "size": 8746
+      "sha256": "c924a24c01509bfb74b546a6c2f1c98f05e3bcfedea98e2c108ac70e9d278590",
+      "size": 9282
     },
     {
       "path": "docs/review-doctrine.md",
@@ -2378,8 +2378,8 @@
     },
     {
       "path": "pack.manifest.json",
-      "sha256": "bb76421ddc6b97792a190af2d269209a56034fa1c546cd46181b04be30c061d1",
-      "size": 27165
+      "sha256": "4987bed949654716841f7b91fd42339e64ef7691201c12152ce2f27dd0b3d132",
+      "size": 27201
     },
     {
       "path": "pack.schema.json",
@@ -2485,6 +2485,11 @@
       "path": "scripts/check-pr-body.py",
       "sha256": "574f61193700762526142dbf8c0388506986c77ef77102eb2249dc2b54b3abf4",
       "size": 14821
+    },
+    {
+      "path": "scripts/check_publication.py",
+      "sha256": "45dc54880f81925c4a7eb149cc77c956d6a783f9b6ccba864f99abf8096d3853",
+      "size": 4185
     },
     {
       "path": "scripts/install-external-skills.ps1",
@@ -3034,7 +3039,7 @@
   ],
   "package": {
     "name": "codex-coding-os",
-    "version": "1.4.0"
+    "version": "1.4.1"
   },
   "protocol": "CCOS-INSTALL-BUNDLE-v1"
 }

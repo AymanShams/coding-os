@@ -1,6 +1,6 @@
 {
   "$schema": "pack.schema.json",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "package_name": "codex-coding-os",
   "display_name": "Codex Coding OS",
   "release_status": "public-release",
@@ -474,6 +474,7 @@
     "scripts/release-safety-trufflehog-allowlist.json",
     "scripts/trufflehog_result_gate.py",
     "scripts/json-schema-validation.ps1",
+    "scripts/check_publication.py",
     "scripts/validate_documentation_contracts.py",
     "scripts/validate-pack.ps1",
     "scripts/validate-links.ps1",

@@ -4,6 +4,14 @@ All notable package changes are recorded here. The authoritative package release
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-27
+
+- Start a standalone distribution with the existing runtime and skills.
+- Update release links and the installation example.
+- Check public packages, Git metadata and review text for identifying details.
+- Keep the upgrade result without uploading either installation input.
+- Permit an empty history exception list. All findings still require review.
+
 ## [1.4.0] - 2026-12-27
 
 - Explain how the requested outcome guides business decisions, linked
