@@ -1,0 +1,124 @@
+{
+  "version": "1.1.0",
+  "last_reviewed": "2026-08-11",
+  "policy": "This repo documents coding-related tools and MCP servers. Install tools only when the project needs them and after reviewing trust, permissions, and credentials.",
+  "local_tools": [
+    {
+      "name": "code-review-graph",
+      "treatment": "bundled skill plus optional local tool or MCP",
+      "use": "Graph-backed code review, impact analysis, ownership mapping, and compact codebase context"
+    },
+    {
+      "name": "context7-cli",
+      "treatment": "reference",
+      "use": "Current documentation lookup for libraries, frameworks, SDKs, APIs, CLIs, and cloud services"
+    },
+    {
+      "name": "supabase CLI",
+      "treatment": "reference",
+      "use": "Supabase migrations, schema work, auth, storage, local development, and remote project operations"
+    },
+    {
+      "name": "markitdown",
+      "treatment": "reference",
+      "use": "Convert documents and web-like inputs into Markdown for review, ingestion, and documentation workflows"
+    },
+    {
+      "name": "n8n-mcp",
+      "treatment": "reference",
+      "use": "n8n node discovery, node validation, workflow validation, template search, and optional n8n API operations"
+    },
+    {
+      "name": "Understand Anything",
+      "treatment": "Codex/plugin-managed reference",
+      "use": "Codebase graph creation, codebase Q&A, diffs, onboarding guides, and file or flow explanations"
+    }
+  ],
+  "plugin_app_connectors": [
+    {
+      "name": "supabase",
+      "plugin_id": "supabase@openai-curated-remote",
+      "plugin_version": "1.0.0",
+      "required_by_plugin": true,
+      "repo_bundled": false,
+      "access": [
+        "read",
+        "write"
+      ],
+      "use": "Supabase project, SQL, migration, auth, storage, branch, and database operations",
+      "state_owner": "Codex plugin system"
+    },
+    {
+      "name": "neon-postgres",
+      "plugin_id": "neon-postgres@openai-curated-remote",
+      "plugin_version": "1.0.0",
+      "required_by_plugin": true,
+      "repo_bundled": false,
+      "access": [
+        "read",
+        "write"
+      ],
+      "use": "Neon project, branch, database, SQL, and migration operations",
+      "state_owner": "Codex plugin system"
+    }
+  ],
+  "mcp_servers": [
+    {
+      "name": "codex-security",
+      "priority": "required-for-codex-security-deep-scans",
+      "managed_by": "codex-security@openai-curated-remote 0.1.18",
+      "repo_bundled": false,
+      "use": "Durable Codex Security deep-scan orchestration, independent repeated discovery, semantic reduction, and scan lifecycle receipts",
+      "required_for": [
+        "codex-security:deep-security-scan"
+      ],
+      "fallback": {
+        "equivalence": "non_equivalent",
+        "action": "Return to Codex and disclose that deep-scan fidelity and durable lifecycle receipts were not reproduced"
+      }
+    },
+    {
+      "name": "context7",
+      "priority": "recommended",
+      "use": "Current library, framework, SDK, CLI, and cloud-service documentation"
+    },
+    {
+      "name": "chrome-devtools",
+      "priority": "recommended-for-frontend-debugging",
+      "use": "Chrome DevTools diagnostics, frontend debugging, console/network checks, screenshots, traces, and performance inspection"
+    },
+    {
+      "name": "openaiDeveloperDocs",
+      "priority": "recommended-for-openai-work",
+      "use": "Official OpenAI developer documentation for APIs, Agents SDK, ChatGPT Apps, and platform docs"
+    },
+    {
+      "name": "code-review-graph",
+      "priority": "optional-for-large-repos",
+      "use": "Graph-backed code review, impact analysis, ownership mapping, and compact codebase context"
+    },
+    {
+      "name": "node_repl",
+      "priority": "optional-for-browser-automation",
+      "use": "Persistent JavaScript runtime for browser and automation workflows"
+    },
+    {
+      "name": "n8n",
+      "priority": "optional-for-workflow-automation",
+      "use": "n8n workflow validation, node lookup, and workflow template search"
+    },
+    {
+      "name": "neon",
+      "priority": "optional-for-neon-projects",
+      "managed_by": "separate project configuration",
+      "repo_bundled": false,
+      "use": "Optional Neon MCP surface when a project needs capabilities beyond the required Neon Postgres plugin app connector",
+      "fallback": "Use the required Neon Postgres plugin app connector or remain read-only when no authorized write integration is available"
+    },
+    {
+      "name": "vercel",
+      "priority": "optional-for-vercel-projects",
+      "use": "Vercel docs, projects, deployments, build logs, protected URLs, and deployment tooling"
+    }
+  ]
+}

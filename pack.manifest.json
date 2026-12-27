@@ -1,0 +1,646 @@
+{
+  "$schema": "pack.schema.json",
+  "version": "1.4.0",
+  "package_name": "codex-coding-os",
+  "display_name": "Codex Coding OS",
+  "release_status": "public-release",
+  "source_of_truth": {
+    "bundled_skill_inventory": "docs/full-skill-inventory.md",
+    "third_party_sources": "THIRD_PARTY_SKILLS.md",
+    "capability_routing_policy": "capability-routing/routing-policy.yaml",
+    "capability_routing_provenance": "capability-routing/provenance.json",
+    "security_capability_operating_model": "docs/security-capability-operating-model.md",
+    "external_source_data": "external-skills/manifest.json",
+    "plugin_and_mcp_guidance": "docs/codex-plugins-mcps-hooks.md",
+    "codex_rules_guidance": "docs/codex-rules.md",
+    "license_strategy": "docs/license-strategy.md",
+    "manifest_schema": "pack.schema.json",
+    "release_process": "docs/publishing-checklist.md",
+    "release_history": "CHANGELOG.md",
+    "philosophy": "docs/philosophy.md",
+    "review_doctrine": "docs/review-doctrine.md",
+    "campaign_engine_contract": "docs/campaign-engine.md",
+    "legacy_retirement_contract": "docs/case-state-contract.md",
+    "campaign_formal_model": "formal/Campaign.tla",
+    "legacy_archive_schema": "case-state.schema.json",
+    "validation_evidence_schema": "validation-evidence.schema.json",
+    "first_party_skill_standard": "docs/skill-quality-standard.md",
+    "package_release_version": "pack.manifest.json#version",
+    "install_bundle": "install-bundle.manifest.json",
+    "transaction_engine": "scripts/install_transaction.py",
+    "campaign_engine_cli": "scripts/agent/campaign_engine/cli.py",
+    "campaign_engine_reducer": "scripts/agent/campaign_engine/reducer.py",
+    "campaign_engine_store": "scripts/agent/campaign_engine/store.py",
+    "campaign_engine_hook": "hooks/campaign-engine/campaign_hook.py",
+    "campaign_spec_example": "templates/campaign.example.json",
+    "release_secret_result_gate": "scripts/trufflehog_result_gate.py",
+    "release_history_allowlist": "scripts/release-safety-trufflehog-allowlist.json",
+    "universal_policy": "universal/AGENTS.automation-case-policy.md",
+    "merge_authority_rule": "universal/rules/gh-pr-merge-authority.rules",
+    "artifact_instance_contract": "pack.manifest.json#artifact_contract_version",
+    "artifact_definitions": "pack.manifest.json#artifact_definitions"
+  },
+  "artifact_contract_version": "1.1",
+  "artifact_definitions": [
+    {
+      "artifact_id": "template.repo-docs.full",
+      "family_id": "template.repo-docs",
+      "artifact_type": "template",
+      "path": ".agents/skills/technical-docs-pack/references/repo-docs-template.md",
+      "source_status": "authoritative",
+      "relationship": "canonical",
+      "owner": "technical-docs-pack",
+      "consumers": [
+        "technical-docs-pack:full-pack",
+        "new-project-documentation-system:phase-5"
+      ],
+      "trigger": {
+        "trigger_id": "full_repo_documentation",
+        "kind": "workflow_phase",
+        "phase": "5_repo_documentation"
+      },
+      "generation_route": "technical-docs-pack"
+    },
+    {
+      "artifact_id": "template.repo-docs.distribution",
+      "family_id": "template.repo-docs",
+      "artifact_type": "template",
+      "path": "templates/repo-docs-template.md",
+      "source_status": "projection",
+      "relationship": "exact_mirror",
+      "owner": "technical-docs-pack",
+      "consumers": [
+        "installed-pack:manual-template"
+      ],
+      "trigger": {
+        "trigger_id": "manual_repo_documentation",
+        "kind": "manual"
+      },
+      "generation_route": "copy_from_canonical",
+      "canonical_artifact_id": "template.repo-docs.full"
+    },
+    {
+      "artifact_id": "template.project-brief.full-run",
+      "family_id": "template.project-brief",
+      "artifact_type": "template",
+      "path": ".agents/skills/new-project-documentation-system/assets/project-brief-template.md",
+      "source_status": "authoritative",
+      "relationship": "canonical",
+      "owner": "new-project-documentation-system",
+      "consumers": [
+        "new-project-documentation-system:phase-3"
+      ],
+      "trigger": {
+        "trigger_id": "project_brief_required",
+        "kind": "workflow_phase",
+        "phase": "3_controlled_docs"
+      },
+      "generation_route": "new-project-documentation-system"
+    },
+    {
+      "artifact_id": "template.project-brief.distribution",
+      "family_id": "template.project-brief",
+      "artifact_type": "template",
+      "path": "templates/project-brief.md",
+      "source_status": "projection",
+      "relationship": "exact_mirror",
+      "owner": "new-project-documentation-system",
+      "consumers": [
+        "installed-pack:manual-template"
+      ],
+      "trigger": {
+        "trigger_id": "manual_project_brief",
+        "kind": "manual"
+      },
+      "generation_route": "copy_from_canonical",
+      "canonical_artifact_id": "template.project-brief.full-run"
+    },
+    {
+      "artifact_id": "template.root-agents.full-run",
+      "family_id": "template.root-agents",
+      "artifact_type": "template",
+      "path": ".agents/skills/new-project-documentation-system/assets/AGENTS.md",
+      "source_status": "authoritative",
+      "relationship": "canonical",
+      "owner": "new-project-documentation-system",
+      "consumers": [
+        "new-project-documentation-system:phase-6"
+      ],
+      "trigger": {
+        "trigger_id": "full_run_agent_instruction_layer",
+        "kind": "workflow_phase",
+        "phase": "6_agent_instructions"
+      },
+      "generation_route": "new-project-documentation-system"
+    },
+    {
+      "artifact_id": "template.root-agents.standalone",
+      "family_id": "template.root-agents",
+      "artifact_type": "template",
+      "path": "templates/repo-AGENTS.md",
+      "source_status": "authoritative",
+      "relationship": "intentional_variant",
+      "owner": "codex-coding-os-pack",
+      "consumers": [
+        "installed-pack:standalone-project-setup"
+      ],
+      "trigger": {
+        "trigger_id": "standalone_agent_setup",
+        "kind": "manual"
+      },
+      "generation_route": "manual_template_selection",
+      "canonical_artifact_id": "template.root-agents.full-run",
+      "variant_reason": "The standalone template includes the complete repository operating layer, while the full-run asset is generated inside an already controlled project."
+    },
+    {
+      "artifact_id": "template.scoped-agents.full-run",
+      "family_id": "template.scoped-agents",
+      "artifact_type": "template",
+      "path": ".agents/skills/new-project-documentation-system/assets/scoped-AGENTS.md",
+      "source_status": "authoritative",
+      "relationship": "canonical",
+      "owner": "new-project-documentation-system",
+      "consumers": [
+        "new-project-documentation-system:phase-6"
+      ],
+      "trigger": {
+        "trigger_id": "full_run_scoped_instruction_layer",
+        "kind": "workflow_phase",
+        "phase": "6_agent_instructions"
+      },
+      "generation_route": "new-project-documentation-system"
+    },
+    {
+      "artifact_id": "template.scoped-agents.standalone",
+      "family_id": "template.scoped-agents",
+      "artifact_type": "template",
+      "path": "templates/scoped-AGENTS.md",
+      "source_status": "authoritative",
+      "relationship": "intentional_variant",
+      "owner": "codex-coding-os-pack",
+      "consumers": [
+        "installed-pack:standalone-folder-setup"
+      ],
+      "trigger": {
+        "trigger_id": "standalone_scoped_agent_setup",
+        "kind": "manual"
+      },
+      "generation_route": "manual_template_selection",
+      "canonical_artifact_id": "template.scoped-agents.full-run",
+      "variant_reason": "The standalone template captures detailed folder setup fields, while the full-run asset supplies a minimal generated instruction layer."
+    },
+    {
+      "artifact_id": "template.claude-entry.full-run",
+      "family_id": "template.claude-entry",
+      "artifact_type": "template",
+      "path": ".agents/skills/new-project-documentation-system/assets/CLAUDE.md",
+      "source_status": "authoritative",
+      "relationship": "canonical",
+      "owner": "new-project-documentation-system",
+      "consumers": [
+        "new-project-documentation-system:phase-6"
+      ],
+      "trigger": {
+        "trigger_id": "full_run_claude_entrypoint",
+        "kind": "workflow_phase",
+        "phase": "6_agent_instructions"
+      },
+      "generation_route": "new-project-documentation-system"
+    },
+    {
+      "artifact_id": "template.claude-entry.standalone",
+      "family_id": "template.claude-entry",
+      "artifact_type": "template",
+      "path": "templates/CLAUDE.md",
+      "source_status": "authoritative",
+      "relationship": "intentional_variant",
+      "owner": "codex-coding-os-pack",
+      "consumers": [
+        "installed-pack:standalone-project-setup"
+      ],
+      "trigger": {
+        "trigger_id": "standalone_claude_entrypoint",
+        "kind": "manual"
+      },
+      "generation_route": "manual_template_selection",
+      "canonical_artifact_id": "template.claude-entry.full-run",
+      "variant_reason": "The standalone entrypoint includes editable handoff fields, while the full-run asset routes directly through generated project controls."
+    },
+    {
+      "artifact_id": "template.handoff.project-setup",
+      "family_id": "template.handoff",
+      "artifact_type": "template",
+      "path": ".agents/skills/new-project-documentation-system/assets/history-handoff-template.md",
+      "source_status": "authoritative",
+      "relationship": "canonical",
+      "owner": "new-project-documentation-system",
+      "consumers": [
+        "new-project-documentation-system:phase-7"
+      ],
+      "trigger": {
+        "trigger_id": "project_setup_handoff",
+        "kind": "workflow_phase",
+        "phase": "7_handoff"
+      },
+      "generation_route": "new-project-documentation-system"
+    },
+    {
+      "artifact_id": "template.handoff.session-boundary",
+      "family_id": "template.handoff",
+      "artifact_type": "template",
+      "path": "templates/handoff-note.md",
+      "source_status": "authoritative",
+      "relationship": "intentional_variant",
+      "owner": "project-session-continuity",
+      "consumers": [
+        "installed-pack:manual-session-handoff"
+      ],
+      "trigger": {
+        "trigger_id": "session_boundary_handoff",
+        "kind": "manual"
+      },
+      "generation_route": "manual_template_selection",
+      "canonical_artifact_id": "template.handoff.project-setup",
+      "variant_reason": "The project-setup handoff closes documentation setup, while the session-boundary template records an implementation or review transition."
+    },
+    {
+      "artifact_id": "template.content-guidelines.full-run",
+      "family_id": "template.content-guidelines",
+      "artifact_type": "template",
+      "path": ".agents/skills/technical-docs-pack/references/content-guidelines-template.md",
+      "source_status": "authoritative",
+      "relationship": "canonical",
+      "owner": "technical-docs-pack",
+      "consumers": [
+        "technical-docs-pack:conditional-pack",
+        "new-project-documentation-system:phase-5"
+      ],
+      "trigger": {
+        "trigger_id": "content_guidelines_required",
+        "kind": "conditional",
+        "match": "any",
+        "predicates": [
+          {
+            "fact": "product.substantial_user_facing_copy",
+            "operator": "equals",
+            "value": true
+          },
+          {
+            "fact": "product.localization",
+            "operator": "equals",
+            "value": true
+          },
+          {
+            "fact": "product.generated_content",
+            "operator": "equals",
+            "value": true
+          }
+        ]
+      },
+      "generation_route": "technical-docs-pack"
+    },
+    {
+      "artifact_id": "template.search-documentation.full-run",
+      "family_id": "template.search-documentation",
+      "artifact_type": "template",
+      "path": ".agents/skills/technical-docs-pack/references/search-documentation-template.md",
+      "source_status": "authoritative",
+      "relationship": "canonical",
+      "owner": "technical-docs-pack",
+      "consumers": [
+        "technical-docs-pack:conditional-pack",
+        "new-project-documentation-system:phase-5"
+      ],
+      "trigger": {
+        "trigger_id": "public_search_documentation_required",
+        "kind": "conditional",
+        "match": "all",
+        "predicates": [
+          {
+            "fact": "product.public_indexable_surfaces",
+            "operator": "equals",
+            "value": true
+          }
+        ]
+      },
+      "generation_route": "technical-docs-pack"
+    },
+    {
+      "artifact_id": "template.module-contract.full-run",
+      "family_id": "template.module-contract",
+      "artifact_type": "template",
+      "path": ".agents/skills/technical-docs-pack/references/module-contract-template.md",
+      "source_status": "authoritative",
+      "relationship": "canonical",
+      "owner": "technical-docs-pack",
+      "consumers": [
+        "technical-docs-pack:conditional-pack",
+        "new-project-documentation-system:phase-5"
+      ],
+      "trigger": {
+        "trigger_id": "module_contracts_required",
+        "kind": "conditional",
+        "match": "any",
+        "predicates": [
+          {
+            "fact": "architecture.stable_interfaces",
+            "operator": "equals",
+            "value": true
+          },
+          {
+            "fact": "architecture.independent_module_lifecycles",
+            "operator": "equals",
+            "value": true
+          },
+          {
+            "fact": "architecture.meaningful_module_dependencies",
+            "operator": "equals",
+            "value": true
+          },
+          {
+            "fact": "architecture.material_module_failure_behavior",
+            "operator": "equals",
+            "value": true
+          }
+        ]
+      },
+      "generation_route": "technical-docs-pack"
+    }
+  ],
+  "required_files": [
+    "README.md",
+    "CHANGELOG.md",
+    "AGENTS.md",
+    "LICENSE.md",
+    "COMMERCIAL-USE.md",
+    "SECURITY.md",
+    "CONTRIBUTING.md",
+    "NOTICE.md",
+    ".github/ISSUE_TEMPLATE/install-friction.yml",
+    ".github/ISSUE_TEMPLATE/docs-confusion.yml",
+    ".github/ISSUE_TEMPLATE/workflow-critique.yml",
+    ".github/ISSUE_TEMPLATE/security-safety-concern.yml",
+    "pack.schema.json",
+    "pyproject.toml",
+    "case-state.schema.json",
+    "validation-evidence.schema.json",
+    "install-bundle.manifest.json",
+    "THIRD_PARTY_SKILLS.md",
+    "pack.manifest.json",
+    "codex-capabilities/default-skills-reference.md",
+    "codex-capabilities/plugins.manifest.json",
+    "codex-capabilities/tools.manifest.json",
+    "external-skills/manifest.json",
+    "docs/codex-plugins-mcps-hooks.md",
+    "docs/codex-rules.md",
+    "docs/mcp-review-checklist.md",
+    "docs/license-strategy.md",
+    "docs/system-scope.md",
+    "docs/external-skills-installation.md",
+    "docs/getting-started.md",
+    "docs/philosophy.md",
+    "docs/parallel-worktree-doctrine.md",
+    "docs/review-doctrine.md",
+    "docs/campaign-engine.md",
+    "docs/case-state-contract.md",
+    "docs/architecture/adr/0001-brokered-runtime-action-boundary.md",
+    "docs/architecture/adr/0002-artifact-authorized-one-shot-action.md",
+    "docs/architecture/adr/0003-campaign-engine-bounded-correction-exceptions.md",
+    "docs/skill-quality-standard.md",
+    "docs/full-skill-inventory.md",
+    "docs/pack-design.md",
+    "docs/component-classification.md",
+    "docs/publishing-checklist.md",
+    ".agents/skills/technical-docs-pack/references/repo-docs-template.md",
+    ".agents/skills/technical-docs-pack/references/content-guidelines-template.md",
+    ".agents/skills/technical-docs-pack/references/search-documentation-template.md",
+    ".agents/skills/technical-docs-pack/references/module-contract-template.md",
+    ".agents/skills/new-project-documentation-system/assets/project-brief-template.md",
+    ".agents/skills/new-project-documentation-system/assets/AGENTS.md",
+    ".agents/skills/new-project-documentation-system/assets/scoped-AGENTS.md",
+    ".agents/skills/new-project-documentation-system/assets/CLAUDE.md",
+    ".agents/skills/new-project-documentation-system/assets/history-handoff-template.md",
+    "templates/first-codex-prompt.md",
+    "templates/project-brief.md",
+    "templates/prd.md",
+    "templates/app-flow-doc.md",
+    "templates/tech-stack-doc.md",
+    "templates/frontend-guidelines.md",
+    "templates/backend-structure.md",
+    "templates/security-guidelines.md",
+    "templates/implementation-plan.md",
+    "templates/tdd.md",
+    "templates/adr.md",
+    "templates/repo-docs-template.md",
+    "templates/repo-AGENTS.md",
+    "templates/scoped-AGENTS.md",
+    "templates/CLAUDE.md",
+    "templates/campaign.example.json",
+    "templates/handoff-note.md",
+    "templates/sequential-manual-prompt.md",
+    "templates/parent-orchestrator-prompt.md",
+    "templates/worktree-task-contract.md",
+    "templates/parallel-worktree-offer.md",
+    "templates/parallel-lane-handoff.md",
+    "templates/review-checklist.md",
+    "templates/fresh-context-review.md",
+    "templates/validation-report.md",
+    "templates/validation-evidence.example.json",
+    "scripts/agent/case_state.py",
+    "scripts/agent/campaign_engine/__init__.py",
+    "scripts/agent/campaign_engine/__main__.py",
+    "scripts/agent/campaign_engine/model.py",
+    "scripts/agent/campaign_engine/ed25519.py",
+    "scripts/agent/campaign_engine/reducer.py",
+    "scripts/agent/campaign_engine/store.py",
+    "scripts/agent/campaign_engine/admission.py",
+    "scripts/agent/campaign_engine/supervisor.py",
+    "scripts/agent/campaign_engine/host.py",
+    "scripts/agent/campaign_engine/evidence.py",
+    "scripts/agent/campaign_engine/effects.py",
+    "scripts/agent/campaign_engine/legacy.py",
+    "scripts/agent/campaign_engine/cli.py",
+    "scripts/agent/validation_evidence.py",
+    "scripts/run_reducer_mutation_gate.py",
+    "scripts/install_transaction.py",
+    "scripts/install.ps1",
+    "scripts/install.sh",
+    "scripts/install-external-skills.ps1",
+    "scripts/uninstall.ps1",
+    "scripts/uninstall.sh",
+    "scripts/apply-external-skill-overlays.ps1",
+    "scripts/package.ps1",
+    "scripts/release-safety-scan.ps1",
+    "scripts/release-safety-trufflehog-allowlist.json",
+    "scripts/trufflehog_result_gate.py",
+    "scripts/json-schema-validation.ps1",
+    "scripts/validate_documentation_contracts.py",
+    "scripts/validate-pack.ps1",
+    "scripts/validate-links.ps1",
+    "hooks/README.md",
+    "hooks/campaign-engine/campaign_hook.py",
+    ".codex/rules/default.rules",
+    ".codex/rules/README.md",
+    ".github/workflows/validate.yml",
+    "tests/install-uninstall-smoke.ps1",
+    "tests/install-uninstall-smoke.sh",
+    "tests/install-transaction-faults.ps1",
+    "tests/json-schema-validation-smoke.ps1",
+    "tests/fixtures/pack.manifest.invalid-schema.json",
+    "tests/test_campaign_model_reducer.py",
+    "tests/test_reducer_mutation_gate.py",
+    "tests/test_campaign_store.py",
+    "tests/test_campaign_runtime_components.py",
+    "tests/fixtures/incidents/index.json",
+    "formal/Campaign.tla",
+    "formal/Campaign.cfg",
+    "tests/test_documentation_contracts.py",
+    "tests/test_project_artifact_instances.py",
+    "tests/test_public_install_docs.py",
+    "tests/test_trufflehog_result_gate.py",
+    "tests/test_source_repository_profile.py",
+    "tests/test_validation_evidence.py",
+    "capability-index/canonical-registry.schema.json",
+    "capability-index/canonical-registry.sample.csv",
+    "universal/AGENTS.automation-case-policy.md",
+    "universal/rules/gh-pr-merge-authority.rules"
+  ],
+  "support_items": [
+    "templates",
+    "docs",
+    "codex-capabilities",
+    "external-skills",
+    "patches",
+    "scripts",
+    ".codex",
+    ".github",
+    "tests",
+    "universal",
+    "install-bundle.manifest.json",
+    "pack.manifest.json",
+    "THIRD_PARTY_SKILLS.md",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE.md",
+    "COMMERCIAL-USE.md",
+    "SECURITY.md",
+    "CONTRIBUTING.md",
+    "NOTICE.md",
+    "pack.schema.json",
+    "pyproject.toml",
+    "case-state.schema.json",
+    "validation-evidence.schema.json"
+  ],
+  "bundled_skills": [
+    { "name": "ai-coding-discipline", "category": "coding-discipline", "required": true, "source": "local" },
+    { "name": "artifact-system-designer", "category": "documentation", "required": true, "source": "local" },
+    { "name": "artifact-validation-workflow", "category": "validation", "required": true, "source": "local" },
+    { "name": "chat-export-capability-miner", "category": "capability-mining", "required": true, "source": "local" },
+    { "name": "cli-creator", "category": "tooling", "required": true, "source": "local" },
+    { "name": "code-review-graph", "category": "code-review", "required": true, "source": "local" },
+    { "name": "codex-coding-os-master", "category": "routing", "required": true, "source": "local" },
+    { "name": "codex-design-artifacts", "category": "design", "required": true, "source": "local" },
+    { "name": "composition-patterns", "category": "frontend", "required": true, "source": "local" },
+    { "name": "create-prd", "category": "product-docs", "required": true, "source": "local" },
+    { "name": "crisis-command-center", "category": "incident-response", "required": true, "source": "local" },
+    { "name": "customer-journey-map", "category": "product-docs", "required": true, "source": "local" },
+    { "name": "deep-critic", "category": "critique", "required": true, "source": "local" },
+    { "name": "defensive-security-checklist", "category": "security", "required": true, "source": "local" },
+    { "name": "doc", "category": "document-intake", "required": true, "source": "local-or-open-source" },
+    { "name": "evidence-checker", "category": "verification", "required": true, "source": "local" },
+    { "name": "external-skill-overlay-pack", "category": "external-overlays", "required": true, "source": "local" },
+    { "name": "grill-me", "category": "planning-review", "required": true, "source": "local" },
+    { "name": "grill-with-docs", "category": "planning-review", "required": true, "source": "local" },
+    { "name": "humanizer", "category": "writing-quality", "required": true, "source": "local" },
+    { "name": "improve-codebase-architecture", "category": "architecture", "required": true, "source": "local-or-open-source" },
+    { "name": "new-project-documentation-system", "category": "project-kickoff", "required": true, "source": "local" },
+    { "name": "project-session-continuity", "category": "coordination", "required": true, "source": "local" },
+    { "name": "pdf", "category": "document-intake", "required": true, "source": "local-or-open-source" },
+    { "name": "playwright", "category": "qa", "required": true, "source": "local-or-open-source" },
+    { "name": "postgres-security-best-practices", "category": "security", "required": true, "source": "local" },
+    { "name": "pre-mortem", "category": "planning-review", "required": true, "source": "local" },
+    { "name": "process-docs", "category": "documentation", "required": true, "source": "local" },
+    { "name": "product-strategy", "category": "product-docs", "required": true, "source": "local" },
+    { "name": "quality-improvement-problem-solving", "category": "rca", "required": true, "source": "local" },
+    { "name": "quant-review", "category": "quantitative-review", "required": true, "source": "local" },
+    { "name": "react-best-practices", "category": "frontend", "required": true, "source": "local-or-open-source" },
+    { "name": "react-native-skills", "category": "mobile", "required": true, "source": "local-or-open-source" },
+    { "name": "security-best-practices", "category": "security", "required": true, "source": "local-or-open-source" },
+    { "name": "security-ownership-map", "category": "security", "required": true, "source": "local" },
+    { "name": "security-threat-model", "category": "security", "required": true, "source": "local-or-open-source" },
+    { "name": "ssot-auditor", "category": "documentation", "required": true, "source": "local" },
+    { "name": "ssot-drafter", "category": "documentation", "required": true, "source": "local" },
+    { "name": "storyscope-structural-audit", "category": "writing-quality", "required": true, "source": "local" },
+    { "name": "support-docs", "category": "documentation", "required": true, "source": "local" },
+    { "name": "technical-docs-pack", "category": "documentation", "required": true, "source": "local" },
+    { "name": "vercel-optimize", "category": "platform", "required": true, "source": "local" },
+    { "name": "vexor-cli", "category": "tooling", "required": true, "source": "local" },
+    { "name": "wbs-artifact-planner", "category": "planning", "required": true, "source": "local" },
+    { "name": "working-backwards", "category": "product-docs", "required": true, "source": "local" }
+  ],
+  "release_safety": {
+    "forbidden_file_extensions": [
+      ".env",
+      ".pem",
+      ".pfx",
+      ".p12",
+      ".key",
+      ".sqlite",
+      ".sqlite3",
+      ".db",
+      ".bak",
+      ".backup"
+    ],
+    "excluded_paths": [
+      ".git",
+      ".external-sources",
+      ".codex/parallel-worktrees",
+      ".codex/parallel-lane.json",
+      ".release-exclusions.local.txt",
+      ".private-terms.local.txt"
+    ]
+  },
+  "installation": {
+    "transaction_protocol": "ccos-install-transaction-v1",
+    "bundle_protocol": "CCOS-INSTALL-BUNDLE-v1",
+    "bundle_manifest": "install-bundle.manifest.json",
+    "managed_skill_root": ".agents/skills",
+    "runtime_files": [
+      "scripts/install_transaction.py",
+      "scripts/agent/case_state.py",
+      "scripts/agent/campaign_engine/__init__.py",
+      "scripts/agent/campaign_engine/__main__.py",
+      "scripts/agent/campaign_engine/model.py",
+      "scripts/agent/campaign_engine/ed25519.py",
+      "scripts/agent/campaign_engine/reducer.py",
+      "scripts/agent/campaign_engine/store.py",
+      "scripts/agent/campaign_engine/admission.py",
+      "scripts/agent/campaign_engine/supervisor.py",
+      "scripts/agent/campaign_engine/host.py",
+      "scripts/agent/campaign_engine/evidence.py",
+      "scripts/agent/campaign_engine/effects.py",
+      "scripts/agent/campaign_engine/legacy.py",
+      "scripts/agent/campaign_engine/cli.py",
+      "hooks/campaign-engine/campaign_hook.py",
+      "scripts/install.ps1",
+      "scripts/install.sh",
+      "scripts/uninstall.ps1",
+      "scripts/uninstall.sh",
+      "scripts/validate-pack.ps1",
+      "scripts/package.ps1",
+      "scripts/release-safety-scan.ps1",
+      "scripts/release-safety-trufflehog-allowlist.json",
+      "scripts/trufflehog_result_gate.py",
+      ".github/workflows/validate.yml"
+    ],
+    "universal_policy_sources": {
+      "global_agents": "universal/AGENTS.automation-case-policy.md",
+      "default_rules": "universal/rules/gh-pr-merge-authority.rules"
+    },
+    "campaign_hook": {
+      "source": "hooks/campaign-engine",
+      "target": "hooks/campaign-engine"
+    },
+    "external_skills_staged": false
+  }
+}

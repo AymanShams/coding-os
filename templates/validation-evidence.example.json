@@ -1,0 +1,31 @@
+{
+  "protocol_version": "ccos-validation-execution-v1",
+  "executable": "C:/synthetic/python.exe",
+  "executable_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+  "arguments": [
+    "-B",
+    "-c",
+    "print('synthetic validation')"
+  ],
+  "working_directory": "C:/synthetic/repository",
+  "environment_names": [
+    "PATH"
+  ],
+  "timeout_seconds": 30,
+  "output_limit_bytes": 65536,
+  "candidate_head": "2222222222222222222222222222222222222222",
+  "head_after": "2222222222222222222222222222222222222222",
+  "status_before_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+  "status_after_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+  "exit_code": 0,
+  "timed_out": false,
+  "output_limited": false,
+  "stdout_sha256": "39f70b34e74772e98ab76f64cb1d62cae368ae6960e5ccdf9fcc09eabdbb180b",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout": "synthetic validation\n",
+  "stderr": "",
+  "required_exit_code": 0,
+  "passed": true,
+  "duration_ms": 1,
+  "evidence_sha256": "aa0c542e2e1aade10d5272591d8acc3de34ea6428e5bc49d906c17e294463074"
+}

@@ -1,0 +1,100 @@
+{
+  "schema_version": "1.1",
+  "document_role": "stable_product_documentation_ledger",
+  "execution_authority": false,
+  "project_name": "",
+  "mode": "full_run",
+  "output_root": "",
+  "required_formats": [],
+  "open_material_decisions": [],
+  "unresolved_source_conflicts": [],
+  "artifact_instances": [
+    {
+      "instance_id": "docs.content-guidelines",
+      "artifact_id": "template.content-guidelines.full-run",
+      "output_path": "docs/product/content-guidelines.md",
+      "lifecycle_status": "not_evaluated",
+      "trigger_evidence": [],
+      "lineage": {
+        "generation_route": "technical-docs-pack",
+        "controlling_sources": [],
+        "decision_evidence": [],
+        "generation_evidence": [],
+        "validation_evidence": []
+      }
+    },
+    {
+      "instance_id": "docs.public-search-surfaces",
+      "artifact_id": "template.search-documentation.full-run",
+      "output_path": "docs/product/search-surfaces.md",
+      "lifecycle_status": "not_evaluated",
+      "trigger_evidence": [],
+      "lineage": {
+        "generation_route": "technical-docs-pack",
+        "controlling_sources": [],
+        "decision_evidence": [],
+        "generation_evidence": [],
+        "validation_evidence": []
+      }
+    },
+    {
+      "instance_id": "docs.module-contracts",
+      "artifact_id": "template.module-contract.full-run",
+      "output_path": "docs/architecture/module-contracts.md",
+      "lifecycle_status": "not_evaluated",
+      "trigger_evidence": [],
+      "lineage": {
+        "generation_route": "technical-docs-pack",
+        "controlling_sources": [],
+        "decision_evidence": [],
+        "generation_evidence": [],
+        "validation_evidence": []
+      }
+    }
+  ],
+  "approvals": {
+    "source_authority": false,
+    "material_decisions": false,
+    "controlled_docs": false,
+    "tdd": false
+  },
+  "phases": {
+    "0_route_scope": {
+      "status": "not_started",
+      "evidence": []
+    },
+    "1_source_inventory": {
+      "status": "not_started",
+      "evidence": []
+    },
+    "2_material_decisions": {
+      "status": "not_started",
+      "evidence": []
+    },
+    "3_controlled_docs": {
+      "status": "not_started",
+      "evidence": [],
+      "draft_items": []
+    },
+    "4_tdd_alignment": {
+      "status": "not_started",
+      "evidence": []
+    },
+    "5_repo_documentation": {
+      "status": "not_started",
+      "evidence": []
+    },
+    "6_agent_instructions": {
+      "status": "not_started",
+      "evidence": []
+    },
+    "7_work_summary": {
+      "status": "not_started",
+      "evidence": []
+    },
+    "8_final_validation": {
+      "status": "not_started",
+      "evidence": []
+    }
+  }
+}

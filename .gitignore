@@ -1,0 +1,10 @@
+.private-terms.local.txt
+.release-exclusions.local.txt
+.external-sources/
+*.zip
+*.bak
+*.backup-*
+__pycache__/
+*.pyc
+.codex/parallel-worktrees/
+.codex/parallel-lane.json

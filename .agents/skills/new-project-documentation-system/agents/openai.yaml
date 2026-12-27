@@ -1,0 +1,4 @@
+interface:
+  display_name: "New Project Docs"
+  short_description: "Coordinate requested software project documentation"
+  default_prompt: "Use $new-project-documentation-system for the requested documentation scope. Reuse the existing manifest, decision register, and applicable approvals. Ask about unresolved consequential choices, record which sections they affect, and continue drafting independently supported sections."
