@@ -30,7 +30,7 @@ These are referenced, not copied.
 
 The full managed skill list is tracked in `codex-capabilities/plugins.manifest.json`.
 
-Install these plugins first for a normal web app:
+Consider these plugins when your web project needs the corresponding tools:
 
 1. Build Web Apps
 2. GitHub
@@ -84,17 +84,16 @@ does not register it or replace universal routing state.
 
 ## Activation steps
 
-1. Install this repo with `scripts/install.ps1`.
-2. Restart Codex.
-3. Open Codex Plugins.
-4. Install the plugins listed above.
-5. Connect only the services needed for the project.
-6. Review `docs/mcp-review-checklist.md` before enabling MCPs with sensitive access.
-7. Review `docs/codex-rules.md` before copying command approval rules.
-8. Restart Codex again.
-9. Open a new chat.
-10. Paste `templates/first-codex-prompt.md`.
+1. Follow [Getting Started](../docs/getting-started.md) to install Coding OS.
+2. Open Codex Plugins. Install the plugins and connect the services you need
+   for your project.
+3. Use the [MCP review checklist](../docs/mcp-review-checklist.md) before
+   enabling a connected service with sensitive access. Follow the
+   [rules guide](../docs/codex-rules.md) if you want command approval rules.
+4. Restart Codex and open a new task. For a new project, start with the
+   [first project prompt](../templates/first-codex-prompt.md).
 
 ## Verification note
 
-Codex behavior changes over time. Before a public release, re-check current OpenAI Codex documentation for plugin, skill, MCP, and hook behavior.
+Check the [official Codex references](../docs/codex-plugins-mcps-hooks.md#official-codex-references)
+for plugin, skill, MCP, and hook behavior in your version.

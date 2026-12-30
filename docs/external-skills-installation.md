@@ -4,10 +4,6 @@ The bundled skills are the primary workflow. External repositories are optional 
 
 Do not bulk-install external skill packs into the default Coding OS. Review the source, install only what is needed, and keep local changes in overlays.
 
-## Why this matters
-
-External skill packs can introduce license drift, duplicate instructions, unexpected tool behavior, and maintenance risk.
-
 ## Codex plugins use a different path
 
 Do not use this external Git installer for Codex Security, Supabase, or Neon
@@ -44,15 +40,18 @@ for the plugin and fallback boundaries.
 
 ## Optional install
 
-From the repo root:
+Open PowerShell in the Coding OS repository. Use `-List` to check which sources
+the installer supports.
 
 ```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 .\scripts\install-external-skills.ps1 -List
 .\scripts\install-external-skills.ps1 -Install forrestchang-andrej-karpathy-skills -ApplyOverlays
 ```
 
-This clones the external source into `.external-sources/`, installs only the selected skill path when found, and applies this pack's overlay file.
+The installer stores its upstream checkout in `.external-sources/`. It copies
+the selected skill into `$HOME/.agents/skills` by default and applies the Coding
+OS overlay when you pass `-ApplyOverlays`. If the target skill directory
+already exists, the installer creates a timestamped backup before replacing it.
 
 ## External source review and pinning
 
@@ -65,15 +64,9 @@ Every external source uses the same provenance fields in `external-skills/manife
 - `integrity_control` for installable sources
 - `pin_status`
 
-Reference-only sources are not installed by this script. The current installable source is pinned to a reviewed commit. Any future installable source must also be pinned before repeatable public release instructions are published.
-
-If a future installable source is not pinned, the installer stops by default. After reviewing upstream, a user can explicitly install its current upstream state:
-
-```powershell
-.\scripts\install-external-skills.ps1 -Install forrestchang-andrej-karpathy-skills -ApplyOverlays -AllowUnpinned
-```
-
-This override is generic. It applies to any installable external source, not one specific source.
+The installer accepts sources marked for optional installation. Use a reviewed
+commit to reproduce an installation. For an installable source that has no
+pin, `-AllowUnpinned` explicitly selects the current upstream revision.
 
 ## Pinning an installable source
 

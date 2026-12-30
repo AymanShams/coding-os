@@ -4,6 +4,15 @@ All notable package changes are recorded here. The authoritative package release
 
 ## [Unreleased]
 
+## [1.4.2] - 2026-12-30
+
+- Document the source, license, and changes for all 45 bundled skills.
+- Include the original MIT notices for PM Skills, Startup Founder Skills,
+  Humanizer, and Vexor. Credit the research and guidance that informed several
+  Coding OS skills.
+- Clarify installation, optional plugins, and skill selection. Use portable
+  commands in the Code Review Graph guide and remove an obsolete skill backup.
+
 ## [1.4.1] - 2026-12-27
 
 - Start a standalone distribution with the existing runtime and skills.

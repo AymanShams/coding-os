@@ -1,5 +1,5 @@
 {
-  "aggregate_sha256": "e7ce055be821d00eb646fc3e82e40e04a7ae749603a95631d33cd3a228398bce",
+  "aggregate_sha256": "50c1e247b2d9c3dd7d15398a414050a7914f591eb2a5c109a138e5126a0bee30",
   "entries": [
     {
       "path": ".agents/skills/ai-coding-discipline/SKILL.md",
@@ -43,8 +43,8 @@
     },
     {
       "path": ".agents/skills/chat-export-capability-miner/references/capability-catalogue.md",
-      "sha256": "74bc643730399458baabe3df7a96ecad982fbcbeec193acaf9d30505a9d581b3",
-      "size": 10520
+      "sha256": "b2587c2bb4e18bb3a53f593a7be834d5747c6be4282db51158b683ac4ad059d4",
+      "size": 10500
     },
     {
       "path": ".agents/skills/chat-export-capability-miner/scripts/chat_capability_scanner.py",
@@ -78,18 +78,18 @@
     },
     {
       "path": ".agents/skills/code-review-graph/SKILL.md",
-      "sha256": "cd1daccea2f1a6e6924ae0d1e3464c286cede562b12bf59455e8dafcb3008de2",
-      "size": 3753
+      "sha256": "d7b9ad24aeca66aae195629290c0d3b10c1f80d26d80cf951f2c978c667501cb",
+      "size": 3666
     },
     {
       "path": ".agents/skills/codex-coding-os-master/SKILL.md",
-      "sha256": "94118793d01904a45248775dc7cfdb14943f993ac92be24dd24133b7c6dfbe6c",
-      "size": 3877
+      "sha256": "db89bdd3be0600c7debc91cfaf6cdbfb505277c69996cf119a3466f482ae3067",
+      "size": 3823
     },
     {
       "path": ".agents/skills/codex-design-artifacts/SKILL.md",
-      "sha256": "df892974b26f48edde048862ac3dad7f1965859699725c87871bd7865eafce62",
-      "size": 6257
+      "sha256": "22d8ed060151f4c27038d1fa1161df6c3cbc76a5f57660da3db2091a8aab43c4",
+      "size": 5990
     },
     {
       "path": ".agents/skills/codex-design-artifacts/agents/openai.yaml",
@@ -198,8 +198,8 @@
     },
     {
       "path": ".agents/skills/defensive-security-checklist/SKILL.md",
-      "sha256": "4857bf8167700e676cada8fe596d56532db4ec349a9e9c94140052c8cbbae23d",
-      "size": 5919
+      "sha256": "6db95febd813c4c7415c347f3899aa6b4eb4aec1bdfdfa373ece775610fd5356",
+      "size": 5920
     },
     {
       "path": ".agents/skills/defensive-security-checklist/agents/openai.yaml",
@@ -523,13 +523,8 @@
     },
     {
       "path": ".agents/skills/pre-mortem/SKILL.md",
-      "sha256": "d3144d39e38b7e9ba36c9c10ca977a5f596684d4326ce2a8af8270dd805d0975",
-      "size": 7960
-    },
-    {
-      "path": ".agents/skills/pre-mortem/SKILL.md.bak-20260504-premortem-upgrade",
-      "sha256": "4e5cf10a46ac1d1cdde6aa009ba2b860c532f55c0c3d9ec53a82082cad073052",
-      "size": 4082
+      "sha256": "76157d7c469d291213033525a1dbfb5aabab4e45ef52199ff04c0a863f2387d0",
+      "size": 8565
     },
     {
       "path": ".agents/skills/process-docs/SKILL.md",
@@ -2153,8 +2148,8 @@
     },
     {
       "path": ".codex/rules/README.md",
-      "sha256": "efb71d2957e6902e1ac2db3f726f8902a046145801ab82b09d5ac94e93d302dd",
-      "size": 881
+      "sha256": "6bcd47d3f50136328e902fae974b095dfc06189e70f98636301600dd750b3c34",
+      "size": 893
     },
     {
       "path": ".codex/rules/default.rules",
@@ -2193,13 +2188,13 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "58b424934810e42ec7d19beadffa756574caee1de5cbb355487b3b9ed5c66fb5",
-      "size": 30001
+      "sha256": "ad5eb1b69b2c27d4486448997d76b6308d8525f96cc814b7c2048d02f156d1c0",
+      "size": 30426
     },
     {
       "path": "COMMERCIAL-USE.md",
-      "sha256": "7519b78be94f3dd6f52b12e5dd4ca8453f03dd2474d0ae77dd69e283b321d3c9",
-      "size": 1617
+      "sha256": "003322ae35da6724128dd32899b23a45659b7e8e0d7a42e035cd19f5d1fbf927",
+      "size": 1583
     },
     {
       "path": "CONTRIBUTING.md",
@@ -2213,13 +2208,13 @@
     },
     {
       "path": "NOTICE.md",
-      "sha256": "f2367d7ddca6116c791acc20e7f0f9217682aa31833d2c302bd791d6cb5562ed",
-      "size": 901
+      "sha256": "9ba5609be4170d0a738a1d79449384300c9ae3c9de47732fa93e9b0391387109",
+      "size": 754
     },
     {
       "path": "README.md",
-      "sha256": "c82cba87e4ded23753f9d556d6bed9f7403a37c41a7cb40e7361a64df795147f",
-      "size": 24140
+      "sha256": "c8cbb003c42244238396508cf705b2c72274b92864a38e74207d9c9ef65ae022",
+      "size": 23952
     },
     {
       "path": "SECURITY.md",
@@ -2228,8 +2223,8 @@
     },
     {
       "path": "THIRD_PARTY_SKILLS.md",
-      "sha256": "2a35ced22804a67b7868690c419f1826de77b6e40392ba79f72356afc1daf388",
-      "size": 10049
+      "sha256": "31f294e571ee2889abff6bb720cd30ad6798af288e291bafd77a0ee077f854fd",
+      "size": 9756
     },
     {
       "path": "case-state.schema.json",
@@ -2238,8 +2233,8 @@
     },
     {
       "path": "codex-capabilities/default-skills-reference.md",
-      "sha256": "1592ab383800ade45509379660c73dea4ceaa451785f1421f2876dd630e38c13",
-      "size": 3530
+      "sha256": "3f91fc74128b7b01a6031e201aa2a2fdf05141ecfff9731ed623563a16968a8e",
+      "size": 3673
     },
     {
       "path": "codex-capabilities/plugins.manifest.json",
@@ -2288,13 +2283,13 @@
     },
     {
       "path": "docs/codex-plugins-mcps-hooks.md",
-      "sha256": "65428c070a3f082d15f8021bb469536967770a981146b0526b1dbe4832007e7b",
-      "size": 8924
+      "sha256": "678170d60607331457b59a41a7de05efae16c5162a2923a0e86fc37608f2e370",
+      "size": 8765
     },
     {
       "path": "docs/codex-rules.md",
-      "sha256": "8a03d1aef31cd0c8c59520c0459cbb1e9d1abe36ca0c8c71f4f4ac4d579a6616",
-      "size": 2678
+      "sha256": "6a00e7cd06dacb82c903246b479e6d50e077c25c3e9d0b362088161a09b3f3e8",
+      "size": 2629
     },
     {
       "path": "docs/component-classification.md",
@@ -2303,23 +2298,23 @@
     },
     {
       "path": "docs/external-skills-installation.md",
-      "sha256": "53d45d502663b5a4e22e4702cfc9da0a113f06cd49d9e34b1bdf7f4ab2548b76",
-      "size": 5760
+      "sha256": "123ec8311e38be8eda7d36b46e6a578bceeee27484124bbf4a3bccfaef90fca8",
+      "size": 5407
     },
     {
       "path": "docs/full-skill-inventory.md",
-      "sha256": "cc646b46c4953f58c2d51f465f6c4923d1ec8092dba74c0fd922fecd8bd003b9",
-      "size": 6274
+      "sha256": "9414b3b93029f8a514e4103d7bf66ae9c62672255c97a5ea536afe0370e2d278",
+      "size": 18826
     },
     {
       "path": "docs/getting-started.md",
-      "sha256": "f27237c95b5161969f4e3a02856d8229c5b944fb659c9e2e9cbd3930e0a2f19b",
-      "size": 16202
+      "sha256": "3478e4982a95fcd2b8fb6c9dfd7b0c670d728f4217200d2eb8a4094bd6830fae",
+      "size": 16500
     },
     {
       "path": "docs/license-strategy.md",
-      "sha256": "80ac21150a93e4a077aa32f3b076a4dc919bfb970be1374307366754b377dc40",
-      "size": 1765
+      "sha256": "5d2c95f642eac86f86b2f02c997d2813361d1c3a41247fd149d4b50cc09141f8",
+      "size": 1678
     },
     {
       "path": "docs/mcp-review-checklist.md",
@@ -2328,8 +2323,8 @@
     },
     {
       "path": "docs/pack-design.md",
-      "sha256": "96f5fdd27c90f065129f210b16038641f08f9309703056bfc645d96a6314848b",
-      "size": 1862
+      "sha256": "63f6a507906e9d5a3e5136d15f007055efb7a38134bab42074cb83b41ea7708f",
+      "size": 1731
     },
     {
       "path": "docs/parallel-worktree-doctrine.md",
@@ -2343,8 +2338,8 @@
     },
     {
       "path": "docs/publishing-checklist.md",
-      "sha256": "c924a24c01509bfb74b546a6c2f1c98f05e3bcfedea98e2c108ac70e9d278590",
-      "size": 9282
+      "sha256": "8416766b71d92acd9b16ebbca7de9834534e9195b0b145c6ce2a07a27cf2a9f0",
+      "size": 8135
     },
     {
       "path": "docs/review-doctrine.md",
@@ -2353,8 +2348,8 @@
     },
     {
       "path": "docs/security-capability-operating-model.md",
-      "sha256": "0cc5f658383c0428a99be019152ffb1073de75215661af1254dd93123df0c870",
-      "size": 17262
+      "sha256": "f3319e91fc596e675a1a446628ef81e97982dd3f02526621b48303b0dfe7c08c",
+      "size": 16844
     },
     {
       "path": "docs/skill-quality-standard.md",
@@ -2363,13 +2358,13 @@
     },
     {
       "path": "docs/system-scope.md",
-      "sha256": "30bb3f6be8f4296fcbef639dacde606349fca493f2211b9f06f5ec68521fc85f",
-      "size": 3695
+      "sha256": "26d8cb9e38d0a1a5286f032eedc257d5556e61b27a96df766489d553ccbfe2ae",
+      "size": 3631
     },
     {
       "path": "external-skills/manifest.json",
-      "sha256": "c52abb8ba374129568c8a435686d96d303a9d366e6f2ac20bb8746c9737678bb",
-      "size": 7458
+      "sha256": "22b4c1a0ec8af0567090601548cf181dec69ddee17f3d7c55dd999fe7ded08ae",
+      "size": 6950
     },
     {
       "path": "hooks/campaign-engine/campaign_hook.py",
@@ -2378,7 +2373,7 @@
     },
     {
       "path": "pack.manifest.json",
-      "sha256": "4987bed949654716841f7b91fd42339e64ef7691201c12152ce2f27dd0b3d132",
+      "sha256": "029b747a7826a999f1f75c4f964f34011577f8e8a6998acf51b089b4e261651c",
       "size": 27201
     },
     {
@@ -3039,7 +3034,7 @@
   ],
   "package": {
     "name": "codex-coding-os",
-    "version": "1.4.1"
+    "version": "1.4.2"
   },
   "protocol": "CCOS-INSTALL-BUNDLE-v1"
 }

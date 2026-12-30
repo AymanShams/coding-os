@@ -1,174 +1,188 @@
 # Third-party skills and references
 
-This file explains provenance, attribution, external references, and optional upstream installs.
+The [skill inventory](docs/full-skill-inventory.md) identifies the source, license,
+and changes for each bundled skill. The [Mozilla Public License 2.0](LICENSE.md)
+applies to Coding OS covered files. Third-party license terms and notices remain
+in force for the material they cover.
 
-The canonical full bundled-skill inventory is `docs/full-skill-inventory.md`.
+## Bundled license notices
 
-Machine-readable external source data is `external-skills/manifest.json`.
+Keep the license and notice files in each applicable skill directory. The
+following upstream notices also accompany the distributed skills.
 
-The required release validation inventory is `pack.manifest.json`.
+### PM Skills
 
-## License relationship
+The original license applies to material from Paweł Huryn’s PM Skills in
+`create-prd`, `customer-journey-map`, `product-strategy`, and `pre-mortem`.
+[Original license](https://github.com/phuryn/pm-skills/blob/2b4e4dc1510eb4be06d10bb3196f4705aa30a929/LICENSE)
 
-The top-level repository license is MPL-2.0. That license applies to this
-repository's covered files. It does not relicense third-party files that carry their
-own notices, and it does not apply to external repositories that are only linked here.
+~~~text
+MIT License
 
-Before redistributing this pack or a derivative package, preserve bundled license
-and notice files and review the provenance metadata in `external-skills/manifest.json`.
+Copyright (c) 2026 Pawel Huryn
 
-## Bundled skill groups relevant to provenance
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
 
-The bundled skills are full local skill folders, including references, assets, and scripts where available. This table summarizes bundled groups that matter for third-party provenance, attribution, or external-source comparison.
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
 
-| Area | Bundled skills |
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+~~~
+
+### Startup Founder Skills
+
+The original license applies to material from Shawn Pang’s Startup Founder Skills
+in `process-docs` and `support-docs`.
+[Original license](https://github.com/shawnpang/startup-founder-skills/blob/4ad31b43eef3ae3755cc57ec7e435dab4699ab44/LICENSE)
+
+~~~text
+MIT License
+
+Copyright (c) 2025 Shawn Pang
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+~~~
+
+### Humanizer
+
+Adapted from Siqi Chen’s Humanizer. The upstream skill credits the contributors to Wikipedia’s Signs of AI writing. The Wikipedia text has its own CC BY-SA 4.0 terms.
+[Original MIT license](https://github.com/blader/humanizer/blob/8b3a17889fbf12bedae20974a3c9f9de746ed754/LICENSE) · [Wikipedia contributors and revisions](https://en.wikipedia.org/w/index.php?title=Wikipedia:Signs_of_AI_writing&action=history) · [Wikipedia license](https://creativecommons.org/licenses/by-sa/4.0/)
+
+~~~text
+MIT License
+
+Copyright (c) 2025 Siqi Chen
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+~~~
+
+### Vexor
+
+The original license applies to material from ScarletKc’s Vexor skill.
+[Original MIT license](https://github.com/scarletkc/vexor/blob/6035d105c6a8e06692d6c09e741a1336c62d54b7/LICENSE)
+
+~~~text
+MIT License
+
+Copyright (c) 2025 ScarletKc
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+~~~
+
+### Vercel Agent Skills
+
+The upstream releases used for `composition-patterns`, `react-best-practices`,
+`react-native-skills`, and `vercel-optimize` declare MIT in their README.
+The three React skill files also carry their upstream author and license metadata.
+The pinned releases contain no separate license text.
+[React and composition license declaration](https://github.com/vercel-labs/agent-skills/blob/4ec6f84b61cd3c931046c3e6e398f3ae7de372f7/README.md#license) · [Vercel Optimize license declaration](https://github.com/vercel-labs/agent-skills/blob/cb122aa341137e86eb79e568eedd1c07115ba5c3/README.md#license)
+
+## Codex-managed plugins
+
+Install Codex Security, Supabase, and Neon Postgres through Codex. The
+[security capability operating model](docs/security-capability-operating-model.md)
+lists the plugin skills and explains when to select one.
+
+## Optional install
+
+The Karpathy Guidelines skill can be installed alongside Coding OS.
+The optional overlay adds Coding OS workflow guidance as a companion file and
+keeps the upstream skill files intact.
+[Upstream guidelines](https://github.com/multica-ai/andrej-karpathy-skills/blob/2c606141936f1eeef17fa3043a72095b4765b9c2/skills/karpathy-guidelines/SKILL.md) · [MIT declaration](https://github.com/multica-ai/andrej-karpathy-skills/blob/2c606141936f1eeef17fa3043a72095b4765b9c2/README.md#license)
+
+```powershell
+.\scripts\install-external-skills.ps1 -Install forrestchang-andrej-karpathy-skills -ApplyOverlays
+```
+
+[Installation guide](docs/external-skills-installation.md) · [External source manifest](external-skills/manifest.json) · [Companion overlay](patches/external-skills/forrestchang-andrej-karpathy-skills/CODING_OS_OVERLAY.md)
+
+## External references
+
+These collections are links for further reading and evaluation. Some contain
+components with individual licenses. Check the exact file’s terms before reuse.
+
+| Reference | Use |
 |---|---|
-| Master routing and continuity | `codex-coding-os-master`, `project-session-continuity` |
-| Idea to project docs | `new-project-documentation-system`, `create-prd`, `product-strategy`, `customer-journey-map`, `working-backwards` |
-| Docs and artifact systems | `technical-docs-pack`, `artifact-system-designer`, `artifact-validation-workflow`, `ssot-drafter`, `ssot-auditor`, `process-docs`, `support-docs` |
-| Planning and critique | `wbs-artifact-planner`, `pre-mortem`, `deep-critic`, `evidence-checker` |
-| Coding discipline and architecture | `ai-coding-discipline`, `improve-codebase-architecture`, `react-best-practices`, `react-native-skills`, `composition-patterns`, `cli-creator` |
-| QA and browser work | `playwright` |
-| Security | `security-best-practices`, `security-threat-model`, `security-ownership-map`, `defensive-security-checklist`, `postgres-security-best-practices` |
-| Platform and repo tooling | `vercel-optimize`, `code-review-graph`, `vexor-cli` |
-| Local document intake | `doc`, `pdf` |
-
-`catalogue-router` is intentionally outside this ordinary bundled-skill
-inventory. The dedicated router-authority transaction is its only install and
-update owner, including its evidence-only historical catalogue reference.
-
-## Codex-managed plugins are not bundled
-
-The repository documents these plugins but does not vendor their skill source,
-MCP code, app connectors, caches, credentials, authentication state, or runtime
-receipts:
-
-| Plugin | Compatibility target | Repository treatment |
-|---|---|---|
-| Codex Security | `codex-security@openai-curated-remote` `0.1.18` | All 13 skills remain Codex-managed. See `docs/security-capability-operating-model.md` for the complete routing map |
-| Supabase | `supabase@openai-curated-remote` `1.0.0` | Provider skills and app connector remain Codex-managed |
-| Neon Postgres | `neon-postgres@openai-curated-remote` `1.0.0` | Provider skills and app connector remain Codex-managed. Generic PostgreSQL guidance is bundled separately |
-
-Install and update these plugins through Codex. Do not add them to
-`external-skills/manifest.json` or install them through the external Git skill
-script.
-
-## External source manifest
-
-Machine-readable source data lives in:
-
-`external-skills/manifest.json`
-
-Human install details live in:
-
-`docs/external-skills-installation.md`
-
-## External repositories
-
-| Source | Link | Treatment | Install instruction |
-|---|---|---|---|
-| Andrej Karpathy Skills | https://github.com/forrestchang/andrej-karpathy-skills | Optional install with overlay | `.\scripts\install-external-skills.ps1 -Install forrestchang-andrej-karpathy-skills -ApplyOverlays` |
-| Anthropic Skills | https://github.com/anthropics/skills | Reference only | Do not bulk-install. Select and review specific skills first. |
-| MiniMax Skills | https://github.com/MiniMax-AI/skills | Reference only | Do not bulk-install. Use as packaging reference. |
-| GitHub Spec Kit | https://github.com/github/spec-kit | Reference only | Use as a spec-driven development reference. This pack already has PRD, TDD, and source-locked docs flow. |
-| AGENTS.md | https://github.com/agentsmd/agents.md | Reference only | Use for instruction-file conventions. This pack includes its own templates. |
-| ECC | https://github.com/affaan-m/ECC | Reference only | Mine narrow harness-security and no-secrets rules. Do not install full ECC by default. |
-| Anthropic Cybersecurity Skills | https://github.com/mukul975/Anthropic-Cybersecurity-Skills | Reference only | Use only for authorized defensive checklist mining. Do not install globally. |
-| Addy Osmani Agent Skills | https://github.com/addyosmani/agent-skills | Reference only | Mine checklist ideas selectively. The active coding discipline is already in bundled local skills and Superpowers references. |
-| Claude Build Workflow | https://github.com/rohunj/claude-build-workflow | Reference only | Mine workflow patterns only. Do not install wholesale into Codex. |
-| Claude Code Templates | https://github.com/davila7/claude-code-templates | Reference only | Mine templates selectively when a specific project needs them. |
-| Supabase Agent Skills | https://github.com/supabase/agent-skills | Reference only | Use as supporting reference for Supabase projects. Prefer the Codex-managed Supabase plugin and app connector when available. |
-| OpenAI Agents Python | https://github.com/openai/openai-agents-python | Reference only | Use as an app-architecture reference when building Python agent applications. |
-
-## Attribution policy
-
-For skills or source material not created in this pack, the intent is to use public/open-source sources and preserve attribution through links, bundled license files, source notes, or reference manifests.
-
-If a source, attribution, or license note is missing, open an issue or pull request with:
-
-1. The affected file or skill.
-2. The source repository or documentation URL.
-3. The proposed attribution or correction.
-4. Any license details that should be reflected.
-
-Do not copy additional third-party skill code into this repo until license and provenance are reviewed.
+| [Anthropic Skills](https://github.com/anthropics/skills) | Skill structure and examples |
+| [MiniMax Skills](https://github.com/MiniMax-AI/skills) | Skill packaging examples |
+| [GitHub Spec Kit](https://github.com/github/spec-kit) | Spec-driven software development |
+| [AGENTS.md](https://github.com/agentsmd/agents.md) | Agent instruction file conventions |
+| [ECC](https://github.com/affaan-m/ECC) | Agent harness security and secret handling |
+| [Anthropic Cybersecurity Skills](https://github.com/mukul975/Anthropic-Cybersecurity-Skills) | Defensive checklist taxonomy |
+| [Addy Osmani Agent Skills](https://github.com/addyosmani/agent-skills) | AI-assisted software delivery practices |
+| [Claude Build Workflow](https://github.com/rohunj/claude-build-workflow) | Agent workflow patterns |
+| [Claude Code Templates](https://github.com/davila7/claude-code-templates) | Agent and project templates |
+| [Supabase Agent Skills](https://github.com/supabase/agent-skills) | Supabase project guidance |
+| [OpenAI Agents Python](https://github.com/openai/openai-agents-python) | Agent application architecture |
 
 ## Community feedback
 
-The material-decision record and scope-creep review patterns were informed by a public
-[r/codex comment](https://www.reddit.com/r/codex/comments/1u6pj52/comment/ou0hcvy/)
-from [u/Calm-Dimension3422](https://www.reddit.com/user/Calm-Dimension3422/).
+The material-decision and fresh-context review practices draw on a public
+suggestion by Calm-Dimension3422. It proposed recording decisions, rejected
+alternatives, ownership, approval, triggers for revisiting decisions, and
+evidence for verification. It also proposed checking the final diff against the
+original acceptance criteria for unnecessary changes and hidden dependencies.
+[Original comment](https://www.reddit.com/r/codex/comments/1u6pj52/comment/ou0hcvy/)
 
-The comment recommended recording each material decision, rejected alternatives,
-reason, owner and approver, revisit trigger, and evidence test. It also recommended
-making fresh-context review compare the final diff with the original acceptance
-criteria, identify unrequested behavior, and flag hidden dependencies. Codex Coding
-OS adapted those ideas into its own templates, validation logic, tests, and later
-workflow-control refinements. This is an idea-level attribution. No Reddit text or
-code is bundled.
-
-## Overlay policy
-
-If an external skill is installed later, keep upstream files unchanged.
-
-Apply local edits as overlay files from:
-
-`patches/external-skills/`
-
-Current overlay:
-
-| External source | Overlay |
-|---|---|
-| `forrestchang/andrej-karpathy-skills` | `patches/external-skills/forrestchang-andrej-karpathy-skills/CODING_OS_OVERLAY.md` |
-
-## External source version policy
-
-Every external source in `external-skills/manifest.json` uses the same provenance fields: `license`, `reviewed_at`, `pinned_commit`, `sha256`, and `pin_status`. Installable sources also declare the integrity control that the installer actually enforces.
-
-Reference-only sources are not installed by this pack. Installable external sources should be pinned before repeatable public release instructions are published. The installer applies this rule generically to any installable external source and verifies that a pinned Git checkout resolves to the declared commit.
-
-## Local adaptation
-
-The Karpathy-inspired rules are already incorporated into `ai-coding-discipline` as generalized coding rules:
-
-- think before coding
-- simplicity first
-- surgical changes
-- goal-driven execution
-- read before write
-- deterministic logic in code
-- narrow verification before completion
-- no broad autonomous agents on sensitive or production data
-
-The overlay explains how to use this pack's project-doc, validation, and security gates beside the upstream external skill.
-
-## Default Codex capabilities
-
-Use these if the user's Codex environment provides them:
-
-| Capability | How this pack uses it |
-|---|---|
-| `skill-creator` | Future skill creation or pack improvement |
-| `skill-installer` | External skill installation when explicitly selected |
-| AGENTS.md support | Persistent repo instructions and scoped rules |
-| Shell and patch tools | Controlled local edits and validation |
-
-## Optional plugin capabilities
-
-The local pack remains usable without these plugins. Plugin-dependent deep-scan
-and live-provider behavior has non-equivalent gaps and must not be claimed when
-the required runtime is unavailable:
-
-| Capability | Use |
-|---|---|
-| Build Web Apps or Vercel skills | Next.js, React, deployment, UI, and browser verification |
-| GitHub skills | PRs, issues, CI, and code review |
-| Supabase skills | Supabase projects, migrations, SQL, Auth, Storage, row-level security, and provider operations |
-| Neon Postgres skills | Neon projects, branches, SQL, migrations, Data API, Auth, and egress optimization |
-| Codex Security skills | Diff, standard, and deep scans plus finding discovery, triage, validation, attack paths, fixes, hardening, policy, reports, and approved tracking |
-| Browser or Playwright tools | Local frontend QA and screenshots |
-| Understand Anything | Codebase knowledge graphs, codebase Q&A, diffs, onboarding, and flow explanations |
-
-## Repository boundary
-
-This pack contains reusable workflow assets. Project code, generated documentation, deployment settings, and connected-service configuration belong in the user's project repo.
+If you identify a source or attribution that needs correction, open an issue or
+pull request with the affected file, the original source, and the applicable
+license.

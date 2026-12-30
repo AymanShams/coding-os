@@ -17,15 +17,15 @@ run only the engine command named in its receipt.
 
 Start with the customer's requested outcome and approved sources. Reuse prior
 decisions while their scope and assumptions still hold. Derive routine technical
-choices from existing architecture and validation. The founder need not choose
-files, test commands, or internal code structure.
+choices from existing architecture and validation, including file selection,
+test commands, and internal code structure.
 
-Ask the founder only when an unresolved choice changes customer behavior,
+Ask the decision owner only when an unresolved choice changes customer behavior,
 priorities, spending, delivery commitments, or consequential external actions.
 State the consequence, your recommendation, and the smallest decision needed.
 Pause dependent work while that answer is required and continue independent work.
 Resolve source conflicts through established source precedence first. Bring only
-the remaining business choice to the founder. Investigate technical blockers
+the remaining business choice to the decision owner. Investigate technical blockers
 within scope and report their status.
 When the current request explicitly presents a new unresolved business proposal,
 surface that decision once with a recommendation while continuing work already
@@ -44,8 +44,7 @@ neither that implementation is complete nor that delivery occurred.
 
 Use Codex native skill discovery for manual work. Repository `AGENTS.md` owns
 authority boundaries. Skill selection grants no additional action authority.
-Check `doctor` entry prerequisites before promising campaign execution. The
-repository's historical router is not an operating dependency. Declare
+Check `doctor` entry prerequisites before promising campaign execution. Declare
 required host tools in proposed campaign nodes so unavailable capabilities
 are rejected before admission.
 
@@ -59,7 +58,7 @@ the runtime pin, command working directories, and acceptance-source hashes.
 Keep source-linked acceptance scenarios, spending, deadlines, operation limits,
 and publication authority explicit. Preparation creates no campaign and grants
 no approval. Present the business outcome and unresolved business choices to the
-founder, then use the existing admission and approval commands when authorized.
+decision owner, then use the existing admission and approval commands when authorized.
 
 Lifecycle rules belong to `campaign_engine/reducer.py`. Git-tracked execution
 state is informational. Retired case commands return `LEGACY_ENGINE_RETIRED`.

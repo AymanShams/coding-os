@@ -1,69 +1,66 @@
 # Full skill inventory
 
-This pack bundles full local skill directories for the Codex Coding OS workflow.
-
-The machine-readable source of truth for validation is `pack.manifest.json`.
+Skill names open the versions bundled with Coding OS. The Source column links
+to the upstream versions used for comparison or the Coding OS source. The
+[pack manifest](../pack.manifest.json) lists the directories in the distribution.
 
 ## Bundled skills
 
-| Skill | Treatment | Notes |
-|---|---|---|
-| `codex-coding-os-master` | Pack master | Top-level workflow router for Codex software work |
-| `chat-export-capability-miner` | Full portable local skill | Mines prior AI chat exports for reusable skills, plugins, MCPs, tools, and workflow candidates |
-| `ai-coding-discipline` | Full portable local skill | Karpathy-inspired coding discipline, generalized for sensitive data |
-| `new-project-documentation-system` | Full portable local skill | Includes references and AGENTS/CLAUDE/handoff assets |
-| `project-session-continuity` | Full portable local skill | Thin client for external campaign status and cancellation; repository state is informational only |
-| `technical-docs-pack` | Full local skill | Includes exact `references/repo-docs-template.md` |
-| `create-prd` | Full local skill | PRD creation |
-| `product-strategy` | Full local skill | Product direction before PRD where needed |
-| `customer-journey-map` | Full local skill | User flow and friction analysis |
-| `working-backwards` | Full local skill | PR/FAQ and decision artifacts |
-| `wbs-artifact-planner` | Full local skill | Work breakdown and delivery sequencing |
-| `artifact-system-designer` | Full local skill | Controlled artifact and documentation systems |
-| `artifact-validation-workflow` | Full local skill | Acceptance gates and readiness verdicts |
-| `ssot-drafter` | Full local skill | Controlled source-of-truth drafting |
-| `ssot-auditor` | Full local skill | Controlled artifact review |
-| `process-docs` | Full local skill | Lightweight process and runbook docs |
-| `support-docs` | Full local skill | Support and help documentation |
-| `doc` | Full local skill | DOCX intake and creation |
-| `pdf` | Full local skill | PDF intake |
-| `evidence-checker` | Full portable local skill | Source-quality and factual verification |
-| `deep-critic` | Full local skill | Skeptical critique and full 12-step source-backed critique workflow |
-| `grill-me` | Full local skill | One-question-at-a-time pressure testing of plans, architectures, and decisions |
-| `grill-with-docs` | Full local skill | Pressure testing against codebase docs, ADRs, terminology, and domain model |
-| `pre-mortem` | Full local skill | Failure-first planning |
-| `improve-codebase-architecture` | Full local skill | Architecture and refactor review |
-| `react-best-practices` | Full local skill | React implementation rules |
-| `react-native-skills` | Full local skill | React Native implementation rules |
-| `composition-patterns` | Full local skill | Component composition rules |
-| `cli-creator` | Full local skill | CLI creation |
-| `codex-design-artifacts` | Full local skill | Design-heavy HTML artifacts, UI prototypes, visual concepts, and verification |
-| `humanizer` | Full local skill | Public README, PRD, memo, and docs prose polish |
-| `storyscope-structural-audit` | Full local skill | Structural anti-default review for PRDs, journeys, memos, and feature ideas |
-| `quality-improvement-problem-solving` | Full local skill | RCA, recurrence prevention, defect investigation, and controlled improvement |
-| `quant-review` | Full local skill | Numeric logic, assumptions, units, formulas, sensitivity, and KPI checks |
-| `playwright` | Full local skill | CLI browser automation, assets, and scripts |
-| `security-best-practices` | Full local skill | Framework-specific security references |
-| `security-threat-model` | Full local skill | AppSec threat models |
-| `security-ownership-map` | Full local skill | Ownership and security hotspot graph scripts |
-| `defensive-security-checklist` | Full local skill | Defensive checklists, hardening plans, supply-chain security, and agent/MCP safety |
-| `postgres-security-best-practices` | Full local skill | Provider-neutral PostgreSQL roles, ownership, grants, row-level security, views, privileged functions, and regression tests |
-| `crisis-command-center` | Full local skill | Incidents, outages, evidence logs, containment, recovery, and after-action reviews |
-| `vercel-optimize` | Full local skill | Vercel performance and cost optimization references and scripts |
-| `code-review-graph` | Full portable local skill | Graph-backed code review entrypoints |
-| `vexor-cli` | Full local skill | CLI helper guidance |
-| `external-skill-overlay-pack` | Pack master | External source handling and overlays |
+| Skill | Source | Treatment | Use and changes |
+|---|---|---|---|
+| [codex-coding-os-master](../.agents/skills/codex-coding-os-master/SKILL.md) | [Coding OS](../.agents/skills/codex-coding-os-master/SKILL.md) · [MPL-2.0](../LICENSE.md) | Created by Coding OS contributors | Selects a workflow for software delivery. |
+| [chat-export-capability-miner](../.agents/skills/chat-export-capability-miner/SKILL.md) | [Coding OS](../.agents/skills/chat-export-capability-miner/SKILL.md) · [MPL-2.0](../LICENSE.md) | Created by Coding OS contributors | Finds reusable skills, tools, and workflows in AI chat exports. |
+| [ai-coding-discipline](../.agents/skills/ai-coding-discipline/SKILL.md) | [Coding OS](../.agents/skills/ai-coding-discipline/SKILL.md) · [MPL-2.0](../LICENSE.md) · [Karpathy Guidelines influence](https://github.com/multica-ai/andrej-karpathy-skills/blob/2c606141936f1eeef17fa3043a72095b4765b9c2/skills/karpathy-guidelines/SKILL.md) · [upstream MIT declaration](https://github.com/multica-ai/andrej-karpathy-skills/blob/2c606141936f1eeef17fa3043a72095b4765b9c2/README.md#license) | Created by Coding OS contributors | Scopes coding work and verifies changes and proposed patches. |
+| [new-project-documentation-system](../.agents/skills/new-project-documentation-system/SKILL.md) | [Coding OS](../.agents/skills/new-project-documentation-system/SKILL.md) · [MPL-2.0](../LICENSE.md) | Created by Coding OS contributors | Turns project sources into requirements, technical documentation, and a handoff. |
+| [project-session-continuity](../.agents/skills/project-session-continuity/SKILL.md) | [Coding OS](../.agents/skills/project-session-continuity/SKILL.md) · [MPL-2.0](../LICENSE.md) | Created by Coding OS contributors | Checks and manages campaign status at session boundaries. |
+| [technical-docs-pack](../.agents/skills/technical-docs-pack/SKILL.md) | [Coding OS](../.agents/skills/technical-docs-pack/SKILL.md) · [MPL-2.0](../LICENSE.md) | Created by Coding OS contributors | Creates and maintains a [software documentation pack](../.agents/skills/technical-docs-pack/references/repo-docs-template.md). |
+| [create-prd](../.agents/skills/create-prd/SKILL.md) | [PM Skills](https://github.com/phuryn/pm-skills/tree/2b4e4dc1510eb4be06d10bb3196f4705aa30a929/pm-execution/skills/create-prd) · [MIT](https://github.com/phuryn/pm-skills/blob/2b4e4dc1510eb4be06d10bb3196f4705aa30a929/LICENSE) | Adapted | Expands requirements intake, journey coverage, and handoff checks. |
+| [product-strategy](../.agents/skills/product-strategy/SKILL.md) | [PM Skills](https://github.com/phuryn/pm-skills/tree/2b4e4dc1510eb4be06d10bb3196f4705aa30a929/pm-product-strategy/skills/product-strategy) · [MIT](https://github.com/phuryn/pm-skills/blob/2b4e4dc1510eb4be06d10bb3196f4705aa30a929/LICENSE) | Adapted | Adds problem framing, critique, and stakeholder and failure-path checks. |
+| [customer-journey-map](../.agents/skills/customer-journey-map/SKILL.md) | [PM Skills](https://github.com/phuryn/pm-skills/tree/2b4e4dc1510eb4be06d10bb3196f4705aa30a929/pm-market-research/skills/customer-journey-map) · [MIT](https://github.com/phuryn/pm-skills/blob/2b4e4dc1510eb4be06d10bb3196f4705aa30a929/LICENSE) | Adapted | Adds intake checks and guidance for nonlinear journeys. |
+| [working-backwards](../.agents/skills/working-backwards/SKILL.md) | [Coding OS](../.agents/skills/working-backwards/SKILL.md) · [MPL-2.0](../LICENSE.md) · [Amazon’s Working Backwards method](https://www.aboutamazon.com/news/workplace/an-insider-look-at-amazons-culture-and-processes) | Created by Coding OS contributors | Frames product decisions with a press release and FAQ. |
+| [wbs-artifact-planner](../.agents/skills/wbs-artifact-planner/SKILL.md) | [Coding OS](../.agents/skills/wbs-artifact-planner/SKILL.md) · [MPL-2.0](../LICENSE.md) | Created by Coding OS contributors | Plans work packages, dependencies, and delivery sequence. |
+| [artifact-system-designer](../.agents/skills/artifact-system-designer/SKILL.md) | [Coding OS](../.agents/skills/artifact-system-designer/SKILL.md) · [MPL-2.0](../LICENSE.md) | Created by Coding OS contributors | Designs documentation and artifact systems. |
+| [artifact-validation-workflow](../.agents/skills/artifact-validation-workflow/SKILL.md) | [Coding OS](../.agents/skills/artifact-validation-workflow/SKILL.md) · [MPL-2.0](../LICENSE.md) | Created by Coding OS contributors | Defines acceptance criteria and assesses readiness. |
+| [ssot-drafter](../.agents/skills/ssot-drafter/SKILL.md) | [Coding OS](../.agents/skills/ssot-drafter/SKILL.md) · [MPL-2.0](../LICENSE.md) | Created by Coding OS contributors | Drafts controlled documents such as policies and procedures. |
+| [ssot-auditor](../.agents/skills/ssot-auditor/SKILL.md) | [Coding OS](../.agents/skills/ssot-auditor/SKILL.md) · [MPL-2.0](../LICENSE.md) | Created by Coding OS contributors | Reviews existing controlled documents. |
+| [process-docs](../.agents/skills/process-docs/SKILL.md) | [Startup Founder Skills](https://github.com/shawnpang/startup-founder-skills/blob/4ad31b43eef3ae3755cc57ec7e435dab4699ab44/skills/process-docs/SKILL.md) · [MIT](https://github.com/shawnpang/startup-founder-skills/blob/4ad31b43eef3ae3755cc57ec7e435dab4699ab44/LICENSE) | Adapted description only | Retains the upstream instructions for drafting procedures and runbooks. |
+| [support-docs](../.agents/skills/support-docs/SKILL.md) | [Startup Founder Skills](https://github.com/shawnpang/startup-founder-skills/blob/4ad31b43eef3ae3755cc57ec7e435dab4699ab44/skills/support-docs/SKILL.md) · [MIT](https://github.com/shawnpang/startup-founder-skills/blob/4ad31b43eef3ae3755cc57ec7e435dab4699ab44/LICENSE) | Adapted description only | Retains the upstream instructions for help articles and support documentation. |
+| [doc](../.agents/skills/doc/SKILL.md) | [OpenAI Skills](https://github.com/openai/skills/tree/45d05d75363abf13f99d09e899d61e07b8010685/skills/.curated/doc) · [Apache-2.0](https://github.com/openai/skills/blob/45d05d75363abf13f99d09e899d61e07b8010685/skills/.curated/doc/LICENSE.txt) | Adapted description only | Reads, creates, and checks Word documents. |
+| [pdf](../.agents/skills/pdf/SKILL.md) | [OpenAI Skills](https://github.com/openai/skills/tree/77963424cd7687fd52e5fcfdd3f08d826ab9b1ab/skills/.curated/pdf) · [Apache-2.0](https://github.com/openai/skills/blob/77963424cd7687fd52e5fcfdd3f08d826ab9b1ab/skills/.curated/pdf/LICENSE.txt) | Adapted description only | Reads, creates, and checks PDFs. |
+| [evidence-checker](../.agents/skills/evidence-checker/SKILL.md) | [Coding OS](../.agents/skills/evidence-checker/SKILL.md) · [MPL-2.0](../LICENSE.md) | Created by Coding OS contributors | Checks source quality and verifies factual claims. |
+| [deep-critic](../.agents/skills/deep-critic/SKILL.md) | [Coding OS](../.agents/skills/deep-critic/SKILL.md) · [MPL-2.0](../LICENSE.md) | Created by Coding OS contributors | Challenges assumptions, evidence, and failure modes, with a 12-step review for substantive critiques. |
+| [grill-me](../.agents/skills/grill-me/SKILL.md) | [Matt Pocock Skills](https://github.com/mattpocock/skills/tree/3e3ca9b9fa007614c65fab70469127b25841881d/skills/grill-me) · [MIT](https://github.com/mattpocock/skills/blob/3e3ca9b9fa007614c65fab70469127b25841881d/LICENSE) | Adapted description and bundled upstream license | Pressure-tests a plan one question at a time. |
+| [grill-with-docs](../.agents/skills/grill-with-docs/SKILL.md) | [Matt Pocock Skills](https://github.com/mattpocock/skills/tree/f304057d61d3df3c9fd992ac2b6e3833cb9325fb/skills/engineering/grill-with-docs) · [MIT](https://github.com/mattpocock/skills/blob/f304057d61d3df3c9fd992ac2b6e3833cb9325fb/LICENSE) | Adapted description and bundled upstream license | Tests decisions against domain terminology and project documentation. |
+| [pre-mortem](../.agents/skills/pre-mortem/SKILL.md) | [PM Skills](https://github.com/phuryn/pm-skills/tree/2b4e4dc1510eb4be06d10bb3196f4705aa30a929/pm-execution/skills/pre-mortem) · [MIT](https://github.com/phuryn/pm-skills/blob/2b4e4dc1510eb4be06d10bb3196f4705aa30a929/LICENSE) · [Klein’s method](https://hbr.org/2007/09/performing-a-project-premortem) · [Doshi’s risk categories](https://medium.com/@shreyashere/how-to-use-pre-mortems-to-prevent-problems-blunders-and-disasters-6ecc6df6e22a) | Adapted | Reworks the premortem workflow for a wider range of decisions and adds warning signs and revised plans. |
+| [improve-codebase-architecture](../.agents/skills/improve-codebase-architecture/SKILL.md) | [Matt Pocock Skills](https://github.com/mattpocock/skills/tree/e74f0061bb67222181640effa98c675bdb2fdaa7/skills/engineering/improve-codebase-architecture) · [MIT](https://github.com/mattpocock/skills/blob/e74f0061bb67222181640effa98c675bdb2fdaa7/LICENSE) | Adapted | Adds boundaries for architecture review and interface design. |
+| [react-best-practices](../.agents/skills/react-best-practices/SKILL.md) | [Vercel Agent Skills](https://github.com/vercel-labs/agent-skills/tree/4ec6f84b61cd3c931046c3e6e398f3ae7de372f7/skills/react-best-practices) · [MIT declaration](https://github.com/vercel-labs/agent-skills/blob/4ec6f84b61cd3c931046c3e6e398f3ae7de372f7/README.md#license) | Adapted | Revises guidance on deferred analytics, SWR scoping, memoization, and caching. |
+| [react-native-skills](../.agents/skills/react-native-skills/SKILL.md) | [Vercel Agent Skills](https://github.com/vercel-labs/agent-skills/tree/4ec6f84b61cd3c931046c3e6e398f3ae7de372f7/skills/react-native-skills) · [MIT declaration](https://github.com/vercel-labs/agent-skills/blob/4ec6f84b61cd3c931046c3e6e398f3ae7de372f7/README.md#license) | Incorporated unchanged | Covers React Native implementation and performance. |
+| [composition-patterns](../.agents/skills/composition-patterns/SKILL.md) | [Vercel Agent Skills](https://github.com/vercel-labs/agent-skills/tree/4ec6f84b61cd3c931046c3e6e398f3ae7de372f7/skills/composition-patterns) · [MIT declaration](https://github.com/vercel-labs/agent-skills/blob/4ec6f84b61cd3c931046c3e6e398f3ae7de372f7/README.md#license) | Incorporated unchanged | Covers React component composition. |
+| [cli-creator](../.agents/skills/cli-creator/SKILL.md) | [OpenAI Skills](https://github.com/openai/skills/tree/0ed2046f287a92b5f4bcace213dcb3cc5f094cb9/skills/.curated/cli-creator) · [Apache-2.0](https://github.com/openai/skills/blob/0ed2046f287a92b5f4bcace213dcb3cc5f094cb9/skills/.curated/cli-creator/LICENSE.txt) | Adapted | Adds permission and scope checks for command-line tools. |
+| [codex-design-artifacts](../.agents/skills/codex-design-artifacts/SKILL.md) | [Coding OS](../.agents/skills/codex-design-artifacts/SKILL.md) · [MPL-2.0](../LICENSE.md) · [Anthropic’s design workflow](https://www.anthropic.com/news/claude-design-anthropic-labs) | Created by Coding OS contributors | Guides design prototypes, visual exploration, and browser verification. |
+| [humanizer](../.agents/skills/humanizer/SKILL.md) | [Siqi Chen’s Humanizer](https://github.com/blader/humanizer/blob/8b3a17889fbf12bedae20974a3c9f9de746ed754/SKILL.md) · [MIT](https://github.com/blader/humanizer/blob/8b3a17889fbf12bedae20974a3c9f9de746ed754/LICENSE) · [Wikipedia source](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | Adapted | Revises writing guidance and examples. The upstream credits Wikipedia. |
+| [storyscope-structural-audit](../.agents/skills/storyscope-structural-audit/SKILL.md) | [Coding OS](../.agents/skills/storyscope-structural-audit/SKILL.md) · [MPL-2.0](../LICENSE.md) · [StoryScope paper v4](https://arxiv.org/abs/2604.03136v4) · [paper CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Created by Coding OS contributors | Applies StoryScope research ideas to narrative structure and product writing. |
+| [quality-improvement-problem-solving](../.agents/skills/quality-improvement-problem-solving/SKILL.md) | [Coding OS](../.agents/skills/quality-improvement-problem-solving/SKILL.md) · [MPL-2.0](../LICENSE.md) | Created by Coding OS contributors | Investigates operational problems and verifies corrective actions. |
+| [quant-review](../.agents/skills/quant-review/SKILL.md) | [Coding OS](../.agents/skills/quant-review/SKILL.md) · [MPL-2.0](../LICENSE.md) | Created by Coding OS contributors | Checks calculations, model assumptions, units, and sensitivity. |
+| [playwright](../.agents/skills/playwright/SKILL.md) | [OpenAI Skills](https://github.com/openai/skills/tree/a5119697b819090e00e5d11ee1d86834d7c1043a/skills/.curated/playwright) · [Apache-2.0](https://github.com/openai/skills/blob/a5119697b819090e00e5d11ee1d86834d7c1043a/skills/.curated/playwright/LICENSE.txt) · [Upstream notice](https://github.com/openai/skills/blob/a5119697b819090e00e5d11ee1d86834d7c1043a/skills/.curated/playwright/NOTICE.txt) · [Microsoft source](https://github.com/microsoft/playwright-cli/blob/76175d7c1046104ed438e4328c1b59e7dba8faf7/skills/playwright-cli/SKILL.md) · [Microsoft Apache-2.0](https://github.com/microsoft/playwright-cli/blob/76175d7c1046104ed438e4328c1b59e7dba8faf7/LICENSE) | Adapted description only | Drives browser verification. OpenAI adapted Microsoft’s Playwright CLI skill. |
+| [security-best-practices](../.agents/skills/security-best-practices/SKILL.md) | [OpenAI Skills](https://github.com/openai/skills/tree/5c8f1e26803bcfaffeceef1e7accbcf7e388417a/skills/.curated/security-best-practices) · [Apache-2.0](https://github.com/openai/skills/blob/5c8f1e26803bcfaffeceef1e7accbcf7e388417a/skills/.curated/security-best-practices/LICENSE.txt) | Adapted | Adds guidance for evaluating and enforcing security decisions. |
+| [security-threat-model](../.agents/skills/security-threat-model/SKILL.md) | [OpenAI Skills](https://github.com/openai/skills/tree/5c8f1e26803bcfaffeceef1e7accbcf7e388417a/skills/.curated/security-threat-model) · [Apache-2.0](https://github.com/openai/skills/blob/5c8f1e26803bcfaffeceef1e7accbcf7e388417a/skills/.curated/security-threat-model/LICENSE.txt) | Adapted | Adds threat-modeling instructions and review criteria. |
+| [security-ownership-map](../.agents/skills/security-ownership-map/SKILL.md) | [OpenAI Skills](https://github.com/openai/skills/tree/5c8f1e26803bcfaffeceef1e7accbcf7e388417a/skills/.curated/security-ownership-map) · [Apache-2.0](https://github.com/openai/skills/blob/5c8f1e26803bcfaffeceef1e7accbcf7e388417a/skills/.curated/security-ownership-map/LICENSE.txt) | Adapted description only | Maps code ownership and security hotspots. |
+| [defensive-security-checklist](../.agents/skills/defensive-security-checklist/SKILL.md) | [Coding OS](../.agents/skills/defensive-security-checklist/SKILL.md) · [MPL-2.0](../LICENSE.md) · [Upstream taxonomy reference](https://github.com/mukul975/Anthropic-Cybersecurity-Skills/tree/e8832748d3122ae625457f2126cbb32b2e46fb65) · [upstream Apache-2.0](https://github.com/mukul975/Anthropic-Cybersecurity-Skills/blob/e8832748d3122ae625457f2126cbb32b2e46fb65/LICENSE) | Created by Coding OS contributors | Creates defensive checklists and hardening plans. |
+| [postgres-security-best-practices](../.agents/skills/postgres-security-best-practices/SKILL.md) | [Coding OS](../.agents/skills/postgres-security-best-practices/SKILL.md) · [MPL-2.0](../LICENSE.md) · [PostgreSQL manual](https://www.postgresql.org/docs/current/) · [PostgreSQL License](https://www.postgresql.org/about/licence/) | Created by Coding OS contributors | Applies provider-neutral PostgreSQL guidance on access, grants, and row-level security. |
+| [crisis-command-center](../.agents/skills/crisis-command-center/SKILL.md) | [Coding OS](../.agents/skills/crisis-command-center/SKILL.md) · [MPL-2.0](../LICENSE.md) | Created by Coding OS contributors | Coordinates incident response and recovery. |
+| [vercel-optimize](../.agents/skills/vercel-optimize/SKILL.md) | [Vercel Agent Skills](https://github.com/vercel-labs/agent-skills/tree/cb122aa341137e86eb79e568eedd1c07115ba5c3/skills/vercel-optimize) · [MIT declaration](https://github.com/vercel-labs/agent-skills/blob/cb122aa341137e86eb79e568eedd1c07115ba5c3/README.md#license) | Incorporated with script mode changes | Retains upstream file contents. Seven scripts are distributed without the executable bit. |
+| [code-review-graph](../.agents/skills/code-review-graph/SKILL.md) | [Coding OS companion](../.agents/skills/code-review-graph/SKILL.md) · [Code Review Graph](https://github.com/tirth8205/code-review-graph/tree/414c9f4a148777c49ac7f39dcfba3c58d83f72a8) · [MIT](https://github.com/tirth8205/code-review-graph/blob/414c9f4a148777c49ac7f39dcfba3c58d83f72a8/LICENSE) | Created as a tool companion | Guides graph-backed review with a separately installed tool. |
+| [vexor-cli](../.agents/skills/vexor-cli/SKILL.md) | [Vexor](https://github.com/scarletkc/vexor/tree/6035d105c6a8e06692d6c09e741a1336c62d54b7/plugins/vexor/skills/vexor-cli) · [MIT](https://github.com/scarletkc/vexor/blob/6035d105c6a8e06692d6c09e741a1336c62d54b7/LICENSE) | Adapted | Changes the description and documents a cache option against the early upstream source. |
+| [external-skill-overlay-pack](../.agents/skills/external-skill-overlay-pack/SKILL.md) | [Coding OS](../.agents/skills/external-skill-overlay-pack/SKILL.md) · [MPL-2.0](../LICENSE.md) | Created by Coding OS contributors | Applies and documents overlays for separately installed skills. |
 
 ## Historical routing material
 
-The former `catalogue-router` is retired. Discover skills natively. Historical
-files are evidence only and must stay out of startup, deployment and routing.
+Codex discovers the bundled skills directly. The retired [routing archive](../capability-routing/) is available for historical reference.
 
 ## Codex-managed security and provider skills
 
-These skills are routing dependencies, not bundled files. Codex owns their
-installation and updates. The machine-readable source is
-`codex-capabilities/plugins.manifest.json`.
+Install and update these plugins through Codex. The [plugin manifest](../codex-capabilities/plugins.manifest.json) lists the supported skills.
 
 | Plugin | Managed skills |
 |---|---|
@@ -74,23 +71,4 @@ installation and updates. The machine-readable source is
 Use the fully qualified plugin prefix when routing, for example
 `codex-security:security-diff-scan`, `supabase:supabase`, or
 `neon-postgres:neon-postgres`. The complete selection and fallback rules are in
-`docs/security-capability-operating-model.md`.
-
-## Removed from the earlier skeleton
-
-These abbreviated skills were removed because full local skills now cover their responsibilities:
-
-- `ai-coding-discipline-pack`
-- `first-project-prd-workflow`
-- `frontend-qa-gate`
-- `repo-agent-instructions-pack`
-- `security-prelaunch-gate`
-- `simplify-review-gate`
-- `source-locked-docs-workflow`
-
-## Portability changes
-
-- Machine-specific paths were replaced with portable paths.
-- Domain-specific examples were generalized.
-- Sensitive-data wording was kept generic.
-- Native discovery uses each installed skill’s declared purpose.
+the [security capability operating model](security-capability-operating-model.md).

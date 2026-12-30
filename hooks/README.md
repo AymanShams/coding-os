@@ -15,7 +15,6 @@ epochs, `CCOS_REPOSITORY_ROOT`, and `CCOS_HOOK_ACTION`. If any value is absent,
 the hook returns success without consulting state. With the complete tuple, it
 delegates the exact decision to `campaign_engine/cli.py authorize-action`.
 
-No capability-routing hook is shipped or activated by this repository. The
-`capability-routing/` tree is reviewable source and release-archive evidence
-only. It is excluded from the installed support payload, and using any copy as
-the live universal router requires separate authorization outside this package.
+Use native Codex skill discovery. The `capability-routing/` tree preserves the
+former router for historical reference. The installer excludes its hooks and
+support files.

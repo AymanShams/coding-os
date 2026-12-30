@@ -123,6 +123,6 @@ Use this structure unless the user asks otherwise:
 ## Sources Or Evidence Reviewed
 ```
 
-## Source Mining Note
+## Source
 
-This skill was created after reviewing `mukul975/Anthropic-Cybersecurity-Skills` as a defensive checklist taxonomy source. The repo itself is not installed globally. Do not import its broad skill pack or execute its workflows unless a separate source, license, security, and authorization review is completed.
+The checklist taxonomy draws on [Anthropic Cybersecurity Skills](https://github.com/mukul975/Anthropic-Cybersecurity-Skills/tree/e8832748d3122ae625457f2126cbb32b2e46fb65). Before importing that skill pack or running its workflows, separately review the source, license, and security implications and confirm authorization.

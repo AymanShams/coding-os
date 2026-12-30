@@ -69,4 +69,5 @@ codex execpolicy check --pretty --rules "$HOME\.codex\rules\default.rules" -- np
 
 ## Notes
 
-Rules are experimental and may change. Re-check the official Codex rules documentation before a public release or before adopting these rules in a team environment.
+Rule syntax and behavior can change. Check the documentation for the Codex
+version where you plan to use the rules.

@@ -2,12 +2,14 @@
 
 This folder contains optional command approval rules for Codex.
 
-Rules control which commands Codex can run outside the sandbox. They are not installed automatically by this pack because they affect user-level execution policy.
+Rules control which commands Codex can run outside the sandbox. The Coding OS
+installer manages the universal policy block when you explicitly request it.
 
 ## Use
 
-1. Review `.codex/rules/default.rules`.
-2. Copy it into an active Codex rules layer, such as `~/.codex/rules/default.rules`, or keep it in a trusted project `.codex/rules/` folder.
+1. Review [the command approval rules](default.rules).
+2. Follow the [Codex rules guide](../../docs/codex-rules.md) to install the
+   managed universal block or add selected rules to a trusted project.
 3. Restart Codex.
 4. Test important rules with `codex execpolicy check` when the Codex CLI is available.
 
@@ -24,4 +26,4 @@ The template prompts or blocks common high-risk commands:
 - infrastructure changes
 - environment and `.env` reads
 
-Review current Codex rules documentation before publishing modified rules.
+Check the rule syntax against the Codex version where you plan to use it.

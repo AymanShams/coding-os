@@ -461,22 +461,17 @@ fixture.
 - [Publishing checklist](docs/publishing-checklist.md)
 - [Changelog](CHANGELOG.md)
 
-## Current source status
+## Releases and build checks
 
-Mutable publication facts are read from their live authorities:
-
-- [GitHub Releases](https://github.com/AymanShams/coding-os/releases)
+- [GitHub Releases](https://github.com/AymanShams/coding-os/releases) for tagged versions, release notes, and downloads
 - [GitHub pull requests](https://github.com/AymanShams/coding-os/pulls)
 - [GitHub Actions](https://github.com/AymanShams/coding-os/actions)
-- [`pack.manifest.json`](pack.manifest.json) for package membership and version
-- [`install-bundle.manifest.json`](install-bundle.manifest.json) for the exact built bundle
 
 ## Package inventory
 
-Inventory is derived from source instead of copied into prose. Run
-`git ls-files` for tracked paths, inspect `pack.manifest.json` for declared
-package members, and inspect `install-bundle.manifest.json` for the exact bundle
-entries and aggregate digest produced by packaging.
+- [Bundled skills](docs/full-skill-inventory.md) for skill descriptions and origins
+- [`pack.manifest.json`](pack.manifest.json) for package membership and version
+- [`install-bundle.manifest.json`](install-bundle.manifest.json) for installed files and the bundle digest
 
 ## License
 

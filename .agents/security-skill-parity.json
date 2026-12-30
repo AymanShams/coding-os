@@ -28,7 +28,8 @@
       "source_path": "defensive-security-checklist",
       "repository_path": ".agents/skills/defensive-security-checklist",
       "file_count": 4,
-      "tree_sha256": "5b77bbf296ed76aaaf209d6176c86773e8586ad12d9f251ff2d52a6bf195ea83",
+      "tree_sha256": "60eb9c50d8910de4b13822184c35f79cc39b39950b5d5ad88450fce444785ae9",
+      "verified_on": "2026-12-30",
       "required_paths": [
         "references/conditional-surface-overlays.md"
       ]

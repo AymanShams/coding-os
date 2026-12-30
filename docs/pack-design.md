@@ -19,12 +19,11 @@ The transactional installer promotes three distinct targets:
 - Coding OS support and executable runtime under the configured Codex home
 - the campaign hook under the configured hook root
 
-The `capability-routing/` reference source is retained in the repository and
-release archive for review, portability, and future authorized deployment. It
-is not an installation support item, runtime file, prompt hook, generated index,
-or live routing authority. The transactional installer rejects attempts to add
-the reference router or retired `capability-index` paths to its support payload.
-The files under `capability-index/` remain historical catalogue evidence only.
+The repository and release archive preserve the former router under
+`capability-routing/` and the catalogue under `capability-index/` as historical
+reference. Deployment examples in the preserved router documentation describe
+the former system. Use native Codex skill discovery. The installer rejects both
+archive paths in the support payload.
 
 The installed manifest records source commit, bundle digest, install
 transaction, protocol version, schema compatibility, host capability probe
