@@ -198,15 +198,6 @@ if (Test-Path $ExternalManifestPath) {
           $Errors += "Pinned Git installable source sha256 must be a verified archive hash or not-applicable-git-commit-pin: $($Source.id)"
         }
       }
-      foreach ($OverlayPath in @($Source.overlay_paths)) {
-        if ([string]::IsNullOrWhiteSpace([string]$OverlayPath)) {
-          continue
-        }
-        $FullOverlayPath = Join-Path $RepoRoot (Convert-PackPath ([string]$OverlayPath))
-        if (-not (Test-Path $FullOverlayPath)) {
-          $Errors += "External source overlay path does not exist: $OverlayPath"
-        }
-      }
       if ($Source.treatment -eq "reference-only" -and $Source.pin_status -ne "reference-only-not-installed") {
         $Errors += "Reference-only external source must set pin_status=reference-only-not-installed: $($Source.id)"
       }

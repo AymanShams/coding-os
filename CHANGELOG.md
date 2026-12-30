@@ -4,6 +4,14 @@ All notable package changes are recorded here. The authoritative package release
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-31
+
+- Retire automatic external skill overlay placement. Keep the attributed coding
+  guidelines as an optional reference and the upstream skill installer separate.
+- Rename `external-skill-overlay-pack` to `external-skill-management`.
+- Document how to preserve local skills and legacy companion files when they
+  block an upgrade.
+
 ## [1.4.3] - 2026-12-30
 
 - Use portable paths in skill instructions and examples.

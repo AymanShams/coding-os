@@ -114,6 +114,14 @@ option. Pass `-LegacyOverlapMigration` only when upgrading an existing strict
 v2 install in that exact nested layout. All other overlapping root layouts
 remain invalid.
 
+If a v2 install still lists `external-skill-overlay-pack` as a managed skill,
+install [v1.4.3](https://github.com/AymanShams/coding-os/releases/tag/v1.4.3)
+first with `-LegacyOverlapMigration` (`--legacy-overlap-migration` in Bash).
+Once it records a v3 install manifest, upgrade normally to the release that
+includes `external-skill-management`. The installer stops if the old managed
+skill contains an unrecorded file. Back up local changes before resolving that
+ownership conflict.
+
 The complete `runtime_pin` records source commit, bundle digest, install
 transaction, protocol version, schema compatibility, and host capability probe
 version. The source runtime record and installed bundle must agree with every
@@ -132,6 +140,16 @@ bundle. That exact-match repair updates installation provenance without replacin
 the identical skill directory. Extra or differing files still stop the upgrade,
 and changes after preflight are rejected. Run the dry run first to verify that
 boundary.
+
+If the upgrade reports an unowned collision with your own
+`external-skill-management` skill, move its entire folder to a backup location
+outside `.codex/skills` before retrying. Keep the full folder and its contents.
+
+If the old overlay installer added `CODING_OS_OVERLAY.md` inside a managed
+skill such as `ai-coding-discipline`, move that extra file to a backup location
+outside the managed skill. Retry after the dry run confirms that the file was
+the only conflict. If the dry run still reports changes, preserve those edits
+and resolve the ownership conflict before upgrading.
 
 Use `-ArchiveLegacyState` only when the unchanged legacy source at
 `$env:USERPROFILE\.codex\case-state` should be ingested as read-only evidence.

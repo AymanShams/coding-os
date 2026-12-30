@@ -1,5 +1,5 @@
 {
-  "aggregate_sha256": "f905bed27cd588b841807ef1db88f864202bea7a06ad2022fb666bd99f7ae81e",
+  "aggregate_sha256": "d2d367afe09368f16f079408ba86c3f105852d9edd600297c3feafe4fd4c3339",
   "entries": [
     {
       "path": ".agents/skills/ai-coding-discipline/SKILL.md",
@@ -43,8 +43,8 @@
     },
     {
       "path": ".agents/skills/chat-export-capability-miner/references/capability-catalogue.md",
-      "sha256": "a82cc5f2f1668d19ad1e9620d744f731324a41b3d9239c5e0eeec3063a487d52",
-      "size": 9729
+      "sha256": "ce7fe287a43c7d53284a2c21df9f1f76537252c740988bfa6d332959299c5022",
+      "size": 9654
     },
     {
       "path": ".agents/skills/chat-export-capability-miner/scripts/chat_capability_scanner.py",
@@ -252,9 +252,9 @@
       "size": 2262
     },
     {
-      "path": ".agents/skills/external-skill-overlay-pack/SKILL.md",
-      "sha256": "ccb4bb34376af6727910a923fc562b4d269d31c9bbec3ceab04822b0af7317d0",
-      "size": 2079
+      "path": ".agents/skills/external-skill-management/SKILL.md",
+      "sha256": "bc032bd37d59011c278238ef773ff3cded53046b0fdc7b38a13749e06ab9226a",
+      "size": 1327
     },
     {
       "path": ".agents/skills/grill-me/LICENSE.txt",
@@ -2183,13 +2183,13 @@
     },
     {
       "path": ".github/workflows/validate.yml",
-      "sha256": "6cd7ddcb8a6bd6a2c722c68749c426554be7ddd92d2023ac63150667eb2e26da",
-      "size": 15652
+      "sha256": "aedb4bb179117bd70ac8ee421dd0f5d717fc37339f70beee541fce5087ce3efe",
+      "size": 15761
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "69954ba60ca98b39310e22a369b18709d08d9740c0815e95db39d7afcdea7d5e",
-      "size": 30630
+      "sha256": "49639a22309a62c12c39e2f784205b263dc68f5ab7a800a755e56f8fed943d09",
+      "size": 30985
     },
     {
       "path": "COMMERCIAL-USE.md",
@@ -2218,13 +2218,13 @@
     },
     {
       "path": "SECURITY.md",
-      "sha256": "1feaa5016e2b826017f6c6310ad0bc51523ebcc147b611dd1bc7abd77dfe3e09",
-      "size": 1530
+      "sha256": "de57ff864fd9efd860348434b07db8ba795bbf1c0b2b95aca5803d95d7a91073",
+      "size": 1518
     },
     {
       "path": "THIRD_PARTY_SKILLS.md",
-      "sha256": "a18269688a8254d6e56444468490f7eda4fca7af287446af04b23c4b779596b6",
-      "size": 10057
+      "sha256": "19dd179ca3b1a5a6a171ef321dbfc5a89c3f972a9eeebbab5f95af28ea30e1c1",
+      "size": 9997
     },
     {
       "path": "case-state.schema.json",
@@ -2233,13 +2233,13 @@
     },
     {
       "path": "codex-capabilities/default-skills-reference.md",
-      "sha256": "3f91fc74128b7b01a6031e201aa2a2fdf05141ecfff9731ed623563a16968a8e",
-      "size": 3673
+      "sha256": "b1c4faf3d7292a0e80f2e781ff23244ef2fd7bf99716189440b06038cd2d4208",
+      "size": 3683
     },
     {
       "path": "codex-capabilities/plugins.manifest.json",
-      "sha256": "60b073595a66056425896884f444c67e273e759ed4e34880b393c8ebfaa09ec9",
-      "size": 19463
+      "sha256": "4397ce83477df6d51a65dca7674af5843721c03497024a5fecf2d067aebc0b7a",
+      "size": 19404
     },
     {
       "path": "codex-capabilities/tools.manifest.json",
@@ -2283,13 +2283,18 @@
     },
     {
       "path": "docs/codex-plugins-mcps-hooks.md",
-      "sha256": "678170d60607331457b59a41a7de05efae16c5162a2923a0e86fc37608f2e370",
-      "size": 8765
+      "sha256": "c64aa3d0da63daee234860be57598d3cf45c6fbd7626dd678c7763896e06b624",
+      "size": 8690
     },
     {
       "path": "docs/codex-rules.md",
       "sha256": "6a00e7cd06dacb82c903246b479e6d50e077c25c3e9d0b362088161a09b3f3e8",
       "size": 2629
+    },
+    {
+      "path": "docs/coding-guidelines.md",
+      "sha256": "8dd1e4ea132890e1be8de93d90212a82799edab1b563f87916d3f758734b5ae1",
+      "size": 2518
     },
     {
       "path": "docs/component-classification.md",
@@ -2298,18 +2303,18 @@
     },
     {
       "path": "docs/external-skills-installation.md",
-      "sha256": "4d5fa1937a170ca685a38e1c9c29d2091d42fa0fb90144b04a9317673be46b91",
-      "size": 5639
+      "sha256": "10f50573e95cf6daa7992f9850a9742901e2cce39c3d0f66a4b784a8da67f891",
+      "size": 5650
     },
     {
       "path": "docs/full-skill-inventory.md",
-      "sha256": "6f1d8ffabab73d1d38487823426dd8f44190131c23835cca129b1eab3a322ca0",
-      "size": 19239
+      "sha256": "8d100b6ab0ef4d795b5e1894b9f6c15cc78fe62b777890d19ed4236053e79cba",
+      "size": 19192
     },
     {
       "path": "docs/getting-started.md",
-      "sha256": "90a9ce067fbfdad46755eea023f4882f9ad4addc65d91817ea4055c206d65e81",
-      "size": 16950
+      "sha256": "0892d128f365c4e023a9907d6c97745b636f7f90c6539a05f8b5fe9dedfaca05",
+      "size": 18019
     },
     {
       "path": "docs/license-strategy.md",
@@ -2353,8 +2358,8 @@
     },
     {
       "path": "docs/skill-quality-standard.md",
-      "sha256": "e86740fb351cb7aba46527f16c0d2c61a46d0f6025e8c7f830772a04a0678224",
-      "size": 3410
+      "sha256": "8e50b18971bf34be95a264eba146d453a7c76c371db55d9f8491c4987781986c",
+      "size": 3362
     },
     {
       "path": "docs/system-scope.md",
@@ -2363,8 +2368,8 @@
     },
     {
       "path": "external-skills/manifest.json",
-      "sha256": "c12c93bbb4c9641f4d0524e007486f263d83088fcd878ff6d1d23444b03d9760",
-      "size": 6965
+      "sha256": "9765dfcf0338281392d7551f551dad570bf8c3b8f48af815b55f0aba3d8a20c7",
+      "size": 6831
     },
     {
       "path": "hooks/campaign-engine/campaign_hook.py",
@@ -2373,18 +2378,13 @@
     },
     {
       "path": "pack.manifest.json",
-      "sha256": "69083f885bc1a535b627e5f1a07baef2a0fc7b016227f0612ac67afe43acb2a3",
-      "size": 27201
+      "sha256": "d8515e34acc1e0868654b26645d78c4bcae28b3c5162b103a45d2a22b932610a",
+      "size": 27166
     },
     {
       "path": "pack.schema.json",
       "sha256": "ffabe86546e765d7aacebc6b16106f5e53ccef5925478691f08e49ae74ac8f6b",
       "size": 8533
-    },
-    {
-      "path": "patches/external-skills/forrestchang-andrej-karpathy-skills/CODING_OS_OVERLAY.md",
-      "sha256": "5634cd966d48641a63bfaab2f0a19c087d2012a6e0d563c26393b9904aec7be5",
-      "size": 2535
     },
     {
       "path": "pyproject.toml",
@@ -2472,11 +2472,6 @@
       "size": 5661
     },
     {
-      "path": "scripts/apply-external-skill-overlays.ps1",
-      "sha256": "109f0ca3e9e31597e2b1b608ce87c23d9510baa7cffbbbb9dcd69b89bb272f32",
-      "size": 1007
-    },
-    {
       "path": "scripts/check-pr-body.py",
       "sha256": "574f61193700762526142dbf8c0388506986c77ef77102eb2249dc2b54b3abf4",
       "size": 14821
@@ -2488,8 +2483,8 @@
     },
     {
       "path": "scripts/install-external-skills.ps1",
-      "sha256": "93c80e24208f20b5d417ea20f05d93b451a8124da8c7df7fa1fb6fc467041953",
-      "size": 4122
+      "sha256": "c339c82bdd5491872951aa3c226a91ba5f5f8fbc3439c73e94f3d767a2fc29d0",
+      "size": 4338
     },
     {
       "path": "scripts/install.ps1",
@@ -2568,8 +2563,8 @@
     },
     {
       "path": "scripts/validate-pack.ps1",
-      "sha256": "543facbc90e3480146c8d0042253a5f6a8490dc51913fa365192b4d5086311be",
-      "size": 13226
+      "sha256": "a54914a1ff10ca27e9fd363fd388bb5da1eb7f5c2346f57b97044f8c60d3ce91",
+      "size": 12835
     },
     {
       "path": "scripts/validate_documentation_contracts.py",
@@ -2927,6 +2922,11 @@
       "size": 10373
     },
     {
+      "path": "tests/test_external_skills.py",
+      "sha256": "032e3d688120ab88bcab289b628efe708149f411edbb245ae770d6d9fc4b2a5b",
+      "size": 8519
+    },
+    {
       "path": "tests/test_founder_entry_fixtures.py",
       "sha256": "57a170e6fca6bda555b61cd14e095eedf86e9300fd0261ee1c6c7e9ac2c7ada8",
       "size": 2747
@@ -3034,7 +3034,7 @@
   ],
   "package": {
     "name": "codex-coding-os",
-    "version": "1.4.3"
+    "version": "1.5.0"
   },
   "protocol": "CCOS-INSTALL-BUNDLE-v1"
 }

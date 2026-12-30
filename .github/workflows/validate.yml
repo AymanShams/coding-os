@@ -249,6 +249,8 @@ jobs:
           retention-days: 14
       - name: Test transactional install contract
         run: python -B tests/test_install_transaction.py
+      - name: Test optional external skill installation
+        run: python -B tests/test_external_skills.py
       - name: Check retired router exclusion and plugin boundaries
         run: >-
           python -B -m unittest

@@ -145,20 +145,20 @@ lists the plugin skills and explains when to select one.
 ## Optional install
 
 Forrest Chang’s Karpathy Guidelines skill turns Andrej Karpathy’s observations
-into four rules and declares MIT. You can install the upstream skill on its own
-or add the optional Coding OS companion alongside it.
+into four rules and declares MIT. You can install the upstream skill separately
+and consult the optional Coding OS coding guidelines.
 [Chang’s upstream skill](https://github.com/multica-ai/andrej-karpathy-skills/blob/2c606141936f1eeef17fa3043a72095b4765b9c2/skills/karpathy-guidelines/SKILL.md) · [Upstream MIT declaration](https://github.com/multica-ai/andrej-karpathy-skills/blob/2c606141936f1eeef17fa3043a72095b4765b9c2/README.md#license)
 
-Mnimiy’s May 9, 2026 extension informed items 5–12 of the optional companion
-and earlier Coding OS coding guidance. The companion expresses those ideas as
+Mnimiy’s May 9, 2026 extension informed items 5–12 of the optional guidelines
+and earlier Coding OS coding guidance. The reference expresses those ideas as
 Codex workflow guidance.
 [Mnimiy’s article](https://x.com/Mnilax/status/2053116311132155938)
 
 ```powershell
-.\scripts\install-external-skills.ps1 -Install forrestchang-andrej-karpathy-skills -ApplyOverlays
+.\scripts\install-external-skills.ps1 -Install forrestchang-andrej-karpathy-skills
 ```
 
-[Installation guide](docs/external-skills-installation.md) · [External source manifest](external-skills/manifest.json) · [Companion overlay](patches/external-skills/forrestchang-andrej-karpathy-skills/CODING_OS_OVERLAY.md)
+[Installation guide](docs/external-skills-installation.md) · [External source manifest](external-skills/manifest.json) · [Optional coding guidelines](docs/coding-guidelines.md)
 
 ## External references
 

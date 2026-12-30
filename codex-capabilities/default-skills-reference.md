@@ -10,7 +10,7 @@ That keeps authentication, connector permissions, MCP configuration, updates, an
 |---|---|
 | Full local coding skills | `.agents/skills/` |
 | Local templates | `templates/` |
-| External overlays | `patches/external-skills/` |
+| Optional coding guidelines | `docs/coding-guidelines.md` |
 | Software technical docs reference | `.agents/skills/artifact-system-designer/references/software-technical-docs-pack.md` |
 | Optional command approval rules | `.codex/rules/default.rules` |
 

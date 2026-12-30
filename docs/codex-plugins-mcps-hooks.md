@@ -10,7 +10,7 @@ That keeps authentication, connector permissions, updates, and trust prompts in 
 |---|---|
 | Full local coding skills | Bundled under `.agents/skills` |
 | Local templates | Bundled under `templates/` |
-| Local external overlays | Bundled under `patches/external-skills/` |
+| Optional coding guidelines | Bundled under `docs/coding-guidelines.md` |
 | `software-technical-docs-pack.md` | Bundled inside `.agents/skills/artifact-system-designer/references/` |
 | Codex default and managed skills reference | Tracked in `codex-capabilities/default-skills-reference.md` and `codex-capabilities/plugins.manifest.json` |
 | Optional Codex rules templates | Bundled under `.codex/rules/` |
@@ -164,14 +164,13 @@ Recommended hook uses:
 2. Run release-safety scans before public release.
 3. Run secret-pattern scans before commit.
 4. Run frontend QA checks after UI changes.
-5. Reapply external skill overlays after optional external skill installation.
-6. Use the installed campaign hook to enforce decisions delegated to the
+5. Use the installed campaign hook to enforce decisions delegated to the
    campaign engine and to locate `coding-os-state/campaigns.sqlite3`. The hook
    owns no lifecycle state or independent authority.
-7. Treat `capability-routing/` as dormant source and tests only. The public
+6. Treat `capability-routing/` as dormant source and tests only. The public
    installer does not register it as a hook, build a live manifest, or create a
    route registry.
-8. Dispatch implementation and review workers only through approved campaign
+7. Dispatch implementation and review workers only through approved campaign
    nodes. The engine binds each native task before its first turn.
 
 ## Hook safety rules

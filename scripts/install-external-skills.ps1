@@ -8,6 +8,10 @@ param(
 
 $ErrorActionPreference = "Stop"
 
+if ($ApplyOverlays) {
+  throw "The -ApplyOverlays option has been retired. Rerun the install without -ApplyOverlays and read docs/coding-guidelines.md for the guidance."
+}
+
 function Resolve-InstallPath {
   param([Parameter(Mandatory = $true)][string]$Path)
   $Expanded = [Environment]::ExpandEnvironmentVariables($Path)
@@ -26,8 +30,11 @@ function Copy-DirectoryClean {
     [Parameter(Mandatory = $true)][string]$Source,
     [Parameter(Mandatory = $true)][string]$Target
   )
-  if (Test-Path $Target) {
+  if (Test-Path -LiteralPath $Target) {
     $Backup = "$Target.backup-$(Get-Date -Format 'yyyyMMdd-HHmmss')"
+    if (Test-Path -LiteralPath $Backup) {
+      throw "A backup already exists at '$Backup'. Retry after the current second to keep the existing backup intact."
+    }
     Copy-Item -LiteralPath $Target -Destination $Backup -Recurse -Force
     Remove-Item -LiteralPath $Target -Recurse -Force
   }
@@ -93,7 +100,7 @@ if (-not $Source) {
   throw "Unknown external skill source: $Install"
 }
 
-if ($Source.treatment -notmatch "optional-install") {
+if ($Source.treatment -ne "optional-install") {
   Write-Output "This source is marked $($Source.treatment). It will not be installed automatically."
   Write-Output "Repo: $($Source.repo)"
   exit 0
@@ -120,8 +127,4 @@ if ($Installed.Count -eq 0) {
 } else {
   Write-Output "Installed external skills:"
   $Installed | ForEach-Object { Write-Output " - $_" }
-}
-
-if ($ApplyOverlays) {
-  & (Join-Path $RepoRoot "scripts\apply-external-skill-overlays.ps1") -TargetSkillsRoot $TargetSkillsRoot
 }

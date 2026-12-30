@@ -22,7 +22,7 @@ Security reports are most useful when they affect:
 - install or uninstall scripts;
 - release packaging;
 - Codex rules, hooks, or command approval behavior;
-- external skill installation or overlays;
+- external skill installation;
 - MCP, plugin, or connector guidance;
 - secret handling, local path exposure, or provenance controls.
 

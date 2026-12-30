@@ -1,7 +1,7 @@
-# Optional Coding OS companion for Karpathy Guidelines
+# Optional coding guidelines
 
-Use this optional companion alongside Karpathy Guidelines. Keep the upstream
-skill intact and use this file for Coding OS workflow guidance.
+This optional reference summarizes coding practices that informed Coding OS.
+It can be consulted alongside Karpathy Guidelines or used independently.
 
 ## Attribution
 

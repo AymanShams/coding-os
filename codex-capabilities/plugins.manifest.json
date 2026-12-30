@@ -6,7 +6,7 @@
     "copied_directly": [
       "full local coding skills under .agents/skills",
       "local templates under templates/",
-      "external overlays under patches/external-skills/",
+      "optional coding guidelines under docs/coding-guidelines.md",
       "software-technical-docs-pack.md under .agents/skills/artifact-system-designer/references/"
     ],
     "not_copied_directly": [
@@ -541,8 +541,7 @@
       "pack validation before release",
       "release-safety scan before publish",
       "secret-pattern scan before commit",
-      "frontend QA command after UI changes",
-      "external skill overlay reapply after external skill install"
+      "frontend QA command after UI changes"
     ]
   }
 }

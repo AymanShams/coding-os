@@ -1,8 +1,8 @@
-# External skills installation and overlay guide
+# External skills installation guide
 
 The bundled skills are the primary workflow. External repositories are optional references, and only one upstream skill pack has an install path in this repo.
 
-Do not bulk-install external skill packs into the default Coding OS. Review the source, install only what is needed, and keep local changes in overlays.
+Do not bulk-install external skill packs into the default Coding OS. Review the source and install only what is needed.
 
 ## Codex plugins use a different path
 
@@ -25,7 +25,7 @@ for the plugin and fallback boundaries.
 
 | Source | Link | Treatment |
 |---|---|---|
-| Forrest Chang’s Karpathy Guidelines | https://github.com/multica-ai/andrej-karpathy-skills | Optional skill with a separately selected companion |
+| Forrest Chang’s Karpathy Guidelines | https://github.com/multica-ai/andrej-karpathy-skills | Optional pinned skill |
 | Anthropic Skills | https://github.com/anthropics/skills | Reference only |
 | MiniMax Skills | https://github.com/MiniMax-AI/skills | Reference only |
 | GitHub Spec Kit | https://github.com/github/spec-kit | Reference only |
@@ -52,9 +52,9 @@ The installer stores its upstream checkout in `.external-sources/`. It copies
 the selected skill into `$HOME/.agents/skills` by default. If the target skill
 directory exists, the installer backs it up before replacing it.
 
-Add `-ApplyOverlays` to the install command if you want the [optional Coding OS
-companion](../patches/external-skills/forrestchang-andrej-karpathy-skills/CODING_OS_OVERLAY.md).
-The companion includes source credits and shows how to apply the ideas in Codex.
+The [optional coding guidelines](coding-guidelines.md) include source credits
+and show how to apply the ideas in Codex. They remain available independently
+of the upstream installation.
 
 ## External source review and pinning
 
@@ -93,17 +93,14 @@ New-Item -ItemType Directory -Force -Path "$HOME\.agents\skills" | Out-Null
 Copy-Item .external-sources\forrestchang-andrej-karpathy-skills\skills\karpathy-guidelines "$HOME\.agents\skills\karpathy-guidelines" -Recurse -Force
 ```
 
-Run `.\scripts\apply-external-skill-overlays.ps1` separately if you want the companion.
+## Migrating from the overlay commands
 
-## Overlay rule
-
-Keep upstream files unchanged. Put local changes in an overlay file under `patches/external-skills/<source-id>/`.
-
-## Current overlays
-
-| Source | Overlay |
-|---|---|
-| `forrestchang-andrej-karpathy-skills` | `patches/external-skills/forrestchang-andrej-karpathy-skills/CODING_OS_OVERLAY.md` |
+The former `-ApplyOverlays` switch and `apply-external-skill-overlays.ps1`
+command have been retired. Use the install command above without that switch.
+The switch reports an error before installation begins. A normal Coding OS upgrade leaves separately installed external companion files
+untouched. Reinstalling the upstream skill backs up its previous directory,
+including any companion, before replacing the active skill directory.
+The former `external-skill-overlay-pack` skill is now `external-skill-management`.
 
 ## Review before public release
 

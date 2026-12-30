@@ -1,6 +1,6 @@
 # First-Party Skill Quality Standard
 
-Apply this standard to new first-party skills and material changes to existing first-party skills. External or bundled upstream skills keep their own structure unless a local overlay is explicitly maintained.
+Apply this standard to new first-party skills and material changes to existing first-party skills. External or bundled upstream skills keep their own structure.
 
 ## Admission Rule
 
