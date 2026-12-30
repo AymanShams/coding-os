@@ -21,6 +21,11 @@ also require a compatible, authenticated Codex CLI. Campaign validation needs
 Codex's read-only sandbox on Windows, Bubblewrap on Linux, or `sandbox-exec`
 on macOS. GitHub delivery additionally needs authenticated `gh`.
 
+Choose the tag you want from [GitHub Releases](https://github.com/AymanShams/coding-os/releases)
+and check out that tag in a clean [Coding OS repository](https://github.com/AymanShams/coding-os).
+Run the source checkout commands below from the repository root. If you have
+only a release ZIP, follow [Install from a release ZIP](#install-from-a-release-zip).
+
 Windows requires an initialized native `elevated` Codex sandbox. With Codex CLI
 0.154.0 or a compatible version installed, open PowerShell as Administrator and
 run its setup once for the account that will run campaigns:
@@ -141,13 +146,16 @@ epoch, and candidate source commit.
 
 ### Install from a release ZIP
 
-The release ZIP has no `.git` directory, so `git rev-parse HEAD` is not a valid
-source-identity check inside an extracted archive. Verify the published
-SHA-256 sidecar, read the exact full release commit from the GitHub release
-notes, and use archive mode:
+Choose a version on [GitHub Releases](https://github.com/AymanShams/coding-os/releases).
+Download its ZIP and matching `.sha256` file into the same folder. Open
+PowerShell in that folder and have the full source commit from the release notes
+ready. The release ZIP has no `.git` directory. Use the release commit as the
+source identity and verify the archive against its sidecar.
 
 ```powershell
-$ZipPath = (Resolve-Path .\codex-coding-os-v1.4.1.zip).Path
+$Version = Read-Host 'Release version without the v prefix'
+$ZipPath = (Resolve-Path ".\codex-coding-os-v$Version.zip").Path
+$ReleaseCommit = Read-Host 'Full 40-character source commit from the release notes'
 $ExpectedZipSha = ((Get-Content "$ZipPath.sha256").Split()[0]).ToLowerInvariant()
 $ActualZipSha = (Get-FileHash -Algorithm SHA256 -LiteralPath $ZipPath).Hash.ToLowerInvariant()
 if ($ActualZipSha -ne $ExpectedZipSha) { throw "Release ZIP digest mismatch." }
@@ -157,7 +165,6 @@ New-Item -ItemType Directory -Path $ArchiveRoot | Out-Null
 Expand-Archive -LiteralPath $ZipPath -DestinationPath $ArchiveRoot
 Set-Location $ArchiveRoot
 
-$ReleaseCommit = "<full 40-character commit from the v1.4.1 release notes>"
 $BundleDigest = (Get-Content .\install-bundle.manifest.json | ConvertFrom-Json).aggregate_sha256
 .\scripts\install.ps1 `
   -ArchiveMode `
@@ -171,9 +178,9 @@ verified tagged Git checkout for `-InstallUniversalPolicy` or
 
 ## Upgrade from a 0.x installation
 
-Use the current version 1.x source commit and its committed bundle digest. The following
-PowerShell command installs the managed universal policy and archives legacy
-state only when the legacy directory exists:
+Open PowerShell in the clean checkout of the target 1.x release tag. This
+command uses that checkout's source commit and bundle digest. It installs the
+managed universal policy and archives legacy state if the legacy directory exists.
 
 ```powershell
 $InstallArgs = @{
@@ -181,7 +188,7 @@ $InstallArgs = @{
   ExpectedBundleSha256 = (Get-Content .\install-bundle.manifest.json | ConvertFrom-Json).aggregate_sha256
   InstallUniversalPolicy = $true
   PolicyAuthoritySource = "explicit-user-approval"
-  PolicyAuthorityReference = "approved-v1.4.1-installation"
+  PolicyAuthorityReference = "approved-tagged-installation"
 }
 $LegacyRoot = "$env:USERPROFILE\.codex\case-state"
 if (Test-Path -LiteralPath $LegacyRoot -PathType Container) {
@@ -195,13 +202,10 @@ Add `-LegacyOverlapMigration` only for an existing strict v2 installation in
 the canonical nested layout described above. Do not use it for a clean install
 or an existing v3 install.
 
-The upgrade does not import old cases as active campaigns and does not preserve
-an executable fallback. Former commands intentionally return
+The upgrade archives old cases as read-only records. Former commands return
 `LEGACY_ENGINE_RETIRED`. Open a fresh Codex task after changing managed rules or
-skills so the task loads the current policy and available skills. An
-already-running task, or a task rooted in a deliberately preserved older Git
-branch, can continue to display older task-scoped text without reactivating the
-retired engine.
+skills so the task loads the current policy and available skills. Existing tasks
+can retain the task-scoped instructions loaded before the upgrade.
 
 ## Enable security plugins
 
@@ -235,8 +239,8 @@ turns in a disposable repository. `doctor` checks runtime and store integrity
 and optionally the native host. It does not verify
 validation file access.
 
-Before the first campaign, run the existing paired boundary test from the root
-of the verified package source checkout or extracted release ZIP:
+Before the first campaign, run the file-access boundary test from the root of
+the verified source checkout or extracted release ZIP:
 
 ```powershell
 python -B -m unittest tests.test_campaign_validation_boundary.ValidationBoundaryTests.test_supported_boundary_reads_product_and_denies_engine_state_write -v
@@ -282,11 +286,9 @@ of a partial policy alone cannot prove the other roles will run.
 Replace the sample `public_key_base64` with the canonical Base64 encoding of an
 operator-owned 32-byte Ed25519 public key. Keep its private key outside Git and
 outside the installed runtime. Repair and publication authorizations are
-one-use external signatures over the engine's canonical receipt. The sample
-public key's private half was discarded when this example was created. It
-cannot authorize real publication and must still be replaced. The example is
-model-valid, but its sample identities are intentionally not admissible against
-a real checkout. Then run:
+one-use external signatures over the engine's canonical receipt. The sample key
+and checkout identities are test values. Use the prepared specification with
+your own operator key and checkout before running these commands:
 
 ```powershell
 python -B $Engine --json admit --spec .\campaign.json

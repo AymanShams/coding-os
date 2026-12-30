@@ -255,7 +255,7 @@ The repository stores no connector credentials or plugin state.
 
 ## Installation and verification
 
-1. Install Codex Coding OS from the reviewed repository release.
+1. Install Codex Coding OS using [Getting Started](getting-started.md).
 2. Open Codex Plugins and install Codex Security.
 3. Install Supabase only for Supabase projects.
 4. Install Neon Postgres only for Neon projects.
@@ -264,13 +264,7 @@ The repository stores no connector credentials or plugin state.
 7. Confirm the Codex Security MCP surface and all 13 plugin skills are present
    independently. An active MCP does not prove that the skill inventory is
    complete, and visible skills do not prove that the MCP is callable.
-8. Confirm a broad project root and a valid nested project root resolve by
-   longest-specific match, and that one exact root cannot belong to two project
-   IDs.
-9. Confirm Neon Postgres is discoverable as
-   `tool-family:app:neon-postgres`; `app:neon` remains the logical dependency
-   and live-probe target.
-10. For live work, make a bounded read and verify the project identity before
+8. For live work, make a bounded read and verify the project identity before
    any current-state claim.
 
 The machine-readable plugin boundary is in
@@ -278,18 +272,14 @@ The machine-readable plugin boundary is in
 in `codex-capabilities/tools.manifest.json`. The historical routing policy is
 in `capability-routing/routing-policy.yaml`.
 
-## Migration from the retired router
+## Retired router reference
 
 The former `hooks/capability-router` package and its installer-driven refresh
 path are retired. Do not call `-RefreshCapabilityIndex`,
 `--refresh-capability-index`, or any script under that deleted path.
 
-The replacement is intentionally split:
-
-- `capability-routing/` stores dormant, generic reference source and tests
-- Codex discovers relevant installed skills natively
-- the public installer does not refresh or replace universal routing state
-- Codex-managed plugins remain external and are installed through Codex
-
-This split prevents a repository installation from silently changing global
-routing, private project mappings, plugin state, or credentials.
+Codex discovers installed skills natively and manages its own plugins.
+`capability-routing/` preserves the former router's source and tests,
+including its rules for nested project roots and its Neon connector identifier
+`tool-family:app:neon-postgres` (logical dependency `app:neon`).
+The Coding OS installer preserves existing routing and plugin state.

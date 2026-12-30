@@ -1,10 +1,10 @@
 # Coding OS Capability Catalogue
 
-This catalogue is optional historical reference evidence owned by the dedicated
-router-authority deployment. It is not live routing authority and is not
-installed by the ordinary Coding OS transaction.
+Use this catalogue as a comparison reference when reviewing chat exports.
+For current skill selection, use Codex native discovery and follow the
+applicable project instructions.
 
-## Fast Router
+## Skill Reference
 
 | Task | Mode | Primary skill | Supporting skills | Do not combine by default | Escalate when |
 |---|---|---|---|---|---|

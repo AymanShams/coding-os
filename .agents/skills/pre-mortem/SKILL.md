@@ -152,3 +152,9 @@ It is [timeframe] from now. [Plan] has failed. We are working backward to identi
 - If context is weak, say so and label the premortem provisional.
 - Do not soften serious risks to be agreeable.
 - Do not produce a risk catalog without a revised plan.
+
+## Method Sources
+
+- Gary Klein described the project premortem in [Performing a Project Premortem](https://hbr.org/2007/09/performing-a-project-premortem).
+- Shreyas Doshi described the Tigers, Paper Tigers, and Elephants categories in [How to Use Pre-mortems to Prevent Problems, Blunders, and Disasters](https://medium.com/@shreyashere/how-to-use-pre-mortems-to-prevent-problems-blunders-and-disasters-6ecc6df6e22a).
+- Yue Zhao and Paweł Huryn describe how Zhao applied the technique at Meta and Instagram in [How to Run a Pre-Mortem](https://www.productcompass.pm/p/how-to-run-pre-mortem-template).

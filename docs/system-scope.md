@@ -20,8 +20,8 @@ Codex Coding OS provides:
 - transactional installation and runtime-pin verification
 - read-only legacy archival
 - thin repository adapters and exact CI signals
-- dormant, public-safe canonical capability-router reference source and schemas
-- provider-aware security routing decisions for Codex Security, Supabase, Neon
+- historical capability-router source and schemas
+- provider-aware security guidance for Codex Security, Supabase, Neon
   Postgres, generic PostgreSQL, and frontend work
 - bundled provider-neutral security and PostgreSQL guidance
 
@@ -46,8 +46,8 @@ Reducer tests, incident replays, and simulated worker or provider fixtures prove
 the behavior they execute. Public continuous integration checks also exercise
 package installation and validation boundaries on Windows, Linux, and macOS.
 
-The product delivery work completed a controlled public-install journey on
-Linux with real Codex workers. It exercised preparation, admission, approval,
+The Linux public-install acceptance test ran a campaign with real Codex workers.
+It exercised preparation, admission, approval,
 an intentionally faulty first proposal, a real failed acceptance test, bounded
 correction, two independent reviews, recovery of the same review turns, and one
 confirmed push to a disposable bare Git repository. The delivered program was

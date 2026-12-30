@@ -23,15 +23,17 @@ Core tool choices:
 
 ## CLI Fallback
 
-If MCP tools are not visible in the session, use the local CLI directly:
+If MCP tools are unavailable, run the installed CLI from the target repository root:
 
-```powershell
-& "$HOME\.codex\tools\code-review-graph\Scripts\code-review-graph.exe" status
-& "$HOME\.codex\tools\code-review-graph\Scripts\code-review-graph.exe" build
-& "$HOME\.codex\tools\code-review-graph\Scripts\code-review-graph.exe" detect-changes --brief
+```sh
+code-review-graph status
+code-review-graph build
+code-review-graph detect-changes --brief
 ```
 
-Use the CLI from the target repository root. The graph database lives in `.code-review-graph/graph.db` under that repo.
+If the CLI is installed in a virtual environment, activate it first or call its
+executable directly. The graph database lives in `.code-review-graph/graph.db`
+under the target repository.
 
 ## When To Use
 

@@ -1,9 +1,9 @@
-# Commercial Use And License FAQ
+# Commercial use and license FAQ
 
 Commercial use of Codex Coding OS is permitted under the Mozilla Public
 License 2.0.
 
-This file is explanatory only. The controlling license terms are in `LICENSE.md`.
+The controlling terms are in [LICENSE.md](LICENSE.md).
 
 ## What this means
 
@@ -27,9 +27,9 @@ files remain subject to MPL-2.0.
 
 ## Third-party components
 
-Some bundled or referenced materials carry their own license notices. Review
-`NOTICE.md`, `THIRD_PARTY_SKILLS.md`, bundled `LICENSE.txt` files, and
-`external-skills/manifest.json` before redistributing a package that includes them.
+Check the [skill inventory](docs/full-skill-inventory.md) for the license of a
+bundled skill. Preserve the applicable [third-party notices](THIRD_PARTY_SKILLS.md)
+and any license files shipped with material you redistribute.
 
 ## Warranty, support, and trademarks
 

@@ -181,19 +181,17 @@ Recommended hook uses:
 - Do not run hooks that upload source files or sensitive integration settings.
 - Keep hooks local and auditable.
 - Prefer hooks that validate, scan, or report instead of hooks that mutate code.
-- Do not reactivate the retired repository capability hook. An active universal
-  router deployment requires a separate explicit decision outside this
-  repository.
+- Use native Codex skill discovery. The retired capability hook is historical
+  reference.
 - Treat MCPs and source/data tools as evidence access. They do not become the
   primary skill owner just because a project or task needs their data.
 - Keep private project names, paths, registry rows, and local installed-state
   details out of the public sample registry.
 
-## Source notes
+## Official Codex references
 
-Current Codex behavior changes over time. Check official OpenAI Codex documentation before enabling hooks, MCPs, or plugins in a public release.
-
-Official references checked while preparing this pack:
+Check the current OpenAI documentation for your Codex version before enabling
+hooks, MCPs, or plugins.
 
 - OpenAI Academy, Codex Plugins and Skills: https://openai.com/academy/codex-plugins-and-skills/
 - OpenAI Docs MCP: https://platform.openai.com/docs/docs-mcp

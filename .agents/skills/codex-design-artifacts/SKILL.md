@@ -5,7 +5,7 @@ description: "Use when the user asks to create, revise, explore, compare, polish
 
 # Codex Design Artifacts
 
-Use this skill to produce visual work that needs art direction, interaction thinking, and verification, not just functional code. This skill adapts useful design-artifact discipline into Codex-native behavior. Do not copy Claude artifact mechanics, tool names, host protocols, or `window.claude` patterns.
+Use this skill to produce visual work that needs art direction, interaction design, and verification.
 
 ## Core Principles
 
@@ -64,7 +64,7 @@ Use this skill to produce visual work that needs art direction, interaction thin
 
 ## Codex-Native Verification
 
-- Do not rely on Claude-only `done`, `fork_verifier_agent`, `questions_v2`, `copy_starter_component`, `/projects/...`, asset panes, `CLAUDE.md`, or artifact host messages.
+- Build and verify artifacts without depending on APIs, tool names, or file paths exclusive to another host.
 - Use the local filesystem, dev server, browser automation, screenshots, and console/log inspection available in Codex.
 - If verification cannot be run, say exactly what was not verified and why.
 - If the artifact is meant to be tried by the user, provide the local URL or absolute file path as appropriate.

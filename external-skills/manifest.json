@@ -1,6 +1,6 @@
 {
   "version": "1.2.0",
-  "policy": "Bundled local skills are installed by default. Third-party repositories are referenced or optionally installed only when explicitly selected. Every external source uses the same provenance fields. Installable sources should be pinned before repeatable public release instructions are published.",
+  "policy": "These sources are references or optional installs. The bundled skill inventory is in docs/full-skill-inventory.md. Pin optional installs to a reviewed revision for reproducibility.",
   "reviewed_at": "2026-06-06",
   "source_request_policy": "If a source, attribution, or license note is missing, open an issue or pull request with the repository URL, affected file or skill, and proposed attribution text.",
   "sources": [
@@ -8,14 +8,15 @@
       "id": "forrestchang-andrej-karpathy-skills",
       "name": "andrej-karpathy-skills",
       "repo": "https://github.com/forrestchang/andrej-karpathy-skills",
-      "license": "public-repository-license-review-required",
+      "license": "MIT",
+      "license_url": "https://github.com/multica-ai/andrej-karpathy-skills/blob/2c606141936f1eeef17fa3043a72095b4765b9c2/README.md#license",
       "reviewed_at": "2026-06-11",
       "pinned_commit": "2c606141936f1eeef17fa3043a72095b4765b9c2",
       "sha256": "not-applicable-git-commit-pin",
       "integrity_control": "git-commit-pin",
       "pin_status": "pinned-reviewed",
       "treatment": "optional-install-with-overlay",
-      "reason": "Karpathy-inspired AI coding guardrails are already incorporated into ai-coding-discipline. Optional install is useful only for users who also want the upstream skill.",
+      "reason": "Installs the upstream Karpathy Guidelines skill with an optional Coding OS companion overlay.",
       "expected_skill_paths": [
         "skills/karpathy-guidelines"
       ],
@@ -34,7 +35,7 @@
       "sha256": "",
       "pin_status": "reference-only-not-installed",
       "treatment": "reference-only",
-      "reason": "Useful pattern library and examples. Do not bundle or bulk-install without selecting specific skills and reviewing license/provenance.",
+      "reason": "Skill structure and examples. Verify each component's license before reuse.",
       "default_action": "reference"
     },
     {
@@ -47,7 +48,7 @@
       "sha256": "",
       "pin_status": "reference-only-not-installed",
       "treatment": "reference-only",
-      "reason": "Useful skill-packaging reference. Do not bulk-install into a first-project Codex setup.",
+      "reason": "Skill packaging examples.",
       "default_action": "reference"
     },
     {
@@ -61,7 +62,7 @@
       "sha256": "",
       "pin_status": "reference-only-not-installed",
       "treatment": "reference-only",
-      "reason": "Spec-driven development inspiration. This pack implements its own PRD, TDD, and source-locked docs flow.",
+      "reason": "A reference for spec-driven software development.",
       "default_action": "reference"
     },
     {
@@ -74,7 +75,7 @@
       "sha256": "",
       "pin_status": "reference-only-not-installed",
       "treatment": "reference-only",
-      "reason": "Reference for agent instruction conventions. This pack includes its own AGENTS templates and full repo instruction workflow.",
+      "reason": "A reference for agent instruction file conventions.",
       "default_action": "reference"
     },
     {
@@ -87,20 +88,21 @@
       "sha256": "",
       "pin_status": "reference-only-not-installed",
       "treatment": "reference-only",
-      "reason": "Mine only narrow harness security, no-secrets, and install-path separation rules. Do not install full ECC by default.",
+      "reason": "A reference for agent harness security and secret handling.",
       "default_action": "reference"
     },
     {
       "id": "mukul975-anthropic-cybersecurity-skills",
       "name": "Anthropic Cybersecurity Skills",
       "repo": "https://github.com/mukul975/Anthropic-Cybersecurity-Skills",
-      "license": "repository-license-review-required",
+      "license": "Apache-2.0 (repository)",
+      "license_url": "https://github.com/mukul975/Anthropic-Cybersecurity-Skills/blob/e8832748d3122ae625457f2126cbb32b2e46fb65/LICENSE",
       "reviewed_at": "2026-06-06",
       "pinned_commit": "",
       "sha256": "",
       "pin_status": "reference-only-not-installed",
       "treatment": "reference-only",
-      "reason": "Large defensive and dual-use security skill library. Use only as authorized defensive checklist reference.",
+      "reason": "A reference for defensive checklist categories. Check each component's license before reuse.",
       "default_action": "reference"
     },
     {
@@ -113,7 +115,7 @@
       "sha256": "",
       "pin_status": "reference-only-not-installed",
       "treatment": "reference-only",
-      "reason": "Useful software workflow and checklist reference. Bundled local skills and Superpowers references own the active workflow.",
+      "reason": "A reference for AI-assisted software delivery practices.",
       "default_action": "reference"
     },
     {
@@ -126,7 +128,7 @@
       "sha256": "",
       "pin_status": "reference-only-not-installed",
       "treatment": "reference-only",
-      "reason": "Claude-oriented build workflow source. Mine selectively for patterns, but do not install wholesale.",
+      "reason": "Examples of agent workflow patterns.",
       "default_action": "reference"
     },
     {
@@ -139,7 +141,7 @@
       "sha256": "",
       "pin_status": "reference-only-not-installed",
       "treatment": "reference-only",
-      "reason": "Template and prompt source. Mine only project-specific templates after review.",
+      "reason": "Agent and project template examples.",
       "default_action": "reference"
     },
     {
@@ -152,7 +154,7 @@
       "sha256": "",
       "pin_status": "reference-only-not-installed",
       "treatment": "reference-only",
-      "reason": "Supabase AI-agent development reference. Prefer Codex Supabase plugin and MCP when available.",
+      "reason": "Guidance for Supabase projects. Install the Supabase plugin through Codex.",
       "default_action": "reference"
     },
     {
@@ -165,7 +167,7 @@
       "sha256": "",
       "pin_status": "reference-only-not-installed",
       "treatment": "reference-only",
-      "reason": "App architecture reference for Python agent applications. It is not installed as a Codex skill.",
+      "reason": "An architecture reference for Python agent applications.",
       "default_action": "reference"
     }
   ]

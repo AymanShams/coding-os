@@ -1,13 +1,13 @@
 # Publishing checklist
 
-## Before private sharing
+## Validate a package for distribution
 
 - Run `.\scripts\validate-pack.ps1`.
 - Run `python -B .\tests\test_documentation_contracts.py`.
 - Run `.\tests\install-uninstall-smoke.ps1`.
-- Open `templates/first-codex-prompt.md` and confirm it is clear for a non-technical user.
+- Confirm a new user can follow `templates/first-codex-prompt.md` with their own project idea.
 - Rebuild the ZIP with `.\scripts\package.ps1`.
-- Install from the ZIP on a clean Windows profile or temp profile.
+- Install from the ZIP in a clean Windows test account.
 
 ## Before public release
 
@@ -16,7 +16,7 @@
 - Confirm every registered artifact family has one canonical member and valid mirror or variant relationships.
 - Confirm exact mirrors are byte-identical to their canonical artifacts.
 - Confirm README links to GitHub Releases, GitHub pull requests, `pack.manifest.json`, and `install-bundle.manifest.json` instead of hardcoding a latest release tag, current pull-request state, or inventory counts.
-- Open GitHub Releases directly and verify the release selected for publication.
+- Confirm the planned tag, source commit, and release assets agree before publication.
 - Confirm `pack.manifest.json#version` is valid semantic versioning and has a matching `CHANGELOG.md` entry.
 - For an engine replacement release, confirm the README, campaign contract, retirement contract, and release notes agree on what was retired, why it was retired, and what read-only evidence remains.
 - Confirm former lifecycle commands return `LEGACY_ENGINE_RETIRED` and no release rule directly allows them.
@@ -24,29 +24,17 @@
 - Rebuild `install-bundle.manifest.json` after the final bundled change with `python -B .\scripts\install_transaction.py --json build-bundle --repo-root .`.
 - Rebuild `install-bundle.manifest.json` a second time without source changes and confirm its bytes are identical.
 - Stage the regenerated `install-bundle.manifest.json` before committing the reviewed release state.
-- Run `python -B -m unittest tests.test_repository_capability_router tests.test_capability_manifest_recovery tests.test_capability_manifest_builder tests.test_catalogue_router_wrapper tests.test_security_capability_routing tests.test_local_security_skill_parity tests.test_plugin_manifest_boundaries -v`.
-- Confirm route decisions use schema 3.0, the SQLite registry uses version 3, and a temporary v2 registry is atomically purged and replaced before the first v3 issuance.
-- Confirm every registered route carries 64-character `manifest_authority_sha256` and `policy_authority_sha256` values. Verify temporary-registry regressions return `manifest_mismatch`, `policy_mismatch`, and `authority_unavailable` for the three distinct current-authority failures.
-- Confirm capability authority receipts use `capability-authority-receipt-v3`, reject older receipts and missing `required_source_hashes`, and bind exact routing-relevant config controls, plugin manifest identity, declared skill identity, and managed remote origin.
-- Confirm manifest source hashes bind the session-start entrypoint, router-owned `_hook_io.py`, recovery module, builder, routing and active-manifest schemas, project map and schema, route schema, policy, and every pre-existing router-owned authority source.
-- Confirm every `capability-routing/` reference file is present in the source archive and absent from the install-bundle entries and installed Codex targets.
+- Run the [installer and plugin boundary checks](../.github/workflows/validate.yml).
+  Confirm every `capability-routing/` reference file is present in the source
+  archive and absent from the install bundle and installed Codex targets.
 - Confirm the five repository-owned security skills are installed and the Codex Security, Supabase, and Neon Postgres plugin skill bodies are absent from the archive's managed-skill inventory and installed targets.
-- Build a temporary capability manifest from separate plugin executable and
-  prompt-skill roots. Confirm the Codex Security MCP surface and all 13 Codex
-  Security skills are present independently, with no MCP-to-skill or
-  skill-to-MCP inference.
-- Confirm valid parent and nested project roots resolve to the longest-specific
-  match, while one exact normalized root assigned to different project IDs
-  fails closed.
-- Confirm the Neon connector is recognized under its actual manifest ID,
-  `tool-family:app:neon-postgres`, while `app:neon` remains the logical
-  dependency and live-probe target.
 - Commit the reviewed release state and confirm tracked Git files match `HEAD` before packaging.
 - Run `.\scripts\validate-pack.ps1 -RequireExternalScanners` after installing `gitleaks` and `trufflehog`.
 - Run `python -B .\tests\test_documentation_contracts.py`.
 - Run `.\scripts\release-safety-scan.ps1 -RequireExternalScanners -ScanGitHistory` after committing so the scan includes the exact local candidate commit before public release.
 - Use a project or GitHub noreply identity. Before pushing, run `python -B scripts/check_publication.py --base 0` with the release ZIP, draft release notes and pull request body files as additional arguments. Check branch names and use synthetic examples. Keep project-specific exclusions in the ignored local file `.release-exclusions.local.txt`. Never upload that file.
-- Retain the installation result only. Keep previous and candidate archives on the temporary runner. Review the public package and diagnostics before distribution.
+- Review the release archive and diagnostics before distribution. Retain the
+  installation results. Keep test inputs in the disposable runner.
 - Review every entry in `scripts/release-safety-trufflehog-allowlist.json`; entries must bind one detector, one exact path, one exact commit, one verification state, one raw-value SHA-256 digest, and one documented historical test-fixture reason. Never add broad path or detector exclusions.
 - Run `.\tests\install-uninstall-smoke.ps1`.
 - Confirm the GitHub Actions Ubuntu and macOS bash smoke tests pass.
@@ -84,6 +72,17 @@
 - Confirm examples and templates are generic and contain no private context.
 - Confirm committed parallel-lane audit files do not contain local absolute paths.
 - Confirm no credentials, API keys, production values, private exports, local caches, or connected-app state are present.
+
+## Verify retained router reference files
+
+The router is preserved as historical source. Check its contracts against
+synthetic fixtures. The tests cover route and registry schema 3, migration,
+authority hashes and receipts, source hash coverage, separate plugin executable
+and skill inventories, nested project roots, and the Neon connector identity.
+
+```powershell
+python -B -m unittest tests.test_repository_capability_router tests.test_capability_manifest_recovery tests.test_capability_manifest_builder tests.test_catalogue_router_wrapper tests.test_security_capability_routing tests.test_local_security_skill_parity tests.test_plugin_manifest_boundaries -v
+```
 
 ## Before organizational adoption or redistribution
 
