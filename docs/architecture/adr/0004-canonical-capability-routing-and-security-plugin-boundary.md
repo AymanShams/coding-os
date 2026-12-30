@@ -4,7 +4,8 @@
 - Date: 2026-08-11
 - Owner: Codex Coding OS implementation owner
 - Approver: Project owner
-- Authority source: The user's 2026-08-11 instruction to update the repository router first, add complete security routing, keep Codex Security third-party, and leave the universal layer unchanged
+
+This record describes the 2026 routing design. The router is a historical reference in the current Coding OS distribution. Codex discovers skills through its native mechanism.
 
 ## Context
 

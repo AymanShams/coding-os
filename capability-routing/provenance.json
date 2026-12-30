@@ -55,7 +55,7 @@
     "capability-routing/deployment/router-authority.bundle.json": "8428987182c7d00cb80f4ccb1ed875cd52962500940f6a60600f93994a98da5d",
     "capability-routing/project-scope-map.example.json": "a98fee71ec1043e883fe5b75a10b33b6c3a9d380b1d53cd8d060442435848d64",
     "capability-routing/project-scope-map.schema.json": "326b7b506f64ce413539dbb099e7d3d5eed730b1c0804c9008a9d7eb921bcf32",
-    "capability-routing/README.md": "63af715f36c014b376856941ef7a7ce60f04ec6b9cd3f6918c23eda662f18dea",
+    "capability-routing/README.md": "bdfcf308d28f43e0db273493a0853db31439a62b574dc47f087fbf2a705af971",
     "capability-routing/requirements-test.txt": "756cc9e506ae4ee1a6f6c0507088b5cfc0dc8ba350fb2d2d46f1ffa72033adb6",
     "capability-routing/reference-runtime/_common.py": "cb7d0f9813e554f4c6c312289665d2688d31199593f8c1aab404f54717a82559",
     "capability-routing/reference-runtime/_hook_io.py": "6a4965f9c01c5d1a1b32b1cf94b1c57542674e0195b5e252805d5b0bfb251b15",
@@ -81,6 +81,11 @@
     "tests/test_routing_policy_materializer.py": "517cad052ed36f0a842c393ba837b01c971dd3861f5f5429373643b5e645653c",
     "tests/test_security_capability_routing.py": "138ec0a4eaa930f6a5ac8648f6be663534afda06322a43ddcf996683f75705a1",
     "tests/test_worker_runtime_bom_promotion.py": "4b6d403cdbba021783f653651f7a4c93ba36dc8210d29eb8d57c943f6ba2987b"
+  },
+  "historical_repository_port_sha256": {
+    "v1.4.2": {
+      "capability-routing/README.md": "63af715f36c014b376856941ef7a7ce60f04ec6b9cd3f6918c23eda662f18dea"
+    }
   },
   "repository_adaptations": [
     "removed private project roots, source scopes, memory scopes, and project-specific policy rules",

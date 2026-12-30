@@ -25,7 +25,7 @@ for the plugin and fallback boundaries.
 
 | Source | Link | Treatment |
 |---|---|---|
-| Andrej Karpathy Skills | https://github.com/forrestchang/andrej-karpathy-skills | Optional install with overlay |
+| Forrest Chang’s Karpathy Guidelines | https://github.com/multica-ai/andrej-karpathy-skills | Optional skill with a separately selected companion |
 | Anthropic Skills | https://github.com/anthropics/skills | Reference only |
 | MiniMax Skills | https://github.com/MiniMax-AI/skills | Reference only |
 | GitHub Spec Kit | https://github.com/github/spec-kit | Reference only |
@@ -45,13 +45,16 @@ the installer supports.
 
 ```powershell
 .\scripts\install-external-skills.ps1 -List
-.\scripts\install-external-skills.ps1 -Install forrestchang-andrej-karpathy-skills -ApplyOverlays
+.\scripts\install-external-skills.ps1 -Install forrestchang-andrej-karpathy-skills
 ```
 
 The installer stores its upstream checkout in `.external-sources/`. It copies
-the selected skill into `$HOME/.agents/skills` by default and applies the Coding
-OS overlay when you pass `-ApplyOverlays`. If the target skill directory
-already exists, the installer creates a timestamped backup before replacing it.
+the selected skill into `$HOME/.agents/skills` by default. If the target skill
+directory exists, the installer backs it up before replacing it.
+
+Add `-ApplyOverlays` to the install command if you want the [optional Coding OS
+companion](../patches/external-skills/forrestchang-andrej-karpathy-skills/CODING_OS_OVERLAY.md).
+The companion includes source credits and shows how to apply the ideas in Codex.
 
 ## External source review and pinning
 
@@ -83,13 +86,14 @@ pin, `-AllowUnpinned` explicitly selects the current upstream revision.
 Use this only when an external source needs to be installed manually.
 
 ```powershell
-git clone --no-checkout https://github.com/forrestchang/andrej-karpathy-skills .external-sources\forrestchang-andrej-karpathy-skills
+git clone --no-checkout https://github.com/multica-ai/andrej-karpathy-skills .external-sources\forrestchang-andrej-karpathy-skills
 git -C .external-sources\forrestchang-andrej-karpathy-skills fetch --depth 1 origin 2c606141936f1eeef17fa3043a72095b4765b9c2
 git -C .external-sources\forrestchang-andrej-karpathy-skills checkout --detach 2c606141936f1eeef17fa3043a72095b4765b9c2
 New-Item -ItemType Directory -Force -Path "$HOME\.agents\skills" | Out-Null
 Copy-Item .external-sources\forrestchang-andrej-karpathy-skills\skills\karpathy-guidelines "$HOME\.agents\skills\karpathy-guidelines" -Recurse -Force
-.\scripts\apply-external-skill-overlays.ps1
 ```
+
+Run `.\scripts\apply-external-skill-overlays.ps1` separately if you want the companion.
 
 ## Overlay rule
 

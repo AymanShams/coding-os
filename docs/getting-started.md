@@ -224,6 +224,16 @@ to select among all 13 Codex Security skills and compose frontend, Supabase,
 Neon, or generic PostgreSQL work correctly. The dormant router source in this
 repository is not activated by installation.
 
+## Skill output locations and billing reports
+
+When using `doc`, `pdf`, or `playwright`, specify where to save the output or
+use the active project’s convention. An `output/` path in an upstream example
+shows one possible location.
+
+For a `vercel-optimize` cost report, use `Total billed: <amount>` with the billed
+amount returned for the requested period. Keep the report focused on the
+observed amount and any savings supported by the evidence.
+
 ## Verify the installed runtime
 
 ```powershell

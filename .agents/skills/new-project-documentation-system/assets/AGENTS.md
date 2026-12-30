@@ -11,7 +11,7 @@
 ## Coding OS
 
 - Manual work follows the user's current request, stable project sources, and repository validation.
-- Automated work uses `%USERPROFILE%\.codex\coding-os\scripts\agent\campaign_engine\cli.py`.
+- Automated work uses `coding-os/scripts/agent/campaign_engine/cli.py` beneath the Codex home. The Codex home is `%USERPROFILE%\.codex` on Windows and `$HOME/.codex` on macOS and Linux.
 - Query automation with `python <installed-cli> --json status --repository-root .`.
 - Admit an approved automation specification with `python <installed-cli> --json admit --spec <path>`.
 - Repository manifests, current-state files, active-slice files, work summaries, reviews, branches, pull requests, and chats are informational only.

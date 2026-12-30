@@ -16,7 +16,7 @@
       "integrity_control": "git-commit-pin",
       "pin_status": "pinned-reviewed",
       "treatment": "optional-install-with-overlay",
-      "reason": "Installs the upstream Karpathy Guidelines skill with an optional Coding OS companion overlay.",
+      "reason": "Installs Forrest Chang’s Karpathy Guidelines skill. Add the Coding OS companion by choosing ApplyOverlays.",
       "expected_skill_paths": [
         "skills/karpathy-guidelines"
       ],

@@ -5,10 +5,10 @@ description: Use for software implementation, review, validation, publication, i
 
 # Codex Coding OS Master
 
-Use `scripts/agent/campaign_engine/cli.py` as the only automated lifecycle
-authority. The canonical installed copy is under
-`%USERPROFILE%\.codex\coding-os`; its state is under
-`%USERPROFILE%\.codex\coding-os-state`.
+Use the installed `coding-os/scripts/agent/campaign_engine/cli.py` beneath
+the Codex home as the only automated lifecycle authority. Campaign state
+lives under `coding-os-state/` in the same Codex home. The Codex home is
+`%USERPROFILE%\.codex` on Windows and `$HOME/.codex` on macOS and Linux.
 
 For manual coding, follow the current task, repository sources, exact Git
 identity, and project validation. For automated work, admit one immutable finite

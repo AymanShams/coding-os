@@ -4,7 +4,8 @@
 - Date: 2026-08-14
 - Owner: Codex Coding OS implementation owner
 - Approver: Project owner
-- Authority source: The user's 2026-08-14 instruction to implement the permanent Catalogue Router and local worker freshness repair
+
+This record describes how the former router managed deployment and updates. The current Coding OS distribution preserves that router as historical reference.
 
 ## Context
 

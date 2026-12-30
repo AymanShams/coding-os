@@ -1,6 +1,6 @@
 ---
 name: chat-export-capability-miner
-description: Use when reviewing local ChatGPT, Codex, Claude, Gemini, or other AI chat export folders to extract useful repos, skills, tools, MCPs, plugins, apps, reusable workflows, and skill-conversion candidates into the shared skills-and-plugins catalogue.
+description: Use when reviewing local ChatGPT, Codex, Claude, Gemini, or other AI chat export folders to find reusable repositories, skills, tools, MCPs, plugins, apps, and workflows and compare them with a selected catalogue.
 metadata:
   short-description: Mine chat exports for reusable capabilities
 ---
@@ -42,7 +42,7 @@ Default comparison ledger: `references/capability-catalogue.md`, or a project-lo
 
 ## Useful Commands
 
-Run the scanner:
+Run this example from the Coding OS repository root. For an installed skill, resolve the script and catalogue paths from the installed skill directory.
 
 ```powershell
 python ".agents\skills\chat-export-capability-miner\scripts\chat_capability_scanner.py" --roots "<EXPORT_ROOT_1>" "<EXPORT_ROOT_2>" --out "<OUTPUT_DIR>" --catalogue ".agents\skills\chat-export-capability-miner\references\capability-catalogue.md"

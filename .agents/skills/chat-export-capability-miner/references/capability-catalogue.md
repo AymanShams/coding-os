@@ -13,7 +13,7 @@ applicable project instructions.
 | Project session start, resume, or handoff | Coordination | `project-session-continuity` | `new-project-documentation-system` when stable project documentation exists | implementation skills | The requested work conflicts with stable product sources or exact Git evidence |
 | Full repo docs | Documentation | `technical-docs-pack` | `artifact-system-designer`, `ssot-drafter` | `deep-critic`, `pre-mortem` | Docs must become release-gated or source-locked |
 | AI-assisted coding discipline | Execution | `ai-coding-discipline` | `improve-codebase-architecture` | `deep-critic`, `pre-mortem` | Task is high-risk, shared, production-facing, or architecturally unclear |
-| Capability mining from prior chats | Analysis | `chat-export-capability-miner` | `catalogue-router`, `external-skill-overlay-pack` | `product-strategy` | Extracted capabilities affect install, publishing, or security policy |
+| Capability mining from prior chats | Analysis | `chat-export-capability-miner` | `external-skill-overlay-pack` | `product-strategy` | Extracted capabilities affect install, publishing, or security policy |
 | Design artifact or prototype | Design / Build | `codex-design-artifacts` | `humanizer`, `playwright` | `storyscope-structural-audit` | The artifact is public-facing or needs structure critique |
 | Hard planning interview | Review / Discovery | `grill-me` | `pre-mortem` | `deep-critic`, `artifact-validation-workflow` | User asks for formal critique or validation |
 | Hard planning interview grounded in repo docs | Review / Discovery | `grill-with-docs` | `technical-docs-pack` | `deep-critic` | Repo docs conflict or architecture claims need validation |
@@ -53,53 +53,9 @@ applicable project instructions.
 - Prefer execution skills for implementation tasks and critique skills for explicit review tasks.
 - Prefer evidence-checking when source quality, recency, or factual accuracy is the core risk.
 
-## Bundled Full Local Skills
+## Bundled skills
 
-- `ai-coding-discipline`
-- `artifact-system-designer`
-- `artifact-validation-workflow`
-- `chat-export-capability-miner`
-- `cli-creator`
-- `code-review-graph`
-- `codex-coding-os-master`
-- `codex-design-artifacts`
-- `composition-patterns`
-- `create-prd`
-- `crisis-command-center`
-- `customer-journey-map`
-- `deep-critic`
-- `defensive-security-checklist`
-- `doc`
-- `evidence-checker`
-- `external-skill-overlay-pack`
-- `grill-me`
-- `grill-with-docs`
-- `humanizer`
-- `improve-codebase-architecture`
-- `new-project-documentation-system`
-- `project-session-continuity`
-- `pdf`
-- `playwright`
-- `pre-mortem`
-- `postgres-security-best-practices`
-- `process-docs`
-- `product-strategy`
-- `quality-improvement-problem-solving`
-- `quant-review`
-- `react-best-practices`
-- `react-native-skills`
-- `security-best-practices`
-- `security-ownership-map`
-- `security-threat-model`
-- `ssot-auditor`
-- `ssot-drafter`
-- `storyscope-structural-audit`
-- `support-docs`
-- `technical-docs-pack`
-- `vercel-optimize`
-- `vexor-cli`
-- `wbs-artifact-planner`
-- `working-backwards`
+The [skill inventory](https://github.com/AymanShams/coding-os/blob/main/docs/full-skill-inventory.md) links to each bundled skill and records its source, license and treatment.
 
 ## External Reference Repositories
 
@@ -107,7 +63,7 @@ These are reference or optional install sources, not bundled source code unless 
 
 | Source | Treatment |
 |---|---|
-| `forrestchang/andrej-karpathy-skills` | Reference. Local rules are already incorporated into `ai-coding-discipline`. Apply the overlay in `patches/external-skills/forrestchang-andrej-karpathy-skills/` only if that repo is installed separately. |
+| `forrestchang/andrej-karpathy-skills` | Forrest Chang’s implementation of the Karpathy guidelines influenced `ai-coding-discipline`. The optional [overlay](https://github.com/AymanShams/coding-os/blob/main/patches/external-skills/forrestchang-andrej-karpathy-skills/CODING_OS_OVERLAY.md) for separate installations includes short adaptations of rules added by [Mnimiy](https://x.com/Mnilax/status/2053116311132155938). |
 | `anthropics/skills` | Reference. Use for skill structure and examples. Do not bulk-copy into this pack without license and relevance review. |
 | `MiniMax-AI/skills` | Reference. Useful for skill packaging patterns. Do not bulk-install by default. |
 | `github/spec-kit` | Reference for spec-driven development. The pack implements its own spec-before-code path through PRD, TDD, and repo instructions. |
@@ -126,4 +82,4 @@ These are reference or optional install sources, not bundled source code unless 
 |---|---|---|
 | Full external broad skill packs | Reference only | Tool sprawl and provenance risk outweigh default Coding OS value. |
 | Security mega-packs | Reference only | Use bundled security skills first, then selectively mine defensive checklists. |
-| Spec Kit CLI | Optional later | Useful for teams standardizing spec-driven development, but not required for first personal project flow. |
+| Spec Kit CLI | Reference only | Consider for projects that use a dedicated specification CLI. |

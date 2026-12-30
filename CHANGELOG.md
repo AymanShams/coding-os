@@ -4,6 +4,13 @@ All notable package changes are recorded here. The authoritative package release
 
 ## [Unreleased]
 
+## [1.4.3] - 2026-12-30
+
+- Use portable paths in skill instructions and examples.
+- Identify which routing and campaign records describe earlier designs.
+- Credit Forrest Chang's Karpathy Guidelines skill and Mnimiy's May 9, 2026
+  extension in the optional coding-rules companion.
+
 ## [1.4.2] - 2026-12-30
 
 - Document the source, license, and changes for all 45 bundled skills.
@@ -18,7 +25,6 @@ All notable package changes are recorded here. The authoritative package release
 - Start a standalone distribution with the existing runtime and skills.
 - Update release links and the installation example.
 - Check public packages, Git metadata and review text for identifying details.
-- Keep the upgrade result without uploading either installation input.
 - Permit an empty history exception list. All findings still require review.
 
 ## [1.4.0] - 2026-12-27
@@ -30,8 +36,8 @@ All notable package changes are recorded here. The authoritative package release
 - Generate proposed patches against the right source directory, check for
   shifted changes and preserve the checked text in chat and saved files.
 - Replace local paths and project-specific examples in published reference
-  material with neutral examples. Mark the redacted fields in the historical
-  host fixture and update its digest for the public copy.
+  material with neutral examples. The historical host fixture preserves its
+  validation result with sensitive paths redacted.
 - Support digest-bound native actor models and reasoning efforts by campaign role
   and named reviewer, with live capability checks and exact idle-thread readback.
 - Add read-only model inspection and policy-aware disposable host probes without

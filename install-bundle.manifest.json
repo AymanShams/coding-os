@@ -1,5 +1,5 @@
 {
-  "aggregate_sha256": "50c1e247b2d9c3dd7d15398a414050a7914f591eb2a5c109a138e5126a0bee30",
+  "aggregate_sha256": "f905bed27cd588b841807ef1db88f864202bea7a06ad2022fb666bd99f7ae81e",
   "entries": [
     {
       "path": ".agents/skills/ai-coding-discipline/SKILL.md",
@@ -38,13 +38,13 @@
     },
     {
       "path": ".agents/skills/chat-export-capability-miner/SKILL.md",
-      "sha256": "5794965923b5e9abb0c8e06c2845ac0776d5d565ab519b2c9ec59eef01e53c73",
-      "size": 2560
+      "sha256": "290fb4b85c52fec7938156a318bd83d21f7de1ac367a04d76967c36f66c76ca3",
+      "size": 2661
     },
     {
       "path": ".agents/skills/chat-export-capability-miner/references/capability-catalogue.md",
-      "sha256": "b2587c2bb4e18bb3a53f593a7be834d5747c6be4282db51158b683ac4ad059d4",
-      "size": 10500
+      "sha256": "a82cc5f2f1668d19ad1e9620d744f731324a41b3d9239c5e0eeec3063a487d52",
+      "size": 9729
     },
     {
       "path": ".agents/skills/chat-export-capability-miner/scripts/chat_capability_scanner.py",
@@ -83,8 +83,8 @@
     },
     {
       "path": ".agents/skills/codex-coding-os-master/SKILL.md",
-      "sha256": "db89bdd3be0600c7debc91cfaf6cdbfb505277c69996cf119a3466f482ae3067",
-      "size": 3823
+      "sha256": "392be47dd07aab88b7ff9b1ca6343919d39efc2ef0fa5e52e56a17d01e8283c8",
+      "size": 3900
     },
     {
       "path": ".agents/skills/codex-design-artifacts/SKILL.md",
@@ -223,8 +223,8 @@
     },
     {
       "path": ".agents/skills/doc/SKILL.md",
-      "sha256": "d1dadbac66b13b3ad5c6f534914eabe56e45c776cbb932ef319d50bfb2511d7f",
-      "size": 3626
+      "sha256": "4b5467d528d3c09202c507c5fbb6d0568f2e3a8ac13abc0a7896c99c28e3ff2f",
+      "size": 3732
     },
     {
       "path": ".agents/skills/doc/agents/openai.yaml",
@@ -253,8 +253,8 @@
     },
     {
       "path": ".agents/skills/external-skill-overlay-pack/SKILL.md",
-      "sha256": "7c237b2d38a66731b507101367e21b1ab8406fc77f5e7bd71c6e4d0ece50d86c",
-      "size": 1958
+      "sha256": "ccb4bb34376af6727910a923fc562b4d269d31c9bbec3ceab04822b0af7317d0",
+      "size": 2079
     },
     {
       "path": ".agents/skills/grill-me/LICENSE.txt",
@@ -333,8 +333,8 @@
     },
     {
       "path": ".agents/skills/new-project-documentation-system/assets/AGENTS.md",
-      "sha256": "fe8098161874b133cb193a8f1210cfd877c182e77c6712b9cb171fcd66d7139b",
-      "size": 2126
+      "sha256": "8f2445051fec685ee8201883e3759f549fa7f4bdcd95af41096de2b5cea60fb9",
+      "size": 2219
     },
     {
       "path": ".agents/skills/new-project-documentation-system/assets/CLAUDE.md",
@@ -393,8 +393,8 @@
     },
     {
       "path": ".agents/skills/new-project-documentation-system/references/template-ownership-and-output-contracts.md",
-      "sha256": "2a4711d6f86f7a4d7468837f7b7e32bba09d0025f904dd220a69a005cac54089",
-      "size": 9224
+      "sha256": "8366494ca00f0fcb7c1d90b5c9f21d9041195eabc6b10ce59abdefa36fd0aed5",
+      "size": 8625
     },
     {
       "path": ".agents/skills/new-project-documentation-system/references/validation-gates.md",
@@ -423,8 +423,8 @@
     },
     {
       "path": ".agents/skills/pdf/SKILL.md",
-      "sha256": "81e455fe7122f666ad37fcc290c6b465e03fc26bab3bf52a2da7f4d5f84ad7af",
-      "size": 3081
+      "sha256": "f8198e35cebf64702004d1d0b8eefaca529816e270348ddaefe5057df8c173bb",
+      "size": 3187
     },
     {
       "path": ".agents/skills/pdf/agents/openai.yaml",
@@ -448,8 +448,8 @@
     },
     {
       "path": ".agents/skills/playwright/SKILL.md",
-      "sha256": "1352ed58c1df3d6ba6fc6dd949430ccb990d7fbee0f6e35c3a6ebff353eade16",
-      "size": 4449
+      "sha256": "97a31674d6864891f0cff6aa815ba63855b083754650f90246eda27a0efe2790",
+      "size": 4555
     },
     {
       "path": ".agents/skills/playwright/agents/openai.yaml",
@@ -2188,8 +2188,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "ad5eb1b69b2c27d4486448997d76b6308d8525f96cc814b7c2048d02f156d1c0",
-      "size": 30426
+      "sha256": "69954ba60ca98b39310e22a369b18709d08d9740c0815e95db39d7afcdea7d5e",
+      "size": 30630
     },
     {
       "path": "COMMERCIAL-USE.md",
@@ -2223,8 +2223,8 @@
     },
     {
       "path": "THIRD_PARTY_SKILLS.md",
-      "sha256": "31f294e571ee2889abff6bb720cd30ad6798af288e291bafd77a0ee077f854fd",
-      "size": 9756
+      "sha256": "a18269688a8254d6e56444468490f7eda4fca7af287446af04b23c4b779596b6",
+      "size": 10057
     },
     {
       "path": "case-state.schema.json",
@@ -2258,18 +2258,18 @@
     },
     {
       "path": "docs/architecture/adr/0003-campaign-engine-bounded-correction-exceptions.md",
-      "sha256": "260ed8311632b1e92647d3f313ca208d4ada3119cfb95609aa6d48d0265dd13f",
-      "size": 4800
+      "sha256": "8b54a7f7f6e1aa81b0989a3fe87232124361d2da7b60ccf49634eef4c94fe3ff",
+      "size": 4560
     },
     {
       "path": "docs/architecture/adr/0004-canonical-capability-routing-and-security-plugin-boundary.md",
-      "sha256": "27e02699adc3347dd4eaa9df51b4846983cf1d74e170a7dc6b77d9ea63188069",
-      "size": 6658
+      "sha256": "b774f2a106fa4b89bff4d20ed507d5efd1d95f88ed43d1735a2a9b15c820e222",
+      "size": 6638
     },
     {
       "path": "docs/architecture/adr/0005-immutable-router-authority-generations.md",
-      "sha256": "8e8cb207bc63f977876acccfd4d570beeb13400285f8adedba12269b667ad627",
-      "size": 4307
+      "sha256": "60392fbefe9c7fdc107a69d59c01f2bba9aa4cb522e34e9295348927792c5abe",
+      "size": 4334
     },
     {
       "path": "docs/campaign-engine.md",
@@ -2298,18 +2298,18 @@
     },
     {
       "path": "docs/external-skills-installation.md",
-      "sha256": "123ec8311e38be8eda7d36b46e6a578bceeee27484124bbf4a3bccfaef90fca8",
-      "size": 5407
+      "sha256": "4d5fa1937a170ca685a38e1c9c29d2091d42fa0fb90144b04a9317673be46b91",
+      "size": 5639
     },
     {
       "path": "docs/full-skill-inventory.md",
-      "sha256": "9414b3b93029f8a514e4103d7bf66ae9c62672255c97a5ea536afe0370e2d278",
-      "size": 18826
+      "sha256": "6f1d8ffabab73d1d38487823426dd8f44190131c23835cca129b1eab3a322ca0",
+      "size": 19239
     },
     {
       "path": "docs/getting-started.md",
-      "sha256": "3478e4982a95fcd2b8fb6c9dfd7b0c670d728f4217200d2eb8a4094bd6830fae",
-      "size": 16500
+      "sha256": "90a9ce067fbfdad46755eea023f4882f9ad4addc65d91817ea4055c206d65e81",
+      "size": 16950
     },
     {
       "path": "docs/license-strategy.md",
@@ -2363,8 +2363,8 @@
     },
     {
       "path": "external-skills/manifest.json",
-      "sha256": "22b4c1a0ec8af0567090601548cf181dec69ddee17f3d7c55dd999fe7ded08ae",
-      "size": 6950
+      "sha256": "c12c93bbb4c9641f4d0524e007486f263d83088fcd878ff6d1d23444b03d9760",
+      "size": 6965
     },
     {
       "path": "hooks/campaign-engine/campaign_hook.py",
@@ -2373,7 +2373,7 @@
     },
     {
       "path": "pack.manifest.json",
-      "sha256": "029b747a7826a999f1f75c4f964f34011577f8e8a6998acf51b089b4e261651c",
+      "sha256": "69083f885bc1a535b627e5f1a07baef2a0fc7b016227f0612ac67afe43acb2a3",
       "size": 27201
     },
     {
@@ -2383,8 +2383,8 @@
     },
     {
       "path": "patches/external-skills/forrestchang-andrej-karpathy-skills/CODING_OS_OVERLAY.md",
-      "sha256": "d57aa58a2c189ba5548f2bab2514f08a7d88848b1c0f16456568f8027d9bdcd2",
-      "size": 1113
+      "sha256": "5634cd966d48641a63bfaab2f0a19c087d2012a6e0d563c26393b9904aec7be5",
+      "size": 2535
     },
     {
       "path": "pyproject.toml",
@@ -3034,7 +3034,7 @@
   ],
   "package": {
     "name": "codex-coding-os",
-    "version": "1.4.2"
+    "version": "1.4.3"
   },
   "protocol": "CCOS-INSTALL-BUNDLE-v1"
 }

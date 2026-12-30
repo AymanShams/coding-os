@@ -7,9 +7,11 @@ metadata:
 
 # Catalogue Router
 
+This is the historical Catalogue Router skill. Coding OS uses native skill discovery. The text below records the former router's behavior.
+
 Use this skill to produce one unified advisory route for non-trivial work. The parent Codex agent remains the execution owner by default. Named skill selection and eligible worker support are two distinct parts of the same decision.
 
-Canonical live authority:
+Former router authority files
 
 - `${CODEX_HOME}\capability-routing\active-capabilities.json`
 - `${CODEX_HOME}\capability-routing\routing-policy.yaml`
@@ -134,6 +136,8 @@ When starting or reviewing a project:
 - If instructions conflict, stop at the safer or more source-faithful gate and state the conflict.
 
 ## Response Pattern
+
+Historical examples of router status and project summaries.
 
 Usually keep this invisible and proceed with the selected capability.
 

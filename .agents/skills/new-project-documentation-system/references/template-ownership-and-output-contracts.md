@@ -51,7 +51,9 @@ The audited template families are classified as follows:
 | Public search surfaces | `technical-docs-pack/references/search-documentation-template.md` | Canonical conditional artifact with no distributed variant. |
 | Module contracts | `technical-docs-pack/references/module-contract-template.md` | Canonical conditional artifact with no distributed variant. |
 
-Maintenance rules:
+### Maintenance of Coding OS templates
+
+These rules apply when changing the Coding OS distribution.
 
 1. Update an exact mirror in the same change as its canonical artifact.
 2. Do not force intentional variants to byte equality.
@@ -90,11 +92,9 @@ repository-documentation phase is approved or completed and validated before
 final validation is approved or completed, unless the repository-documentation
 phase is explicitly deferred with recorded decision evidence.
 
-## Artifact Contract Decision
+## Design rationale
 
-| Decision | Alternatives rejected | Reason | Owner | Approver | Revisit trigger | Evidence test | Status | Authority source |
-|---|---|---|---|---|---|---|---|---|
-| Extend the pack manifest with typed artifact definitions and deterministic validation. | Filename convention alone. A separate registry file. Universal byte equality for all similar templates. | Existing manifests already own pack identity. Typed relationships prevent mirror drift without erasing valid variants. | Codex Coding OS maintainers | Project owner | A new generator, consumer, or artifact relationship cannot be represented by the current schema. | Documentation-contract negative fixtures and full pack validation pass. | Approved | Owner-approved artifact-lineage implementation decision. |
+The pack manifest owns template identity. Declared relationships let validation detect drift in exact mirrors and preserve variants with distinct consumers.
 
 ## Seven-Doc Completeness Contract
 
@@ -108,9 +108,7 @@ Before requesting approval, verify:
 6. Security controls map to the actual data and workflows.
 7. Implementation plan does not imply coding approval.
 
-## Coding OS Additions
-
-Incorporate these durable controls from the Codex Coding OS process:
+## Project documentation requirements
 
 - Create a project brief before the seven-doc pack.
 - Route one primary skill per phase.

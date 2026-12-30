@@ -1,13 +1,11 @@
 # Capability routing reference source
 
-This directory is the repository single source of truth for routing decisions and a dormant, public-safe reference port of the universal Codex router architecture.
-
-It is not installed by the ordinary Coding OS package installer and is not an active router from this repository checkout. The package installer must not copy this directory into a user's Codex home, register its entry points in `hooks.json`, execute the manifest builder, create a route registry, or replace universal routing state. Deployment to a universal layer requires separate explicit authorization and the dedicated transaction under `deployment/`.
+This directory preserves the retired Catalogue Router, its policy and its deployment design. Coding OS uses native skill discovery. The installer excludes this directory, and the retained commands document the former deployment.
 
 ## Contents
 
-- `routing-policy.yaml` owns ordered repository routing decisions.
-- `reference-runtime/` preserves the manifest-and-policy consumer architecture for tests and future reviewed deployment.
+- `routing-policy.yaml` records the former router's ordered rules.
+- `reference-runtime/` preserves the runtime used to evaluate the manifest and policy.
 - `reference-runtime/routing_policy_validation.py` is the single strict schema and semantic validator imported by both the materializer and live router.
 - `builder/` is deployment reference source only. It requires explicit inventory inputs and must not be run by package installation.
 - The JSON schemas define the active manifest, policy, route decision, authority receipt, and deployment-owned project scope map contracts.
@@ -17,9 +15,11 @@ It is not installed by the ordinary Coding OS package installer and is not an ac
 - `deployment/deploy_router_authority.py` builds a deterministic, content-hashed bundle and performs one explicit target-local deployment transaction.
 - `deployment/materialize_routing_policy.py` applies one validated deployment overlay to the repository policy base, then promotes the result through a separate compare-and-swap transaction.
 - `routing-policy-overlay.schema.json` defines the only permitted overlay operations.
-- `routing-policy.deployment-overlay.example.json` records the reviewed shape of the current universal deployment delta. It is evidence and an input candidate, not an automatically installed overlay.
+- `routing-policy.deployment-overlay.example.json` illustrates how an overlay changed the former routing policy.
 
-## Explicit universal deployment
+## Historical deployment procedure
+
+The following commands document the retired router's deployment procedure.
 
 The dedicated deployment path does not weaken the ordinary installer quarantine. It requires an absolute `--codex-home`, an explicit stable transaction identifier, and the expected deterministic bundle digest. It stages beneath the target Codex home, acquires one exclusive deployment lock, records durable preconditions and receipts, verifies every live target again before replacement, promotes each file with an atomic same-filesystem rename, restores every transaction-owned write to its exact baseline after a later failure, and preserves unowned external drift. Replaying the same transaction identifier returns the unchanged terminal receipt only when its source bundle and live outcome still match.
 

@@ -7,7 +7,7 @@ description: Use when installing, referencing, patching, or adapting third-party
 
 Use this skill when third-party skills are involved.
 
-Use `external-skills/manifest.json` and `docs/external-skills-installation.md` as the source of truth for external repositories, install treatment, and overlays.
+Use the Coding OS repository’s `external-skills/manifest.json` and `docs/external-skills-installation.md` for external source records and installation guidance. Paths in this skill are relative to the Coding OS repository root.
 
 ## Policy
 
@@ -27,8 +27,8 @@ Use one of four treatments:
 3. Keep upstream files unchanged.
 4. Add a companion overlay file that records local rules.
 5. Record the overlay in `THIRD_PARTY_SKILLS.md`.
-6. Reapply overlays with `scripts/apply-external-skill-overlays.ps1`.
-7. If this pack is the install vehicle, use `scripts/install-external-skills.ps1` with an explicit `-Install <source-id>` argument.
+6. To reapply overlays, open PowerShell in the Coding OS repository and run `.\scripts\apply-external-skill-overlays.ps1`.
+7. To install a source through Coding OS, use `.\scripts\install-external-skills.ps1 -Install <source-id>` from the same directory.
 
 ## Decision Rules
 

@@ -1,10 +1,8 @@
-# Coding OS Capability Catalogue
+# Historical capability catalogue
 
-This catalogue is optional historical reference evidence owned by the dedicated
-router-authority deployment. It is not live routing authority and is not
-installed by the ordinary Coding OS transaction.
+The former Catalogue Router used this catalogue. See the [full skill inventory](../../../../docs/full-skill-inventory.md) for the skills shipped with Coding OS.
 
-## Fast Router
+## Former routing guide
 
 | Task | Mode | Primary skill | Supporting skills | Do not combine by default | Escalate when |
 |---|---|---|---|---|---|
@@ -53,7 +51,7 @@ installed by the ordinary Coding OS transaction.
 - Prefer execution skills for implementation tasks and critique skills for explicit review tasks.
 - Prefer evidence-checking when source quality, recency, or factual accuracy is the core risk.
 
-## Bundled Full Local Skills
+## Skills listed in the historical catalogue
 
 - `ai-coding-discipline`
 - `artifact-system-designer`
@@ -101,7 +99,7 @@ installed by the ordinary Coding OS transaction.
 - `wbs-artifact-planner`
 - `working-backwards`
 
-## External Reference Repositories
+## External reference repositories in the historical catalogue
 
 These are reference or optional install sources, not bundled source code unless separately reviewed.
 
@@ -120,7 +118,7 @@ These are reference or optional install sources, not bundled source code unless 
 | `supabase/agent-skills` | Reference only. Prefer the Codex-managed Supabase plugin and app connector when available. |
 | `openai/openai-agents-python` | App architecture reference for Python agent applications. Do not install as a Codex skill. |
 
-## Candidate Backlog
+## Historical candidate backlog
 
 | Candidate | Status | Reason |
 |---|---|---|
