@@ -1,5 +1,14 @@
 {
   "schema_version": 1,
   "scope": "immutable-git-history-only",
-  "entries": []
+  "entries": [
+    {
+      "detector": "Lob",
+      "path": "tests/test_routing_policy_materializer.py",
+      "commit": "f9c400e3014353a00b88ffe7ac6cbd7c99529bc0",
+      "expected_verified": true,
+      "raw_sha256": "3bd6933948166a4f9f002b0e6defc37af7c37bdabc3ffa85c0d1d99fe5dc65b2",
+      "reason": "The offline Lob match is the complete Python function identifier on line 301 of the historical routing policy regression test, confirmed byte for byte against the source."
+    }
+  ]
 }

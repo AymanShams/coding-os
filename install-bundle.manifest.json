@@ -1,5 +1,5 @@
 {
-  "aggregate_sha256": "2361c639764642641923fd5b4e40be9f48f185f50e0212f404d50691f5b4e5e5",
+  "aggregate_sha256": "a20b0481893fcba9a2b4b5f54a36929c7559c8492a865abf18713b331ec681ea",
   "entries": [
     {
       "path": ".agents/skills/ai-coding-discipline/SKILL.md",
@@ -2528,8 +2528,8 @@
     },
     {
       "path": "scripts/release-safety-trufflehog-allowlist.json",
-      "sha256": "83cb05cc340cebabef09a1efea065ca35aefd84aa88f78cad168d2eec50914ee",
-      "size": 84
+      "sha256": "f7d88bf76cb72eef2ebf56e5e567d1392fbed368aa673c230f522d0d71eb930e",
+      "size": 553
     },
     {
       "path": "scripts/run_campaign_tlc.py",
