@@ -78,8 +78,8 @@ Do not copy Codex-managed plugin installation files into this repo.
 
 Plugin-managed skills can change with Codex releases, rely on connector permissions, or call MCP servers and app integrations. Installing them through Codex keeps the capability boundary clear.
 
-The source under `capability-routing/` is also not an installer for these
-capabilities. It is dormant repository reference source. The public installer
+The [historical router source](https://github.com/AymanShams/coding-os/tree/7b7d8a02b85e0b992741e2adb9e028cea8c5bf19/capability-routing) is not an installer for these
+capabilities. The public installer
 does not register it or replace universal routing state.
 
 ## Activation steps

@@ -2202,6 +2202,122 @@ class CanonicalNestedLayoutTests(unittest.TestCase):
             self.assertFalse((skills / "alpha").exists())
             self.assertFalse((env.codex / "coding-os").exists())
 
+    def _crash_nested_upgrade(self, env: SyntheticEnvironment, phase: str):
+        skills = env.codex / "skills"
+        current = env.codex / ".coding-os-install/current.json"
+        support_manifest = env.codex / "coding-os/install-manifest.json"
+        self.assertEqual(it.install(env.archive_options(skills_root=skills))["status"], "committed")
+        old_pointer = current.read_bytes()
+        old_manifest = support_manifest.read_bytes()
+
+        env.pack["version"] = "1.0.1"
+        write_text(env.source / "pack.manifest.json", json.dumps(env.pack, indent=2) + "\n")
+        write_text(env.source / "payload/doc.txt", "payload-v2\n")
+        env.bundle_hash = it.build_bundle_manifest(env.source)["aggregate_sha256"]
+        source_commit = "b" * 40
+        options = env.archive_options(skills_root=skills, expected_source_commit=source_commit)
+        result = subprocess.run(
+            [
+                sys.executable, "-B", str(MODULE_PATH), "--json", "install",
+                "--source-root", str(env.source), "--skills-root", str(skills),
+                "--codex-home", str(env.codex), "--expected-bundle-sha256", env.bundle_hash,
+                "--expected-source-commit", source_commit, "--archive-mode",
+            ],
+            env={
+                **os.environ,
+                "CCOS_INSTALL_TEST_MODE": "1",
+                "CCOS_INSTALL_TEST_FAIL_AFTER": phase,
+                "CCOS_INSTALL_TEST_HARD_CRASH": "1",
+            },
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+        self.assertEqual(result.returncode, 86, result.stdout + result.stderr)
+        self.assertNotEqual(support_manifest.read_bytes(), old_manifest)
+        pending = [
+            path for path in current.parent.glob("transactions/*/journal.json")
+            if json.loads(path.read_bytes())["status"] == "IN_PROGRESS"
+        ]
+        self.assertEqual(len(pending), 1)
+        self.assertEqual(json.loads(pending[0].read_bytes())["phase"], phase)
+        return options, current, old_pointer, pending[0]
+
+    def test_nested_upgrade_recovers_before_pointer_commit(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="ccos-tx-test-") as raw:
+            env = SyntheticEnvironment(Path(raw))
+            options, current, old_pointer, interrupted = self._crash_nested_upgrade(
+                env, "LIVE_TARGETS_VERIFIED"
+            )
+            self.assertEqual(current.read_bytes(), old_pointer)
+            before_dry_run = it._tree_hash(env.codex)
+            with self.assertRaisesRegex(it.RecoveryError, "pending recovery"):
+                it.install(env.archive_options(
+                    skills_root=env.codex / "skills", expected_source_commit="b" * 40, dry_run=True
+                ))
+            self.assertEqual(it._tree_hash(env.codex), before_dry_run)
+
+            result = it.install(options)
+            self.assertEqual(result["status"], "committed")
+            journal = json.loads(interrupted.read_bytes())
+            self.assertEqual(journal["status"], "ROLLED_BACK")
+            self.assertEqual(journal["outcome"], "rolled_back")
+            self.assertEqual((env.codex / "coding-os/payload/doc.txt").read_bytes(), b"payload-v2\n")
+            self.assertEqual(json.loads(current.read_bytes())["transaction_id"], result["transaction_id"])
+            self.assertEqual(it.install(options)["status"], "already_committed")
+            with closing(sqlite3.connect(env.state_db)) as database:
+                count = database.execute("SELECT COUNT(*) FROM runtime_installations").fetchone()[0]
+            self.assertEqual(count, 2)
+
+    def test_nested_upgrade_finalizes_after_pointer_commit(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="ccos-tx-test-") as raw:
+            env = SyntheticEnvironment(Path(raw))
+            options, current, old_pointer, interrupted = self._crash_nested_upgrade(
+                env, "CURRENT_POINTER_COMMITTED"
+            )
+            new_pointer = current.read_bytes()
+            self.assertNotEqual(new_pointer, old_pointer)
+            self.assertEqual(it.install(options)["status"], "already_committed")
+            self.assertEqual(current.read_bytes(), new_pointer)
+            journal = json.loads(interrupted.read_bytes())
+            self.assertEqual(journal["status"], "COMMITTED")
+            self.assertEqual(journal["outcome"], "committed_recovered")
+            with closing(sqlite3.connect(env.state_db)) as database:
+                count = database.execute("SELECT COUNT(*) FROM runtime_installations").fetchone()[0]
+            self.assertEqual(count, 2)
+
+    def test_nested_recovery_refuses_corrupt_pointer_evidence_before_rollback(self) -> None:
+        cases = {
+            None: "current pointer changed outside",
+            "previous_current_base64": "journal previous pointer backup is incomplete",
+            "previous_current_sha256": "journal previous pointer backup is incomplete",
+        }
+        for missing_field, error in cases.items():
+            with self.subTest(missing_field=missing_field), tempfile.TemporaryDirectory(
+                prefix="ccos-tx-test-"
+            ) as raw:
+                env = SyntheticEnvironment(Path(raw))
+                options, current, old_pointer, interrupted = self._crash_nested_upgrade(
+                    env, "LIVE_TARGETS_VERIFIED"
+                )
+                journal = json.loads(interrupted.read_bytes())
+                if missing_field is None:
+                    current.write_bytes(old_pointer + b"\n")
+                else:
+                    journal.pop(missing_field)
+                    write_text(interrupted, json.dumps(journal))
+
+                pointer_before = current.read_bytes()
+                targets = {Path(target["live_path"]) for target in journal["targets"]}
+                baseline = {target: it._tree_hash(target) for target in targets}
+                with self.assertRaisesRegex(it.RecoveryError, error):
+                    it.install(options)
+                self.assertEqual(current.read_bytes(), pointer_before)
+                self.assertEqual({target: it._tree_hash(target) for target in targets}, baseline)
+                self.assertEqual(json.loads(interrupted.read_bytes())["status"], "RECOVERY_FAILED")
+                with self.assertRaisesRegex(it.RecoveryError, "requires human inspection"):
+                    it.install(options)
+
 
 class LegacyOverlapMigrationTests(unittest.TestCase):
     def test_default_and_nonexact_legacy_overlap_layouts_are_denied(self) -> None:

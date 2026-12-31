@@ -1,14 +1,12 @@
 {
   "$schema": "pack.schema.json",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "package_name": "codex-coding-os",
   "display_name": "Codex Coding OS",
   "release_status": "public-release",
   "source_of_truth": {
     "bundled_skill_inventory": "docs/full-skill-inventory.md",
     "third_party_sources": "THIRD_PARTY_SKILLS.md",
-    "capability_routing_policy": "capability-routing/routing-policy.yaml",
-    "capability_routing_provenance": "capability-routing/provenance.json",
     "security_capability_operating_model": "docs/security-capability-operating-model.md",
     "external_source_data": "external-skills/manifest.json",
     "plugin_and_mcp_guidance": "docs/codex-plugins-mcps-hooks.md",
@@ -501,8 +499,6 @@
     "tests/test_trufflehog_result_gate.py",
     "tests/test_source_repository_profile.py",
     "tests/test_validation_evidence.py",
-    "capability-index/canonical-registry.schema.json",
-    "capability-index/canonical-registry.sample.csv",
     "universal/AGENTS.automation-case-policy.md",
     "universal/rules/gh-pr-merge-authority.rules"
   ],

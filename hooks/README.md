@@ -15,6 +15,6 @@ epochs, `CCOS_REPOSITORY_ROOT`, and `CCOS_HOOK_ACTION`. If any value is absent,
 the hook returns success without consulting state. With the complete tuple, it
 delegates the exact decision to `campaign_engine/cli.py authorize-action`.
 
-Use native Codex skill discovery. The `capability-routing/` tree preserves the
-former router for historical reference. The installer excludes its hooks and
+Use native Codex skill discovery. The [v1.5.0 router source](https://github.com/AymanShams/coding-os/tree/7b7d8a02b85e0b992741e2adb9e028cea8c5bf19/capability-routing)
+is available for historical reference. The installer excludes its hooks and
 support files.

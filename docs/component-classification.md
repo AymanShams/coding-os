@@ -9,8 +9,8 @@
 | Admission | `campaign_engine/admission.py` | Verifies exact source, worktree, scope, and installed runtime |
 | Interface | `campaign_engine/cli.py`, thin hooks and repository adapters | Transports requests and results without adding lifecycle logic |
 | Legacy evidence | `campaign_engine/legacy.py`, `case_state.py` retirement stub | Read-only archive access and deterministic command denial |
-| Routing reference | `capability-routing/` | Non-live source and policy evidence, excluded from installation and activation |
-| Catalogue evidence | `capability-index/` | Historical schema and sample data, excluded from installation and routing authority |
+| Historical routing reference | [v1.5.0 router](https://github.com/AymanShams/coding-os/tree/7b7d8a02b85e0b992741e2adb9e028cea8c5bf19/capability-routing) | Historical source and policy evidence, excluded from current distribution and activation |
+| Historical catalogue | [v1.5.0 catalogue](https://github.com/AymanShams/coding-os/tree/7b7d8a02b85e0b992741e2adb9e028cea8c5bf19/capability-index) | Historical schema and sample data, excluded from current distribution and routing authority |
 | Knowledge | Skills, templates, and documentation | Guidance only, never lifecycle authority |
 
 Only the reducer decides transitions. Only the SQLite store persists current

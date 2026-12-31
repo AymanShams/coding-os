@@ -8,38 +8,6 @@ $RepoRoot = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 $Parent = Split-Path -Parent $RepoRoot
 $ManifestPath = Join-Path $RepoRoot "pack.manifest.json"
 $Validate = Join-Path $RepoRoot "scripts\validate-pack.ps1"
-$RequiredDormantRoutingFiles = @(
-  "capability-routing/reference-skill/catalogue-router/SKILL.md",
-  "capability-routing/reference-skill/catalogue-router/references/capability-catalogue.md",
-  "capability-routing/reference-skill/catalogue-router/scripts/query-catalogue.ps1",
-  "capability-routing/README.md",
-  "capability-routing/requirements-test.txt",
-  "capability-routing/provenance.json",
-  "capability-routing/active-capabilities.schema.json",
-  "capability-routing/authority-receipt.schema.json",
-  "capability-routing/route-decision.schema.json",
-  "capability-routing/routing-policy.schema.json",
-  "capability-routing/routing-policy.yaml",
-  "capability-routing/routing-policy-overlay.schema.json",
-  "capability-routing/routing-policy.deployment-overlay.example.json",
-  "capability-routing/worker-runtime-bom.schema.json",
-  "capability-routing/worker-runtime-bom.example.json",
-  "capability-routing/project-scope-map.schema.json",
-  "capability-routing/project-scope-map.example.json",
-  "capability-routing/builder/build_canonical_capability_manifest.ps1",
-  "capability-routing/deployment/deploy_router_authority.py",
-  "capability-routing/deployment/materialize_routing_policy.py",
-  "capability-routing/deployment/promote_worker_runtime_bom.py",
-  "capability-routing/deployment/router-authority.bundle.json",
-  "capability-routing/reference-runtime/_hook_io.py",
-  "capability-routing/reference-runtime/capability_config_fingerprint.py",
-  "capability-routing/reference-runtime/capability_index.py",
-  "capability-routing/reference-runtime/capability_index_cli.py",
-  "capability-routing/reference-runtime/capability_index_session_start.py",
-  "capability-routing/reference-runtime/capability_manifest_recovery.py",
-  "capability-routing/reference-runtime/routing_policy_validation.py",
-  "capability-routing/reference-runtime/user_prompt_skill_router.py"
-)
 $RequiredRepositorySecuritySkills = @(
   "defensive-security-checklist",
   "postgres-security-best-practices",
@@ -189,7 +157,8 @@ try {
       $BadEntries += "Forbidden extension found in archive: $EntryName"
     }
 
-    if ($EntryName -match "(^|/)hooks/capability-router(/|$)" -or
+    if ($EntryName -match "^(capability-routing|capability-index|\.agents/skills/catalogue-router)(/|$)" -or
+        $EntryName -match "(^|/)hooks/capability-router(/|$)" -or
         $EntryName -match "(^|/)plugins/cache(/|$)" -or
         $EntryName -match "(^|/)(patches/)?external-skills/(codex-security|supabase|neon-postgres)(/|$)" -or
         $EntryName -match "(^|/)(\.codex-plugin|[^/]+\.app\.json|[^/]+\.mcp\.json)$") {
@@ -207,11 +176,6 @@ try {
     $NormalizedRequiredPath = ([string]$RequiredPath).Replace("\", "/")
     if ($ArchivePaths -notcontains $NormalizedRequiredPath) {
       $BadEntries += "Required source file is missing from release archive: $NormalizedRequiredPath"
-    }
-  }
-  foreach ($RequiredPath in $RequiredDormantRoutingFiles) {
-    if ($ArchivePaths -notcontains $RequiredPath) {
-      $BadEntries += "Dormant capability-routing source is missing from release archive: $RequiredPath"
     }
   }
   foreach ($SkillName in $RequiredRepositorySecuritySkills) {

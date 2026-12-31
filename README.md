@@ -278,8 +278,8 @@ not authority by themselves.
 
 ## Capability routing and security
 
-Codex uses native skill discovery. The files under `capability-routing/`
-are historical references. Installation leaves the retired router inactive.
+Codex uses native skill discovery. The [v1.5.0 router source](https://github.com/AymanShams/coding-os/tree/7b7d8a02b85e0b992741e2adb9e028cea8c5bf19/capability-routing)
+is available for historical reference. Installation leaves the retired router inactive.
 Manual tasks need no catalogue lookup or routing receipt.
 
 Codex Security supplies 13 plugin-managed security workflows. Supabase and Neon

@@ -167,7 +167,7 @@ Recommended hook uses:
 5. Use the installed campaign hook to enforce decisions delegated to the
    campaign engine and to locate `coding-os-state/campaigns.sqlite3`. The hook
    owns no lifecycle state or independent authority.
-6. Treat `capability-routing/` as dormant source and tests only. The public
+6. Treat the [v1.5.0 router source](https://github.com/AymanShams/coding-os/tree/7b7d8a02b85e0b992741e2adb9e028cea8c5bf19/capability-routing) as historical reference only. The public
    installer does not register it as a hook, build a live manifest, or create a
    route registry.
 7. Dispatch implementation and review workers only through approved campaign

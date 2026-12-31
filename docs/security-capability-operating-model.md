@@ -10,7 +10,7 @@ Codex Security, Supabase, and Neon Postgres plugins. Their skill source,
 connectors, credentials, and runtime state are never copied into this
 repository.
 
-The retired router under `capability-routing/` remains historical reference
+The [v1.5.0 router source](https://github.com/AymanShams/coding-os/tree/7b7d8a02b85e0b992741e2adb9e028cea8c5bf19/capability-routing) remains historical reference
 material. References below to router decisions, limits and receipts describe
 that implementation. They impose no prerequisites on native skill selection.
 The installer excludes the retired skill and hooks.
@@ -270,7 +270,7 @@ The repository stores no connector credentials or plugin state.
 The machine-readable plugin boundary is in
 `codex-capabilities/plugins.manifest.json`. Connector and MCP expectations are
 in `codex-capabilities/tools.manifest.json`. The historical routing policy is
-in `capability-routing/routing-policy.yaml`.
+in the [v1.5.0 routing policy](https://github.com/AymanShams/coding-os/blob/7b7d8a02b85e0b992741e2adb9e028cea8c5bf19/capability-routing/routing-policy.yaml).
 
 ## Retired router reference
 
@@ -279,7 +279,6 @@ path are retired. Do not call `-RefreshCapabilityIndex`,
 `--refresh-capability-index`, or any script under that deleted path.
 
 Codex discovers installed skills natively and manages its own plugins.
-`capability-routing/` preserves the former router's source and tests,
-including its rules for nested project roots and its Neon connector identifier
+The [v1.5.0 router source](https://github.com/AymanShams/coding-os/tree/7b7d8a02b85e0b992741e2adb9e028cea8c5bf19/capability-routing) records the former rules for nested project roots and the Neon connector identifier
 `tool-family:app:neon-postgres` (logical dependency `app:neon`).
 The Coding OS installer preserves existing routing and plugin state.

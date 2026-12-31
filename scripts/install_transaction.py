@@ -3195,27 +3195,39 @@ def _pointer_matches_new(journal: Journal, state_root: Path) -> bool:
     return _sha_file(current) == journal.data["new_pointer_sha256"]
 
 
-def _restore_previous_pointer(journal: Journal, state_root: Path) -> None:
+def _validated_previous_pointer(journal: Journal, state_root: Path) -> bytes | None:
     current = state_root / "current.json"
     previous_encoded = journal.data.get("previous_current_base64")
     previous_hash = journal.data.get("previous_current_sha256")
     new_hash = journal.data.get("new_pointer_sha256")
+    if (previous_encoded is None) != (previous_hash is None):
+        raise RecoveryError("journal previous pointer backup is incomplete")
     if current.exists():
         live_hash = _sha_file(current)
         if live_hash not in {value for value in (previous_hash, new_hash) if value}:
             raise RecoveryError("current pointer changed outside the transaction; refusing to overwrite it")
     if previous_encoded is None:
-        if current.exists():
-            current.unlink()
-        return
+        return None
     previous = base64.b64decode(previous_encoded.encode("ascii"), validate=True)
     if _sha_bytes(previous) != previous_hash:
         raise RecoveryError("journal previous pointer backup hash mismatch")
-    _atomic_write_bytes(current, previous)
+    return previous
+
+
+def _restore_previous_pointer(journal: Journal, state_root: Path) -> None:
+    previous = _validated_previous_pointer(journal, state_root)
+    current = state_root / "current.json"
+    if previous is None:
+        if current.exists():
+            current.unlink()
+    else:
+        _atomic_write_bytes(current, previous)
 
 
 def _rollback_targets(journal: Journal, state_root: Path) -> None:
     try:
+        # Validate the pointer and its backup before changing any live targets.
+        _validated_previous_pointer(journal, state_root)
         for target in reversed(journal.data.get("targets", [])):
             live = Path(target["live_path"])
             rollback = Path(target["rollback_path"])
@@ -3671,18 +3683,18 @@ def install(options: InstallOptions) -> dict[str, Any]:
     _fault_configuration(skills_root, codex_home)
     if options.dry_run:
         return _dry_run_install(options, source_root, skills_root, codex_home)
-    if _legacy_overlap_layout(skills_root, codex_home):
-        _canonical_overlap_marker(
-            _load_previous_install(skills_root, codex_home),
-            skills_root,
-            codex_home,
-            explicit_legacy_migration=options.legacy_overlap_migration,
-        )
     transaction_id = uuid.uuid4().hex
     transaction_workspaces = _transaction_workspace_paths(transaction_id, skills_root, codex_home)
     state_root = codex_home / ".coding-os-install"
     with exclusive_install_lock(state_root, transaction_id, "install"):
         _recover_pending(state_root, skills_root, codex_home)
+        if _legacy_overlap_layout(skills_root, codex_home):
+            _canonical_overlap_marker(
+                _load_previous_install(skills_root, codex_home),
+                skills_root,
+                codex_home,
+                explicit_legacy_migration=options.legacy_overlap_migration,
+            )
         previous_current, _ = _read_previous_current(state_root)
         transaction_dir = state_root / "transactions" / transaction_id
         transaction_dir.mkdir(parents=True, exist_ok=False)

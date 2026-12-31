@@ -25,8 +25,7 @@
 - Rebuild `install-bundle.manifest.json` a second time without source changes and confirm its bytes are identical.
 - Stage the regenerated `install-bundle.manifest.json` before committing the reviewed release state.
 - Run the [installer and plugin boundary checks](../.github/workflows/validate.yml).
-  Confirm every `capability-routing/` reference file is present in the source
-  archive and absent from the install bundle and installed Codex targets.
+  Confirm the retired router is absent from the release ZIP, install bundle, and installed Codex targets.
 - Confirm the five repository-owned security skills are installed and the Codex Security, Supabase, and Neon Postgres plugin skill bodies are absent from the archive's managed-skill inventory and installed targets.
 - Commit the reviewed release state and confirm tracked Git files match `HEAD` before packaging.
 - Run `.\scripts\validate-pack.ps1 -RequireExternalScanners` after installing `gitleaks` and `trufflehog`.
@@ -72,17 +71,6 @@
 - Confirm examples and templates are generic and contain no private context.
 - Confirm committed parallel-lane audit files do not contain local absolute paths.
 - Confirm no credentials, API keys, production values, private exports, local caches, or connected-app state are present.
-
-## Verify retained router reference files
-
-The router is preserved as historical source. Check its contracts against
-synthetic fixtures. The tests cover route and registry schema 3, migration,
-authority hashes and receipts, source hash coverage, separate plugin executable
-and skill inventories, nested project roots, and the Neon connector identity.
-
-```powershell
-python -B -m unittest tests.test_repository_capability_router tests.test_capability_manifest_recovery tests.test_capability_manifest_builder tests.test_catalogue_router_wrapper tests.test_security_capability_routing tests.test_local_security_skill_parity tests.test_plugin_manifest_boundaries -v
-```
 
 ## Before organizational adoption or redistribution
 

@@ -32,7 +32,7 @@
 
 - Use Codex native skill discovery for relevant installed skills. Skills do
   not grant edit, provider-write, merge, publication, or installation authority.
-- `capability-routing/` is dormant historical reference material. Never
+- The [v1.5.0 router source](https://github.com/AymanShams/coding-os/tree/7b7d8a02b85e0b992741e2adb9e028cea8c5bf19/capability-routing) is historical reference material. Never
   execute its entry points, register its hooks, install it into `CODEX_HOME`,
   or restore the retired universal router.
 - Codex Security, Supabase, and Neon Postgres remain Codex-managed plugins.

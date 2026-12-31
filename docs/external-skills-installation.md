@@ -48,9 +48,12 @@ the installer supports.
 .\scripts\install-external-skills.ps1 -Install forrestchang-andrej-karpathy-skills
 ```
 
-The installer stores its upstream checkout in `.external-sources/`. It copies
-the selected skill into `$HOME/.agents/skills` by default. If the target skill
-directory exists, the installer backs it up before replacing it.
+The installer fetches upstream commits into `.external-sources/`. It stages the
+selected skill files directly from the reviewed commit and installs them in
+`$HOME/.agents/skills` by default. Reinstalling preserves local changes and
+staged edits in an existing upstream checkout. The installer updates the active
+skill only after every selected skill has been staged. It moves an existing
+target directory to a timestamped backup before putting the new version in place.
 
 The [optional coding guidelines](coding-guidelines.md) include source credits
 and show how to apply the ideas in Codex. They remain available independently

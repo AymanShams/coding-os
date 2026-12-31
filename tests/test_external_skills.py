@@ -12,6 +12,12 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE_ID = "forrestchang-andrej-karpathy-skills"
 SKILL = "karpathy-guidelines"
 OVERLAY = "CODING_OS_OVERLAY.md"
+PINNED_FILES = {
+    "SKILL.md": b"# Pinned upstream skill\n$Format:%H$\n",
+    "references": None,
+    "references/bytes.bin": b"\x00\x80\xff\r\n",
+}
+LATEST_FILES = {**PINNED_FILES, "SKILL.md": b"# Later upstream revision\n"}
 POWERSHELL = shutil.which("pwsh") or shutil.which("powershell")
 GIT = shutil.which("git")
 
@@ -37,32 +43,45 @@ class ExternalSkillInstallerTests(unittest.TestCase):
         self.git("config", "user.email", "coding-os-test@example.invalid")
         self.git("config", "user.name", "Coding OS fixture")
         upstream_skill = self.upstream / "skills" / SKILL
-        upstream_skill.mkdir(parents=True)
+        (upstream_skill / "references").mkdir(parents=True)
+        (self.upstream / ".gitattributes").write_text(
+            "SKILL.md export-subst\nbytes.bin export-ignore\n", encoding="utf-8"
+        )
         upstream_file = upstream_skill / "SKILL.md"
-        upstream_file.write_bytes(b"# Pinned upstream skill\n")
-        self.git("add", "--", "skills")
+        upstream_file.write_bytes(PINNED_FILES["SKILL.md"])
+        (upstream_skill / "references" / "bytes.bin").write_bytes(
+            PINNED_FILES["references/bytes.bin"]
+        )
+        self.git("add", "--", ".gitattributes", "skills")
         self.git("commit", "--quiet", "-m", "pin")
         self.pinned_commit = self.git("rev-parse", "HEAD")
-        upstream_file.write_bytes(b"# Later upstream revision\n")
+        upstream_file.write_bytes(LATEST_FILES["SKILL.md"])
         self.git("commit", "--quiet", "-am", "later upstream")
+        self.latest_commit = self.git("rev-parse", "HEAD")
 
         self.distribution = self.root / "distribution"
         self.script = self.distribution / "scripts" / "install-external-skills.ps1"
         self.script.parent.mkdir(parents=True)
         shutil.copy2(ROOT / "scripts" / self.script.name, self.script)
-        manifest_path = self.distribution / "external-skills" / "manifest.json"
-        manifest_path.parent.mkdir()
-        manifest = json.loads((ROOT / "external-skills/manifest.json").read_text(encoding="utf-8"))
-        source = next(row for row in manifest["sources"] if row["id"] == SOURCE_ID)
-        self.assertEqual(source["treatment"], "optional-install")
-        self.assertNotIn("overlay_paths", source)
-        source.update(repo=self.upstream.as_uri(), pinned_commit=self.pinned_commit)
-        manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+        self.manifest_path = self.distribution / "external-skills" / "manifest.json"
+        self.manifest_path.parent.mkdir()
+        self.manifest = json.loads(
+            (ROOT / "external-skills/manifest.json").read_text(encoding="utf-8")
+        )
+        self.source = next(row for row in self.manifest["sources"] if row["id"] == SOURCE_ID)
+        self.assertEqual(self.source["treatment"], "optional-install")
+        self.assertNotIn("overlay_paths", self.source)
+        self.set_source(repo=self.upstream.as_uri(), pinned_commit=self.pinned_commit)
+        self.cached = self.distribution / ".external-sources" / SOURCE_ID
         self.target = self.root / "skills with spaces"
 
-    def git(self, *arguments: str) -> str:
+    def set_source(self, **updates: object) -> None:
+        self.source.update(updates)
+        self.manifest_path.write_text(json.dumps(self.manifest), encoding="utf-8")
+
+    def git(self, *arguments: str, repo: Path | None = None) -> str:
         result = subprocess.run(
-            [GIT, "-C", str(self.upstream), *arguments],
+            [GIT, "-C", str(repo or self.upstream), *arguments],
             check=True,
             capture_output=True,
             text=True,
@@ -136,13 +155,9 @@ class ExternalSkillInstallerTests(unittest.TestCase):
         ]
         before = {path: snapshot(path) for path in protected}
         self.assert_succeeded(self.install("-Install", SOURCE_ID))
-        self.assertEqual(snapshot(self.target / SKILL), {"SKILL.md": b"# Pinned upstream skill\n"})
+        self.assertEqual(snapshot(self.target / SKILL), PINNED_FILES)
         self.assertEqual({path: snapshot(path) for path in protected}, before)
-        cached = self.distribution / ".external-sources" / SOURCE_ID
-        head = subprocess.check_output(
-            [GIT, "-C", str(cached), "rev-parse", "HEAD"], text=True, env=self.env
-        )
-        self.assertEqual(head.strip(), self.pinned_commit)
+        self.assertEqual(self.git("rev-parse", "HEAD", repo=self.cached), self.pinned_commit)
 
     def test_refresh_preserves_customized_destination_in_new_backup(self) -> None:
         target = self.create_skill(SKILL, b"# Local edits\n")
@@ -155,7 +170,63 @@ class ExternalSkillInstallerTests(unittest.TestCase):
         self.assertEqual(len(backups), 1)
         self.assertEqual(snapshot(backups.pop()), target_contents)
         self.assertEqual(snapshot(old_backup), old_contents)
-        self.assertEqual(snapshot(target), {"SKILL.md": b"# Pinned upstream skill\n"})
+        self.assertEqual(snapshot(target), PINNED_FILES)
+
+    def test_refresh_excludes_dirty_cache_contents(self) -> None:
+        self.assert_succeeded(self.install("-Install", SOURCE_ID))
+        cached_skill = self.cached / "skills" / SKILL
+        (cached_skill / "SKILL.md").write_bytes(b"# Staged change\n")
+        (cached_skill / "staged.md").write_bytes(b"staged addition\n")
+        self.git("add", "--", f"skills/{SKILL}", repo=self.cached)
+        (cached_skill / "SKILL.md").write_bytes(b"# Unstaged change\n")
+        (cached_skill / OVERLAY).write_bytes(b"untracked companion\n")
+        (self.cached / ".git" / "info" / "exclude").write_bytes(b"ignored.md\n")
+        (cached_skill / "ignored.md").write_bytes(b"ignored file\n")
+        cache_before = snapshot(cached_skill)
+        index_before = self.git("diff", "--cached", repo=self.cached)
+        self.assert_succeeded(self.install("-Install", SOURCE_ID))
+        self.assertEqual(snapshot(cached_skill), cache_before)
+        self.assertEqual(self.git("diff", "--cached", repo=self.cached), index_before)
+        self.assertEqual(snapshot(self.target / SKILL), PINNED_FILES)
+
+    def test_clean_refresh_installs_new_pin(self) -> None:
+        self.assert_succeeded(self.install("-Install", SOURCE_ID))
+        self.set_source(pinned_commit=self.latest_commit)
+        self.assert_succeeded(self.install("-Install", SOURCE_ID))
+        self.assertEqual(snapshot(self.target / SKILL), LATEST_FILES)
+        [backup] = self.target.glob(f"{SKILL}.backup-*")
+        self.assertEqual(snapshot(backup), PINNED_FILES)
+
+    def test_missing_selected_path_preserves_all_installed_skills(self) -> None:
+        self.create_skill(SKILL, b"# Local edits\n")
+        before = snapshot(self.target)
+        self.set_source(expected_skill_paths=self.source["expected_skill_paths"] + ["skills/absent"])
+        result = self.install("-Install", SOURCE_ID)
+        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertIn("skills/absent", result.stderr)
+        self.assertEqual(snapshot(self.target), before)
+
+    def test_failed_fetch_keeps_target_and_cached_checkout(self) -> None:
+        self.assert_succeeded(self.install("-Install", SOURCE_ID))
+        target_before = snapshot(self.target)
+        cached_skill = self.cached / "skills" / SKILL
+        cache_before = snapshot(cached_skill)
+        missing_upstream = (self.root / "missing upstream").as_uri()
+        self.git("remote", "set-url", "origin", missing_upstream, repo=self.cached)
+        result = self.install("-Install", SOURCE_ID)
+        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertIn("Git failed", result.stderr)
+        self.assertEqual(snapshot(self.target), target_before)
+        self.assertEqual(snapshot(cached_skill), cache_before)
+
+    def test_unpinned_source_requires_opt_in_and_uses_fetched_head(self) -> None:
+        self.set_source(pinned_commit="")
+        result = self.install("-Install", SOURCE_ID)
+        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertIn("not pinned", result.stderr)
+        self.assertFalse(self.cached.exists())
+        self.assert_succeeded(self.install("-Install", SOURCE_ID, "-AllowUnpinned"))
+        self.assertEqual(snapshot(self.target / SKILL), LATEST_FILES)
 
     def test_refresh_rejects_timestamp_collision_without_altering_backup(self) -> None:
         self.create_skill(SKILL, b"# Local edits\n")

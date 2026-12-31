@@ -20,7 +20,6 @@ Codex Coding OS provides:
 - transactional installation and runtime-pin verification
 - read-only legacy archival
 - thin repository adapters and exact CI signals
-- historical capability-router source and schemas
 - provider-aware security guidance for Codex Security, Supabase, Neon
   Postgres, generic PostgreSQL, and frontend work
 - bundled provider-neutral security and PostgreSQL guidance

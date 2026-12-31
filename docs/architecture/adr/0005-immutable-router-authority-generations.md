@@ -1,11 +1,11 @@
 # ADR 0005: Immutable Router Authority Generations
 
-- Status: Accepted
+- Status: Historical. The former router source remains available in v1.5.0.
 - Date: 2026-08-14
 - Owner: Codex Coding OS implementation owner
 - Approver: Project owner
 
-This record describes how the former router managed deployment and updates. The current Coding OS distribution preserves that router as historical reference.
+This record describes how the former router managed deployment and updates. The router is no longer included in the current distribution.
 
 ## Context
 
@@ -47,7 +47,7 @@ Acceptance requires all of the following:
 
 ## Related sources
 
-- `capability-routing/README.md`
-- `capability-routing/deployment/router-authority.bundle.json`
-- `capability-routing/reference-runtime/capability_manifest_recovery.py`
-- `capability-routing/worker-runtime-bom.schema.json`
+- [capability-routing/README.md](https://github.com/AymanShams/coding-os/blob/7b7d8a02b85e0b992741e2adb9e028cea8c5bf19/capability-routing/README.md)
+- [capability-routing/deployment/router-authority.bundle.json](https://github.com/AymanShams/coding-os/blob/7b7d8a02b85e0b992741e2adb9e028cea8c5bf19/capability-routing/deployment/router-authority.bundle.json)
+- [capability-routing/reference-runtime/capability_manifest_recovery.py](https://github.com/AymanShams/coding-os/blob/7b7d8a02b85e0b992741e2adb9e028cea8c5bf19/capability-routing/reference-runtime/capability_manifest_recovery.py)
+- [capability-routing/worker-runtime-bom.schema.json](https://github.com/AymanShams/coding-os/blob/7b7d8a02b85e0b992741e2adb9e028cea8c5bf19/capability-routing/worker-runtime-bom.schema.json)

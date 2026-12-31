@@ -239,8 +239,7 @@ the Coding OS install completes:
 
 Use [Security Capability Operating Model](security-capability-operating-model.md)
 to select among all 13 Codex Security skills and compose frontend, Supabase,
-Neon, or generic PostgreSQL work correctly. The dormant router source in this
-repository is not activated by installation.
+Neon, or generic PostgreSQL work correctly. The retired router is not included or activated by installation.
 
 ## Skill output locations and billing reports
 

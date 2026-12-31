@@ -56,7 +56,7 @@ to the upstream versions used for comparison or the Coding OS source. The
 
 ## Historical routing material
 
-Codex discovers the bundled skills directly. The retired [routing archive](../capability-routing/) is available for historical reference.
+Codex discovers the bundled skills directly. The retired [routing archive](https://github.com/AymanShams/coding-os/tree/7b7d8a02b85e0b992741e2adb9e028cea8c5bf19/capability-routing) is available for historical reference.
 
 ## Codex-managed security and provider skills
 

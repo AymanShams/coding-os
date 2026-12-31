@@ -211,17 +211,6 @@ class PublicInstallDocumentationTests(unittest.TestCase):
         self.assertIn("package.ps1", self.publishing_checklist)
         self.assertIn("install-uninstall-smoke.ps1", self.publishing_checklist)
 
-    def test_release_package_requires_every_router_deployment_writer(self) -> None:
-        package_script = (self.repo_root / "scripts" / "package.ps1").read_text(
-            encoding="utf-8"
-        )
-        for writer in (
-            "capability-routing/deployment/deploy_router_authority.py",
-            "capability-routing/deployment/materialize_routing_policy.py",
-            "capability-routing/deployment/promote_worker_runtime_bom.py",
-        ):
-            self.assertIn(f'"{writer}"', package_script)
-
     def test_public_docs_use_real_packaging_and_installer_help_commands(self) -> None:
         self.assertNotIn("scripts/package.sh", self.public_docs)
         self.assertNotIn("install.ps1 -Help", self.public_docs)

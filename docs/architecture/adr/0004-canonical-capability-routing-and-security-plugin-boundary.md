@@ -1,11 +1,11 @@
 # ADR 0004: Canonical Capability Routing and Security Plugin Boundary
 
-- Status: Accepted
+- Status: Accepted. The decision to retain router source in current distributions is superseded. Historical source remains available in v1.5.0.
 - Date: 2026-08-11
 - Owner: Codex Coding OS implementation owner
 - Approver: Project owner
 
-This record describes the 2026 routing design. The router is a historical reference in the current Coding OS distribution. Codex discovers skills through its native mechanism.
+This record describes the 2026 routing design. The router source is available in the historical v1.5.0 release. Codex discovers skills through its native mechanism.
 
 ## Context
 
@@ -130,7 +130,7 @@ Acceptance requires all of the following:
 ## Related sources
 
 - `docs/security-capability-operating-model.md`
-- `capability-routing/README.md`
-- `capability-routing/routing-policy.yaml`
+- [capability-routing/README.md](https://github.com/AymanShams/coding-os/blob/7b7d8a02b85e0b992741e2adb9e028cea8c5bf19/capability-routing/README.md)
+- [capability-routing/routing-policy.yaml](https://github.com/AymanShams/coding-os/blob/7b7d8a02b85e0b992741e2adb9e028cea8c5bf19/capability-routing/routing-policy.yaml)
 - `codex-capabilities/plugins.manifest.json`
 - `codex-capabilities/tools.manifest.json`

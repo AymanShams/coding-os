@@ -2,7 +2,11 @@
 
 All notable package changes are recorded here. The authoritative package release version is `pack.manifest.json#version`.
 
-## [Unreleased]
+## [1.6.0] - 2026-12-31
+
+- Remove the retired Catalogue Router source and historical tests from the current distribution. Historical material remains available in v1.5.0.
+- Recover interrupted upgrades in the default Codex skill layout before validating the installed manifest.
+- Install optional skills from the pinned upstream commit and preserve local edits in existing skill directories.
 
 ## [1.5.0] - 2026-12-31
 

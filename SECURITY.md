@@ -34,8 +34,8 @@ comes from a bundled file in this repository.
 
 Codex Security, Supabase, and Neon Postgres are Codex-managed third-party
 plugins. Their skills, connectors, MCP runtime, credentials, and receipts are
-not bundled here. The router under `capability-routing/` is dormant reference
-source and is not activated by the installer.
+not bundled here. The [v1.5.0 router source](https://github.com/AymanShams/coding-os/tree/7b7d8a02b85e0b992741e2adb9e028cea8c5bf19/capability-routing) is historical reference
+material and is not activated by the installer.
 
 See `docs/security-capability-operating-model.md` for the 13-skill Codex
 Security map, repository-owned security skills, provider composition, fallback

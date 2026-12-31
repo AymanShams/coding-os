@@ -1,5 +1,5 @@
 {
-  "aggregate_sha256": "d2d367afe09368f16f079408ba86c3f105852d9edd600297c3feafe4fd4c3339",
+  "aggregate_sha256": "2361c639764642641923fd5b4e40be9f48f185f50e0212f404d50691f5b4e5e5",
   "entries": [
     {
       "path": ".agents/skills/ai-coding-discipline/SKILL.md",
@@ -2188,8 +2188,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "49639a22309a62c12c39e2f784205b263dc68f5ab7a800a755e56f8fed943d09",
-      "size": 30985
+      "sha256": "602d1dcc97eaa96a21f517509885d7435dad5960ba7d014187bb57e879d09a57",
+      "size": 31361
     },
     {
       "path": "COMMERCIAL-USE.md",
@@ -2213,13 +2213,13 @@
     },
     {
       "path": "README.md",
-      "sha256": "c8cbb003c42244238396508cf705b2c72274b92864a38e74207d9c9ef65ae022",
-      "size": 23952
+      "sha256": "edce86a4afa7d44725846ffce9554e0405dbc4d0e83dc0d4b098ee8cde33da73",
+      "size": 24059
     },
     {
       "path": "SECURITY.md",
-      "sha256": "de57ff864fd9efd860348434b07db8ba795bbf1c0b2b95aca5803d95d7a91073",
-      "size": 1518
+      "sha256": "09c6d1312e7b1e9bb22996e58174ace396042a907fa4edfb8aa425c27affdd4a",
+      "size": 1617
     },
     {
       "path": "THIRD_PARTY_SKILLS.md",
@@ -2233,8 +2233,8 @@
     },
     {
       "path": "codex-capabilities/default-skills-reference.md",
-      "sha256": "b1c4faf3d7292a0e80f2e781ff23244ef2fd7bf99716189440b06038cd2d4208",
-      "size": 3683
+      "sha256": "b96963d38eca36cee0d4a054d2b74043c72f16a95db3d42b630bbb3af630d6a8",
+      "size": 3733
     },
     {
       "path": "codex-capabilities/plugins.manifest.json",
@@ -2263,13 +2263,13 @@
     },
     {
       "path": "docs/architecture/adr/0004-canonical-capability-routing-and-security-plugin-boundary.md",
-      "sha256": "b774f2a106fa4b89bff4d20ed507d5efd1d95f88ed43d1735a2a9b15c820e222",
-      "size": 6638
+      "sha256": "2618aa0c3d7ae750367dabb5c8ee7d1b9fe7814a304b1ee0bff1a0c48856f603",
+      "size": 6994
     },
     {
       "path": "docs/architecture/adr/0005-immutable-router-authority-generations.md",
-      "sha256": "60392fbefe9c7fdc107a69d59c01f2bba9aa4cb522e34e9295348927792c5abe",
-      "size": 4334
+      "sha256": "46ebb9edf802948731bf95b061b6bf9158b4cf2bf0ba867c0f9b071682f15995",
+      "size": 4926
     },
     {
       "path": "docs/campaign-engine.md",
@@ -2283,8 +2283,8 @@
     },
     {
       "path": "docs/codex-plugins-mcps-hooks.md",
-      "sha256": "c64aa3d0da63daee234860be57598d3cf45c6fbd7626dd678c7763896e06b624",
-      "size": 8690
+      "sha256": "30a844dd07f01995c98417a6e802234eef435a673a4a732a0d0a5aa6ec3e1d84",
+      "size": 8797
     },
     {
       "path": "docs/codex-rules.md",
@@ -2298,23 +2298,23 @@
     },
     {
       "path": "docs/component-classification.md",
-      "sha256": "c5608f03ca1faad56c2e709a46144c10dd376870514b0520ca4948c226c1eda6",
-      "size": 1593
+      "sha256": "feab2b723435620d9523601f9bae2d96f185131c3b819a129c1897aba5003eda",
+      "size": 1827
     },
     {
       "path": "docs/external-skills-installation.md",
-      "sha256": "10f50573e95cf6daa7992f9850a9742901e2cce39c3d0f66a4b784a8da67f891",
-      "size": 5650
+      "sha256": "2ce1448794d82a6e7d4a0fe54f8829d07eea3beecab80a53be5ecd0915382076",
+      "size": 5898
     },
     {
       "path": "docs/full-skill-inventory.md",
-      "sha256": "8d100b6ab0ef4d795b5e1894b9f6c15cc78fe62b777890d19ed4236053e79cba",
-      "size": 19192
+      "sha256": "8b0384f250d7ca071601a957ae9968e14d18d99c990ac481062e388d11e976bb",
+      "size": 19274
     },
     {
       "path": "docs/getting-started.md",
-      "sha256": "0892d128f365c4e023a9907d6c97745b636f7f90c6539a05f8b5fe9dedfaca05",
-      "size": 18019
+      "sha256": "7b3a516449e0913c1f73ff14bb63470e6c083c53b1dc4d822ac61c78a37f93e4",
+      "size": 18005
     },
     {
       "path": "docs/license-strategy.md",
@@ -2328,8 +2328,8 @@
     },
     {
       "path": "docs/pack-design.md",
-      "sha256": "63f6a507906e9d5a3e5136d15f007055efb7a38134bab42074cb83b41ea7708f",
-      "size": 1731
+      "sha256": "7b193f01954cce01a4b8a3e47695e586efc7073b168978853604c114db9de981",
+      "size": 1779
     },
     {
       "path": "docs/parallel-worktree-doctrine.md",
@@ -2343,8 +2343,8 @@
     },
     {
       "path": "docs/publishing-checklist.md",
-      "sha256": "8416766b71d92acd9b16ebbca7de9834534e9195b0b145c6ce2a07a27cf2a9f0",
-      "size": 8135
+      "sha256": "e582dd67226d0555e064435350ea490185caecfa832557b85f97e06348c56ba6",
+      "size": 7422
     },
     {
       "path": "docs/review-doctrine.md",
@@ -2353,8 +2353,8 @@
     },
     {
       "path": "docs/security-capability-operating-model.md",
-      "sha256": "f3319e91fc596e675a1a446628ef81e97982dd3f02526621b48303b0dfe7c08c",
-      "size": 16844
+      "sha256": "88d9ad22455b4b5f5e853ea627a2bf826079cb65362d36d3f20a1c47ac68d0d1",
+      "size": 17111
     },
     {
       "path": "docs/skill-quality-standard.md",
@@ -2363,8 +2363,8 @@
     },
     {
       "path": "docs/system-scope.md",
-      "sha256": "26d8cb9e38d0a1a5286f032eedc257d5556e61b27a96df766489d553ccbfe2ae",
-      "size": 3631
+      "sha256": "98a3dd1592bdea35b035d5654238d609056d9bf2145b32d82589359eeeb592be",
+      "size": 3581
     },
     {
       "path": "external-skills/manifest.json",
@@ -2378,8 +2378,8 @@
     },
     {
       "path": "pack.manifest.json",
-      "sha256": "d8515e34acc1e0868654b26645d78c4bcae28b3c5162b103a45d2a22b932610a",
-      "size": 27166
+      "sha256": "552b764866225faa39c35c2c2eae270c31005bc87bcb441f76740f1df0e2d58f",
+      "size": 26907
     },
     {
       "path": "pack.schema.json",
@@ -2483,8 +2483,8 @@
     },
     {
       "path": "scripts/install-external-skills.ps1",
-      "sha256": "c339c82bdd5491872951aa3c226a91ba5f5f8fbc3439c73e94f3d767a2fc29d0",
-      "size": 4338
+      "sha256": "2866b504d470e7d1ab0bf18b6d24e1ac193cfe943b5d79e2635459b19b244b44",
+      "size": 8594
     },
     {
       "path": "scripts/install.ps1",
@@ -2498,8 +2498,8 @@
     },
     {
       "path": "scripts/install_transaction.py",
-      "sha256": "ecb833ec608320954484dc4ff28134799dea262969fea75c8a9b53f682c18d91",
-      "size": 194965
+      "sha256": "cd2a336d089108f4d5f4575f7f0184c087e06999d7d5f21e0312220cfd42a75d",
+      "size": 195526
     },
     {
       "path": "scripts/json-schema-validation.ps1",
@@ -2508,8 +2508,8 @@
     },
     {
       "path": "scripts/package.ps1",
-      "sha256": "0c50bfc4563d42a256aaabf533a0097343376ecd332c958006f3736d58a6906c",
-      "size": 10445
+      "sha256": "6d82489194cccde5e10e024448bd64edee223f0771081ad3ab77e9f91195efba",
+      "size": 8448
     },
     {
       "path": "scripts/prepare_linux_validation_boundary.sh",
@@ -2792,11 +2792,6 @@
       "size": 52
     },
     {
-      "path": "tests/fixtures/routing-policy-reviewed-capability-candidate.json",
-      "sha256": "43307b3c4cbccf9c6656ff271e68e3239789f344987f6c39a6c4f3f000633a60",
-      "size": 8993
-    },
-    {
       "path": "tests/install-transaction-faults.ps1",
       "sha256": "16d8ed1c4cb3e899610ee7b2132b78c7db522f77ae3cff644e5205d7e143019e",
       "size": 3755
@@ -2902,19 +2897,9 @@
       "size": 15471
     },
     {
-      "path": "tests/test_capability_manifest_builder.py",
-      "sha256": "91859b892ff82d02ea811e24c8038d3fd57f39ee3338bdd5f48e6ef6ff44f529",
-      "size": 19470
-    },
-    {
-      "path": "tests/test_capability_manifest_recovery.py",
-      "sha256": "1b1c8916ef4a9f7aec0f8de4a43a3e418507f544701b62884e9c5d43af5cbaeb",
-      "size": 197059
-    },
-    {
       "path": "tests/test_catalogue_router_wrapper.py",
-      "sha256": "c407f07f1a3a390172055deae59722ed920442d26514245b462d89dd785b4492",
-      "size": 2655
+      "sha256": "c006b3bd24b9dc705ce42c0270e397c929d180fa96933c2a2fbbcfc3047f0bc6",
+      "size": 1565
     },
     {
       "path": "tests/test_documentation_contracts.py",
@@ -2923,8 +2908,8 @@
     },
     {
       "path": "tests/test_external_skills.py",
-      "sha256": "032e3d688120ab88bcab289b628efe708149f411edbb245ae770d6d9fc4b2a5b",
-      "size": 8519
+      "sha256": "8750edc258147636cf03d44d5f4981ea14f1247474ae7410b10815882f9b7ad6",
+      "size": 12406
     },
     {
       "path": "tests/test_founder_entry_fixtures.py",
@@ -2933,8 +2918,8 @@
     },
     {
       "path": "tests/test_install_transaction.py",
-      "sha256": "9861bd0b19489840bc28465df4d53e8f8b3560797344b7568a8f6fa556761b6d",
-      "size": 137577
+      "sha256": "a1899cc05c4b1b6ba4ed2b9fbd6a936dd6a20eb4afb22d99c8f2d90cd04b8276",
+      "size": 144002
     },
     {
       "path": "tests/test_local_security_skill_parity.py",
@@ -2963,33 +2948,13 @@
     },
     {
       "path": "tests/test_public_install_docs.py",
-      "sha256": "1db8d3d65e666b7ae1fb267e700fbcd3f1268f2dc8b7dc5f79509c0a472d9587",
-      "size": 22531
+      "sha256": "05e3158cfc73b8c645e646e994a7843e3dcd4e95748761da217aad023175c4b0",
+      "size": 22012
     },
     {
       "path": "tests/test_reducer_mutation_gate.py",
       "sha256": "2af5f2ab81cd0ea84a084e8c1bd5e30c4445180ef985c2adbb7798ed992563e6",
       "size": 3618
-    },
-    {
-      "path": "tests/test_repository_capability_router.py",
-      "sha256": "a28ec5a0a19147ede56aa5322d181e363721187e5d360ffae314842701968421",
-      "size": 216968
-    },
-    {
-      "path": "tests/test_router_authority_deployment.py",
-      "sha256": "026c7f9b3b540b9857663b7d2c9904290f438120a9e44f0bfa63c8e07ab79973",
-      "size": 18270
-    },
-    {
-      "path": "tests/test_routing_policy_materializer.py",
-      "sha256": "517cad052ed36f0a842c393ba837b01c971dd3861f5f5429373643b5e645653c",
-      "size": 27320
-    },
-    {
-      "path": "tests/test_security_capability_routing.py",
-      "sha256": "138ec0a4eaa930f6a5ac8648f6be663534afda06322a43ddcf996683f75705a1",
-      "size": 45624
     },
     {
       "path": "tests/test_source_repository_profile.py",
@@ -3012,11 +2977,6 @@
       "size": 10648
     },
     {
-      "path": "tests/test_worker_runtime_bom_promotion.py",
-      "sha256": "4b6d403cdbba021783f653651f7a4c93ba36dc8210d29eb8d57c943f6ba2987b",
-      "size": 33888
-    },
-    {
       "path": "universal/AGENTS.automation-case-policy.md",
       "sha256": "054fffcb676d6c2b151cb9367ee33196706ba09f0768d49c5abf32aef7a663e5",
       "size": 947
@@ -3034,7 +2994,7 @@
   ],
   "package": {
     "name": "codex-coding-os",
-    "version": "1.5.0"
+    "version": "1.6.0"
   },
   "protocol": "CCOS-INSTALL-BUNDLE-v1"
 }
