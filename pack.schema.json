@@ -285,6 +285,7 @@
         "bundle_protocol",
         "bundle_manifest",
         "managed_skill_root",
+        "profiles",
         "runtime_files",
         "universal_policy_sources",
         "campaign_hook",
@@ -295,6 +296,44 @@
         "bundle_protocol": { "type": "string", "const": "CCOS-INSTALL-BUNDLE-v1" },
         "bundle_manifest": { "type": "string", "const": "install-bundle.manifest.json" },
         "managed_skill_root": { "type": "string", "const": ".agents/skills" },
+        "profiles": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["core"],
+          "properties": {
+            "core": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["support_items", "runtime_files", "skills"],
+              "properties": {
+                "support_items": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": { "type": "string", "minLength": 1 }
+                },
+                "runtime_files": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": { "type": "string", "minLength": 1 }
+                },
+                "skills": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": { "type": "string", "minLength": 1 }
+                },
+                "excluded_skill_files": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": { "type": "string", "minLength": 1 }
+                }
+              }
+            }
+          }
+        },
         "runtime_files": {
           "type": "array",
           "minItems": 1,

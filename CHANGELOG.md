@@ -2,6 +2,18 @@
 
 All notable package changes are recorded here. The authoritative package release version is `pack.manifest.json#version`.
 
+## [1.7.0]
+
+- Add a Core installation for supervised development and keep the existing
+  Full installation for managed campaigns. Both use one verified release archive.
+- Retain installed profiles on upgrade and preserve campaign runtime identity
+  while approved work or unsettled effects depend on it.
+- Add read-only inspection for installation integrity and campaign history.
+- Require matching campaign history during Full upgrades and recovery.
+- Restore a missing Full installation pointer from its verified completed
+  transaction so campaign commands can regain access.
+- Document supervised review, validation, and resumption across sessions.
+
 ## [1.6.0] - 2026-12-31
 
 - Remove the retired Catalogue Router source and historical tests from the current distribution. Historical material remains available in v1.5.0.

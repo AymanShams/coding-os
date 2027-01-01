@@ -7,14 +7,16 @@ verifies every installed bundle byte before the lifecycle package is imported.
 
 from __future__ import annotations
 
+from contextlib import closing, contextmanager
 import hashlib
 import json
 import os
 import re
+import sqlite3
 import stat
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
-from typing import Any, Mapping, Sequence
+from typing import Any, Iterator, Mapping, Sequence
 
 
 BUNDLE_PROTOCOL = "CCOS-INSTALL-BUNDLE-v1"
@@ -211,6 +213,88 @@ def verify_launcher(layout: RuntimeLayout, launcher: Path) -> None:
         raise RuntimeBootstrapError(
             "campaign engine must launch from the canonical installed runtime"
         )
+
+
+@contextmanager
+def hold_install_guard(layout: RuntimeLayout) -> Iterator[None]:
+    """Allow concurrent campaign commands while excluding runtime replacement."""
+    state = layout.codex_home / ".coding-os-install"
+    lock = _regular_file(state / "install.lock", "runtime install lock")
+    if os.name == "nt":
+        import ctypes
+        import msvcrt
+
+        create_file = ctypes.WinDLL("kernel32", use_last_error=True).CreateFileW
+        create_file.argtypes = [
+            ctypes.c_wchar_p,
+            ctypes.c_uint32,
+            ctypes.c_uint32,
+            ctypes.c_void_p,
+            ctypes.c_uint32,
+            ctypes.c_uint32,
+            ctypes.c_void_p,
+        ]
+        create_file.restype = ctypes.c_void_p
+        # GENERIC_READ, FILE_SHARE_READ and OPEN_EXISTING.
+        raw = create_file(str(lock), 0x80000000, 1, None, 3, 0x80, None)
+        if raw == ctypes.c_void_p(-1).value:
+            raise RuntimeBootstrapError(
+                f"runtime install lock is unavailable (Windows error {ctypes.get_last_error()})"
+            )
+        handle = os.fdopen(msvcrt.open_osfhandle(raw, os.O_RDONLY), "rb")
+    else:
+        import fcntl
+
+        handle = lock.open("rb")
+        try:
+            fcntl.flock(handle.fileno(), fcntl.LOCK_SH | fcntl.LOCK_NB)
+        except OSError as exc:
+            handle.close()
+            raise RuntimeBootstrapError("an install transaction holds the runtime lock") from exc
+
+    with handle:
+        current = _load_object(state / "current.json", "current install pointer")
+        manifest = _regular_file(layout.install_manifest, "installed runtime manifest")
+        try:
+            manifest_bytes = manifest.read_bytes()
+            manifest_digest = hashlib.sha256(manifest_bytes).hexdigest()
+            manifest_data = json.loads(manifest_bytes)
+        except (OSError, ValueError) as exc:
+            raise RuntimeBootstrapError("current install pointer cannot be verified") from exc
+        transaction_id = str(current.get("transaction_id", ""))
+        if (
+            current.get("status") != "committed"
+            or current.get("profile", "full") != "full"
+            or not TRANSACTION_ID.fullmatch(transaction_id)
+            or not _same_path(Path(str(current.get("install_manifest_path", ""))), manifest)
+            or current.get("install_manifest_sha256") != manifest_digest
+            or not isinstance(manifest_data, dict)
+            or manifest_data.get("runtime_pin") != current.get("runtime_pin")
+        ):
+            raise RuntimeBootstrapError("runtime manifest has no matching committed install pointer")
+        journal = state / "transactions" / transaction_id / "journal.json"
+        if journal.exists():
+            receipt = _load_object(journal, "runtime installation journal")
+            if receipt.get("status") != "COMMITTED":
+                raise RuntimeBootstrapError("the current runtime installation requires installer recovery")
+        database = _regular_file(layout.state_db, "installed campaign state database")
+        if database.stat().st_size == 0:
+            raise RuntimeBootstrapError("installed campaign state database is empty")
+        pin = current.get("runtime_pin")
+        if not isinstance(pin, dict) or set(pin) != RUNTIME_PIN_FIELDS or pin["install_transaction"] != transaction_id:
+            raise RuntimeBootstrapError("current install pointer has no matching campaign runtime identity")
+        try:
+            with closing(sqlite3.connect(database.as_uri() + "?mode=ro", uri=True, timeout=1)) as connection:
+                connection.execute("PRAGMA trusted_schema=OFF")
+                row = connection.execute(
+                    "SELECT installation_json FROM runtime_installations WHERE installation_id=?",
+                    (transaction_id,),
+                ).fetchone()
+                if row is None or json.loads(row[0]) != {"installation_id": transaction_id, **pin}:
+                    raise RuntimeBootstrapError("campaign history does not match the installed runtime")
+        except (sqlite3.Error, TypeError, ValueError) as exc:
+            raise RuntimeBootstrapError("installed campaign history could not be verified") from exc
+        yield
 
 
 def _load_object(path: Path, label: str) -> dict[str, Any]:

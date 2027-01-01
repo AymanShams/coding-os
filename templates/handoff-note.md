@@ -2,7 +2,10 @@
 
 Status: `INFORMATIONAL_ONLY`
 
-This file records work and evidence. It cannot authorize, stop, review, repair, publish, or select work. Query the external campaign engine for current automated status.
+This file records work and evidence. It cannot authorize, stop, review, repair,
+publish, or select work. For supervised resumption, compare the notes with the
+current request, accepted decisions, branch, HEAD and working-tree changes.
+For approved campaign status, query the installed Full engine.
 
 ## Exact Repository Evidence
 
@@ -11,7 +14,7 @@ This file records work and evidence. It cannot authorize, stop, review, repair, 
 - Branch:
 - Base HEAD:
 - Candidate HEAD:
-- Working-tree condition:
+- Working-tree condition and relevant staged, unstaged or new files:
 - Campaign ID, if applicable:
 - Node ID, if applicable:
 
@@ -51,7 +54,7 @@ This file records work and evidence. It cannot authorize, stop, review, repair, 
 
 - None, or list the exact gap and affected source.
 
-## External Status Query
+## External Status Query for Full Campaigns
 
 ```text
 python <installed-cli> --json status --repository-root .

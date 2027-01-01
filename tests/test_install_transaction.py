@@ -4,7 +4,7 @@ import hashlib
 import importlib.util
 import json
 import os
-from contextlib import closing
+from contextlib import closing, contextmanager
 from pathlib import Path
 import shutil
 import sqlite3
@@ -13,6 +13,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from typing import Iterator
 import unittest
 from unittest import mock
 
@@ -102,6 +103,22 @@ def write_text(path: Path, value: str) -> None:
     path.write_text(value, encoding="utf-8", newline="")
 
 
+@contextmanager
+def installer_test_environment(overrides: dict[str, str]) -> Iterator[None]:
+    # Restoring the whole environment through os.environ drops inherited
+    # empty values from the Windows process environment used by child Git.
+    before = {name: os.environ.get(name) for name in overrides}
+    os.environ.update(overrides)
+    try:
+        yield
+    finally:
+        for name, value in before.items():
+            if value is None:
+                os.environ.pop(name, None)
+            else:
+                os.environ[name] = value
+
+
 class SyntheticEnvironment:
     def __init__(self, root: Path, *, git_source: bool = False) -> None:
         root = root.resolve(strict=True)
@@ -165,12 +182,18 @@ class ExactFileEffectDriver:
 from contextlib import closing
 
 class CampaignStore:
-    def __init__(self, path, timeout_seconds=10.0):
+    def __init__(self, path, timeout_seconds=10.0, create=True):
         self.path = pathlib.Path(path)
+        if not create and not self.path.is_file():
+            raise RuntimeError("missing campaign history")
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with closing(self._connect()) as db:
-            db.execute("CREATE TABLE IF NOT EXISTS runtime_installations (installation_id TEXT PRIMARY KEY, payload TEXT NOT NULL)")
+            db.execute("CREATE TABLE IF NOT EXISTS runtime_installations (installation_id TEXT PRIMARY KEY, installation_json TEXT NOT NULL)")
             db.execute("CREATE TABLE IF NOT EXISTS legacy_archives (archive_id TEXT PRIMARY KEY, payload TEXT NOT NULL)")
+            db.execute("CREATE TABLE IF NOT EXISTS campaigns (state TEXT NOT NULL)")
+            db.execute("CREATE TABLE IF NOT EXISTS leases (state TEXT NOT NULL)")
+            db.execute("CREATE TABLE IF NOT EXISTS external_effect_outbox (state TEXT NOT NULL)")
+            db.execute("PRAGMA user_version=1")
             db.commit()
 
     def _connect(self):
@@ -193,7 +216,7 @@ class CampaignStore:
     def record_runtime_installation(self, installation):
         raw = json.dumps(installation, sort_keys=True, separators=(",", ":"))
         with closing(self._connect()) as db:
-            row = db.execute("SELECT payload FROM runtime_installations WHERE installation_id=?", (installation["installation_id"],)).fetchone()
+            row = db.execute("SELECT installation_json FROM runtime_installations WHERE installation_id=?", (installation["installation_id"],)).fetchone()
             if row is not None and row[0] != raw:
                 raise RuntimeError("runtime installation identity drift")
             db.execute("INSERT OR IGNORE INTO runtime_installations VALUES (?, ?)", (installation["installation_id"], raw))
@@ -1053,7 +1076,10 @@ class InstallTransactionTests(unittest.TestCase):
             with self.assertRaisesRegex(it.OwnershipError, "managed skill changed"):
                 it.install(env.archive_options(dry_run=True))
             self.assertEqual(before, it._tree_hash(env.codex))
-            options = env.archive_options(preserve_skills=("codex-design-artifacts", "doc"))
+            options = env.archive_options(
+                preserve_skills=("codex-design-artifacts", "doc"),
+                legacy_runtime_quiescent=True,
+            )
             self.assertEqual(it.install(options)["status"], "committed")
             self.assertEqual(retained, it._tree_hash(design))
             self.assertFalse((env.skills / "doc").exists())
@@ -1083,7 +1109,9 @@ class InstallTransactionTests(unittest.TestCase):
             write_text(design / "references/editorial/later.html", "external owner update\n")
             retained = it._tree_hash(design)
             verify()
-            it.uninstall(it.UninstallOptions(skills_root=env.skills, codex_home=env.codex))
+            it.uninstall(it.UninstallOptions(
+                skills_root=env.skills, codex_home=env.codex, legacy_runtime_quiescent=True,
+            ))
             self.assertEqual(retained, it._tree_hash(design))
             self.assertFalse((env.skills / "doc").exists())
 
@@ -1431,13 +1459,11 @@ class InstallTransactionTests(unittest.TestCase):
             )
             hooks_path.parent.mkdir(parents=True)
             hooks_path.write_bytes(original)
-            with mock.patch.dict(
-                os.environ,
+            with installer_test_environment(
                 {
                     "CCOS_INSTALL_TEST_MODE": "1",
                     "CCOS_INSTALL_TEST_FAIL_AFTER": "PROMOTION:last",
                 },
-                clear=False,
             ):
                 with self.assertRaises(it.InjectedFailure):
                     it.install(env.archive_options())
@@ -1689,7 +1715,11 @@ class InstallTransactionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="ccos-tx-test-") as raw:
             env = SyntheticEnvironment(Path(raw), git_source=True)
             env.prepare_legacy_policy()
-            result = it.install(env.campaign_policy_options())
+            with self.assertRaisesRegex(it.AuthorityError, "requires installed campaign history"):
+                it.install(env.campaign_policy_options())
+            self.assertFalse(env.state_db.exists())
+            it.install(env.archive_options())
+            result = it.install(env.campaign_policy_options(legacy_runtime_quiescent=True))
             self.assertEqual(result["status"], "committed")
             manifest = json.loads((env.codex / "coding-os/install-manifest.json").read_text())
             campaign = manifest["authority"]["campaign"]
@@ -1708,12 +1738,14 @@ class InstallTransactionTests(unittest.TestCase):
             with self.subTest(override=override), tempfile.TemporaryDirectory(prefix="ccos-tx-test-") as raw:
                 env = SyntheticEnvironment(Path(raw), git_source=True)
                 env.prepare_legacy_policy()
+                it.install(env.archive_options())
                 with self.assertRaises(it.AuthorityError):
                     it.install(env.campaign_policy_options(**override))
 
         with tempfile.TemporaryDirectory(prefix="ccos-tx-test-") as raw:
             env = SyntheticEnvironment(Path(raw), git_source=True)
             env.prepare_legacy_policy()
+            it.install(env.archive_options())
             options = env.campaign_policy_options()
             env.write_campaign_authority(candidate_head="0" * 40)
             with self.assertRaises(it.AuthorityError):
@@ -1969,7 +2001,7 @@ class InstallTransactionTests(unittest.TestCase):
                     "CCOS_INSTALL_TEST_MODE": "1",
                     "CCOS_INSTALL_TEST_FAIL_AFTER": phase,
                 }
-                with mock.patch.dict(os.environ, fault_env, clear=False):
+                with installer_test_environment(fault_env):
                     with self.assertRaises(it.InjectedFailure):
                         it.install(env.archive_options())
                 self.assertEqual((env.codex / ".coding-os-install/current.json").read_bytes(), before_current)
@@ -1977,10 +2009,8 @@ class InstallTransactionTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory(prefix="ccos-tx-test-") as raw:
             env = SyntheticEnvironment(Path(raw))
-            with mock.patch.dict(
-                os.environ,
+            with installer_test_environment(
                 {"CCOS_INSTALL_TEST_MODE": "1", "CCOS_INSTALL_TEST_FAIL_AFTER": "CURRENT_POINTER_COMMITTED"},
-                clear=False,
             ):
                 result = it.install(env.archive_options())
             self.assertEqual(result["status"], "committed_recovered")
@@ -2050,12 +2080,12 @@ class InstallTransactionTests(unittest.TestCase):
     def test_fault_injection_is_rejected_without_both_test_mode_and_temp_roots(self) -> None:
         with tempfile.TemporaryDirectory(prefix="ccos-tx-test-") as raw:
             env = SyntheticEnvironment(Path(raw))
-            with mock.patch.dict(os.environ, {"CCOS_INSTALL_TEST_FAIL_AFTER": "SOURCE_VERIFIED"}, clear=False):
+            with installer_test_environment({"CCOS_INSTALL_TEST_FAIL_AFTER": "SOURCE_VERIFIED"}):
                 with self.assertRaises(it.TransactionError):
                     it.install(env.archive_options())
         outside = REPO_ROOT / "must-not-be-created"
         env_vars = {"CCOS_INSTALL_TEST_MODE": "1", "CCOS_INSTALL_TEST_FAIL_AFTER": "SOURCE_VERIFIED"}
-        with mock.patch.dict(os.environ, env_vars, clear=False):
+        with installer_test_environment(env_vars):
             with self.assertRaises(it.TransactionError):
                 it.install(
                     it.InstallOptions(
@@ -2519,7 +2549,7 @@ class LegacyOverlapMigrationTests(unittest.TestCase):
                 "CCOS_INSTALL_TEST_MODE": "1",
                 "CCOS_INSTALL_TEST_FAIL_AFTER": "PROMOTION:middle",
             }
-            with mock.patch.dict(os.environ, fault_env, clear=False), self.assertRaises(it.InjectedFailure):
+            with installer_test_environment(fault_env), self.assertRaises(it.InjectedFailure):
                 it.install(env.legacy_overlap_options())
             self.assertEqual(preserved, {path: sha(path) for path in preserved})
             self.assertFalse((env.codex / "coding-os").exists())
@@ -2857,16 +2887,450 @@ class UninstallTransactionTests(unittest.TestCase):
             env = SyntheticEnvironment(Path(raw))
             it.install(env.archive_options())
             before_current = (env.codex / ".coding-os-install/current.json").read_bytes()
-            with mock.patch.dict(
-                os.environ,
+            with installer_test_environment(
                 {"CCOS_INSTALL_TEST_MODE": "1", "CCOS_INSTALL_TEST_FAIL_AFTER": "PROMOTION:middle"},
-                clear=False,
             ):
                 with self.assertRaises(it.InjectedFailure):
                     it.uninstall(it.UninstallOptions(skills_root=env.skills, codex_home=env.codex))
             self.assertTrue((env.skills / "alpha/SKILL.md").is_file())
             self.assertTrue((env.codex / "coding-os/install-manifest.json").is_file())
             self.assertEqual((env.codex / ".coding-os-install/current.json").read_bytes(), before_current)
+
+
+class InstallProfileTests(unittest.TestCase):
+    def setUp(self) -> None:
+        temporary = tempfile.TemporaryDirectory(prefix="ccos-install-profile-")
+        self.addCleanup(temporary.cleanup)
+        self.env = SyntheticEnvironment(Path(temporary.name))
+        self.env.skills = self.env.codex / "skills"
+        self.env.pack["installation"]["profiles"] = {
+            "core": {
+                "support_items": ["payload/doc.txt"],
+                "runtime_files": ["scripts/install_transaction.py"],
+                "skills": ["alpha"],
+                "excluded_skill_files": [".agents/skills/alpha/scripts/campaign_client.py"],
+            }
+        }
+        write_text(self.env.source / ".agents/skills/alpha/scripts/campaign_client.py", "# client\n")
+        self.refresh_bundle()
+
+    def refresh_bundle(self) -> None:
+        path = self.env.source / "pack.manifest.json"
+        write_text(path, json.dumps(self.env.pack, indent=2) + "\n")
+        self.env.bundle = it.build_bundle_manifest(self.env.source)
+        self.env.bundle_hash = self.env.bundle["aggregate_sha256"]
+
+    def test_core_installs_only_authenticated_projection_and_preserves_machine_state(self) -> None:
+        env = self.env
+        private = {
+            env.codex / "config.toml": "keep = true",
+            env.codex / "hooks.json": "arbitrary existing configuration",
+            env.codex / "hooks/campaign-engine/other.py": "# unmanaged",
+            env.codex / "AGENTS.md": "# existing operating instructions",
+            env.codex / "rules/default.rules": "# keep",
+            env.skills / "independent/SKILL.md": "# independent",
+        }
+        for path, value in private.items():
+            write_text(path, value)
+        with mock.patch.object(it, "_campaign_runtime_modules", side_effect=AssertionError("campaign import")):
+            dry = it.install(env.archive_options(profile="core", dry_run=True))
+            self.assertEqual(dry["affected_skills"], {"alpha": "add"})
+            self.assertFalse((env.codex / ".coding-os-install").exists())
+            first = it.install(env.archive_options(profile="core"))
+            self.assertEqual(first["profile"], "core")
+            self.assertIsNone(first["runtime_pin"])
+            self.assertEqual(it.install(env.archive_options())["status"], "already_committed")
+            self.assertEqual(
+                it.install(env.archive_options(dry_run=True))["affected_skills"], {"alpha": "preserve"}
+            )
+            manifest_path = env.codex / "coding-os/install-manifest.json"
+            manifest = json.loads(manifest_path.read_bytes())
+            self.assertEqual(manifest["manifest_version"], it.CORE_MANIFEST_VERSION)
+            self.assertEqual(manifest["targets"]["payload_layout"]["skill_entry_paths"], [".agents/skills/alpha/SKILL.md"])
+            self.assertFalse((env.skills / "alpha/scripts/campaign_client.py").exists())
+            self.assertFalse((env.codex / "coding-os/scripts/agent/campaign_engine").exists())
+            self.assertFalse(env.state_db.parent.exists())
+            write_text(env.state_db, "previous installation history")
+            campaign_before = env.state_db.read_bytes()
+            write_text(env.source / "payload/doc.txt", "updated\n")
+            self.refresh_bundle()
+            upgraded = it.install(env.archive_options())
+            self.assertEqual(upgraded["profile"], "core")
+            self.assertEqual((env.codex / "coding-os/payload/doc.txt").read_text().strip(), "updated")
+            removed = it.uninstall(it.UninstallOptions(env.skills, env.codex))
+            self.assertEqual(removed["profile"], "core")
+        self.assertFalse((env.skills / "alpha").exists())
+        self.assertFalse((env.codex / "coding-os").exists())
+        self.assertEqual(env.state_db.read_bytes(), campaign_before)
+        for path, value in private.items():
+            self.assertEqual(path.read_text(), value)
+
+    def test_core_promotes_only_on_explicit_full_and_full_conversion_is_rejected(self) -> None:
+        env = self.env
+        it.install(env.archive_options(profile="core"))
+        full = it.install(env.archive_options(profile="full"))
+        self.assertEqual(full["profile"], "full")
+        self.assertTrue((env.skills / "alpha/scripts/campaign_client.py").is_file())
+        self.assertTrue(env.state_db.is_file())
+        self.assertEqual(it.install(env.archive_options())["status"], "already_committed")
+        before = (env.codex / ".coding-os-install/current.json").read_bytes()
+        with self.assertRaisesRegex(it.OwnershipError, "converting"):
+            it.install(env.archive_options(profile="core"))
+        self.assertEqual((env.codex / ".coding-os-install/current.json").read_bytes(), before)
+
+    def test_guarded_cli_and_installer_lock_exclude_each_other(self) -> None:
+        from scripts.agent.campaign_engine.runtime_bootstrap import (
+            RuntimeBootstrapError,
+            RuntimeLayout,
+            hold_install_guard,
+        )
+
+        env = self.env
+        installed = it.install(env.archive_options(profile="full"))
+        root = env.codex / "coding-os"
+        layout = RuntimeLayout(
+            env.root, env.codex, root, env.skills, env.state_db,
+            root / "install-manifest.json", root / "install-bundle.manifest.json",
+        )
+        state = env.codex / ".coding-os-install"
+        with hold_install_guard(layout), hold_install_guard(layout):
+            with self.assertRaises(it.LockError):
+                it.install(env.archive_options())
+        with it.exclusive_install_lock(state, "a" * 32, "test"):
+            with self.assertRaises(RuntimeBootstrapError), hold_install_guard(layout):
+                self.fail("campaign command entered during an active install")
+        with hold_install_guard(layout):
+            pass
+        journal_path = state / "transactions" / installed["transaction_id"] / "journal.json"
+        journal_before = journal_path.read_bytes()
+        journal = json.loads(journal_before)
+        journal["status"] = "IN_PROGRESS"
+        write_text(journal_path, json.dumps(journal))
+        with self.assertRaisesRegex(RuntimeBootstrapError, "installer recovery"), hold_install_guard(layout):
+            self.fail("campaign command entered before installation finalization")
+        journal_path.write_bytes(journal_before)
+        pointer_path = state / "current.json"
+        pointer_before = pointer_path.read_bytes()
+        pointer = json.loads(pointer_before)
+        pointer["install_manifest_sha256"] = "b" * 64
+        write_text(pointer_path, json.dumps(pointer))
+        with self.assertRaisesRegex(RuntimeBootstrapError, "matching committed"), hold_install_guard(layout):
+            self.fail("campaign command entered for uncommitted runtime files")
+        pointer_path.write_bytes(pointer_before)
+        env.state_db.unlink()
+        with self.assertRaisesRegex(RuntimeBootstrapError, "state database"), hold_install_guard(layout):
+            self.fail("campaign command entered with missing history")
+        self.assertFalse(env.state_db.exists())
+
+    def test_full_repeat_does_not_recreate_missing_history(self) -> None:
+        env = self.env
+        it.install(env.archive_options(profile="full"))
+        env.state_db.unlink()
+        with self.assertRaisesRegex(it.OwnershipError, "missing campaign history"):
+            it.install(env.archive_options())
+        self.assertFalse(env.state_db.exists())
+
+    def test_full_rejects_unrelated_history_for_reinstall_upgrade_and_cli(self) -> None:
+        from scripts.agent.campaign_engine.runtime_bootstrap import (
+            RuntimeBootstrapError,
+            RuntimeLayout,
+            hold_install_guard,
+        )
+
+        env = self.env
+        installed = it.install(env.archive_options(profile="full"))
+        pointer = env.codex / ".coding-os-install/current.json"
+        original_pointer = pointer.read_bytes()
+        root = env.codex / "coding-os"
+        layout = RuntimeLayout(
+            env.root, env.codex, root, env.skills, env.state_db,
+            root / "install-manifest.json", root / "install-bundle.manifest.json",
+        )
+        unrelated = {"installation_id": "f" * 32, **installed["runtime_pin"], "install_transaction": "f" * 32}
+        with closing(sqlite3.connect(env.state_db)) as db:
+            db.execute("DELETE FROM runtime_installations")
+            db.execute(
+                "INSERT INTO runtime_installations VALUES (?, ?)",
+                (unrelated["installation_id"], json.dumps(unrelated)),
+            )
+            db.commit()
+        before = env.state_db.read_bytes()
+        with self.assertRaisesRegex(RuntimeBootstrapError, "does not match"), hold_install_guard(layout):
+            self.fail("campaign command entered with unrelated history")
+        with self.assertRaisesRegex(it.OwnershipError, "no matching installation identity"):
+            it.install(env.archive_options())
+        write_text(env.source / "payload/doc.txt", "new release\n")
+        self.refresh_bundle()
+        with self.assertRaisesRegex(it.OwnershipError, "no matching installation identity"):
+            it.install(env.archive_options())
+        self.assertEqual(pointer.read_bytes(), original_pointer)
+        self.assertEqual(env.state_db.read_bytes(), before)
+
+    def test_full_upgrade_recovery_waits_for_original_history(self) -> None:
+        env = self.env
+        original = it.install(env.archive_options(profile="full"))
+        write_text(env.source / "payload/doc.txt", "new release\n")
+        self.refresh_bundle()
+        options = env.archive_options()
+        phase = it.Journal.phase
+
+        def stop_after_pointer(journal, name, *args):
+            phase(journal, name, *args)
+            if name == "CURRENT_POINTER_COMMITTED":
+                raise SystemExit(91)
+
+        with mock.patch.object(it.Journal, "phase", stop_after_pointer), self.assertRaises(SystemExit):
+            it.install(options)
+        state = env.codex / ".coding-os-install"
+        pointer = json.loads((state / "current.json").read_bytes())
+        journal_path = state / "transactions" / pointer["transaction_id"] / "journal.json"
+        self.assertEqual(
+            json.loads(journal_path.read_bytes())["previous_campaign_runtime_pin"], original["runtime_pin"]
+        )
+        retained = env.state_db.with_name("previous.sqlite3")
+        env.state_db.rename(retained)
+        with self.assertRaisesRegex(it.OwnershipError, "missing campaign history"):
+            it.install(options)
+        self.assertFalse(env.state_db.exists())
+        self.assertFalse(json.loads(journal_path.read_bytes())["recovery_attempted"])
+        retained.rename(env.state_db)
+        self.assertEqual(it.install(options)["status"], "already_committed")
+        with closing(sqlite3.connect(env.state_db)) as db:
+            self.assertEqual(
+                {item[0] for item in db.execute("SELECT installation_id FROM runtime_installations")},
+                {original["transaction_id"], pointer["transaction_id"]},
+            )
+
+    def test_full_promotion_matches_retained_history_to_prior_installation(self) -> None:
+        env = self.env
+        original = it.install(env.archive_options(profile="full"))
+        it.uninstall(it.UninstallOptions(env.skills, env.codex))
+        it.install(env.archive_options(profile="core"))
+        pointer = env.codex / ".coding-os-install/current.json"
+        original_pointer = pointer.read_bytes()
+        original_history = env.state_db.read_bytes()
+        preview = it.install(env.archive_options(profile="full", dry_run=True))
+        self.assertTrue(preview["legacy_runtime_quiescence_required"])
+        self.assertEqual(pointer.read_bytes(), original_pointer)
+        self.assertEqual(env.state_db.read_bytes(), original_history)
+        unrelated = {"installation_id": "f" * 32, **original["runtime_pin"], "install_transaction": "f" * 32}
+        with closing(sqlite3.connect(env.state_db)) as db:
+            db.execute("DELETE FROM runtime_installations")
+            db.execute(
+                "INSERT INTO runtime_installations VALUES (?, ?)",
+                (unrelated["installation_id"], json.dumps(unrelated)),
+            )
+            db.commit()
+        options = env.archive_options(profile="full", legacy_runtime_quiescent=True)
+        with self.assertRaisesRegex(it.OwnershipError, "no matching installation identity"):
+            it.install(options)
+        self.assertEqual(pointer.read_bytes(), original_pointer)
+        env.state_db.write_bytes(original_history)
+        self.assertEqual(it.install(options)["profile"], "full")
+
+    def test_full_first_install_recovery_initializes_proven_absent_history(self) -> None:
+        env = self.env
+        options = env.archive_options(profile="full")
+        phase = it.Journal.phase
+
+        def stop_after_pointer(journal, name, *args):
+            phase(journal, name, *args)
+            if name == "CURRENT_POINTER_COMMITTED":
+                raise SystemExit(91)
+
+        with mock.patch.object(it.Journal, "phase", stop_after_pointer), self.assertRaises(SystemExit):
+            it.install(options)
+        self.assertFalse(env.state_db.exists())
+        result = it.install(options)
+        self.assertEqual(result["status"], "already_committed")
+        with closing(sqlite3.connect(env.state_db)) as db:
+            rows = db.execute("SELECT installation_id FROM runtime_installations").fetchall()
+        self.assertEqual(rows, [(result["runtime_pin"]["install_transaction"],)])
+
+    def test_first_campaign_history_hard_crash_leaves_only_private_staging(self) -> None:
+        env = self.env
+        result = subprocess.run(
+            [
+                sys.executable, "-B", str(MODULE_PATH), "--json", "install",
+                "--source-root", str(env.source), "--skills-root", str(env.skills),
+                "--codex-home", str(env.codex), "--expected-bundle-sha256", env.bundle_hash,
+                "--expected-source-commit", "a" * 40, "--archive-mode", "--profile", "full",
+            ],
+            env={
+                **os.environ,
+                "CCOS_INSTALL_TEST_MODE": "1",
+                "CCOS_INSTALL_TEST_FAIL_AFTER": "CAMPAIGN_HISTORY_INITIALIZED",
+                "CCOS_INSTALL_TEST_HARD_CRASH": "1",
+            },
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+        self.assertEqual(result.returncode, 86, result.stdout + result.stderr)
+        self.assertFalse(env.state_db.exists())
+        pointer = env.codex / ".coding-os-install/current.json"
+        transaction = json.loads(pointer.read_bytes())["transaction_id"]
+        stage = env.codex / f".coding-os-transaction-{transaction}-codex-home" / "stage"
+        staged = list(stage.glob("campaign-history-*/campaigns.sqlite3"))
+        self.assertEqual(len(staged), 1)
+        with closing(sqlite3.connect(staged[0])) as db:
+            self.assertEqual(db.execute("SELECT installation_id FROM runtime_installations").fetchall(), [])
+        self.assertEqual(it.install(env.archive_options())["status"], "already_committed")
+        with closing(sqlite3.connect(env.state_db)) as db:
+            self.assertEqual(db.execute("SELECT installation_id FROM runtime_installations").fetchall(), [(transaction,)])
+        self.assertFalse(stage.exists())
+
+    def test_first_campaign_history_cannot_replace_intervening_database(self) -> None:
+        env = self.env
+        write_bytes = it._atomic_write_bytes
+        unrelated = b"existing campaign database"
+
+        def write_after_new_file(path: Path, content: bytes, *, replace: bool = True) -> None:
+            if path == env.state_db and not replace:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(unrelated)
+            write_bytes(path, content, replace=replace)
+
+        with mock.patch.object(it, "_atomic_write_bytes", write_after_new_file):
+            with self.assertRaisesRegex(it.TransactionError, "campaign history"):
+                it.install(env.archive_options(profile="full"))
+        self.assertEqual(env.state_db.read_bytes(), unrelated)
+
+    def test_full_repeat_requires_committed_pointer(self) -> None:
+        env = self.env
+        it.install(env.archive_options(profile="full"))
+        pointer = env.codex / ".coding-os-install/current.json"
+        pointer.unlink()
+        with self.assertRaisesRegex(it.OwnershipError, "committed install pointer"):
+            it.install(env.archive_options())
+        self.assertFalse(pointer.exists())
+
+    def test_profile_faults_preserve_original_mode_and_skip_campaign_startup(self) -> None:
+        env = self.env
+        fault = {"CCOS_INSTALL_TEST_MODE": "1", "CCOS_INSTALL_TEST_FAIL_AFTER": "PROMOTION:last"}
+        with installer_test_environment(fault), self.assertRaises(it.InjectedFailure):
+            it.install(env.archive_options(profile="core"))
+        self.assertFalse((env.codex / ".coding-os-install/current.json").exists())
+        self.assertFalse(env.state_db.parent.exists())
+        fault["CCOS_INSTALL_TEST_FAIL_AFTER"] = "CURRENT_POINTER_COMMITTED"
+        with installer_test_environment(fault):
+            result = it.install(env.archive_options(profile="core"))
+        self.assertEqual(result["status"], "committed_recovered")
+        self.assertEqual(result["profile"], "core")
+        self.assertFalse(env.state_db.parent.exists())
+        self.assertEqual(it.install(env.archive_options())["status"], "already_committed")
+
+    def test_core_rejects_campaign_authority_and_invalid_projection(self) -> None:
+        env = self.env
+        with self.assertRaisesRegex(it.AuthorityError, "Core cannot"):
+            it.install(env.archive_options(profile="core", archive_legacy_state=True))
+        self.assertFalse(env.state_db.exists())
+        selection = env.pack["installation"]["profiles"]["core"]["runtime_files"]
+        selection.append("scripts/agent/campaign_engine")
+        with self.assertRaisesRegex(it.BundleError, "Core contains"):
+            self.refresh_bundle()
+
+    def test_new_local_support_file_is_preserved_during_an_upgrade_attempt(self) -> None:
+        env = self.env
+        it.install(env.archive_options(profile="core"))
+        pointer = env.codex / ".coding-os-install/current.json"
+        before = pointer.read_bytes()
+        local = env.codex / "coding-os/private-working-note.md"
+        write_text(env.source / "payload/doc.txt", "new release\n")
+        self.refresh_bundle()
+        stage = it._stage_bundle
+
+        def stage_then_create_local_file(*args: object, **kwargs: object) -> dict[str, object]:
+            result = stage(*args, **kwargs)
+            write_text(local, "keep unfinished work\n")
+            return result
+
+        with mock.patch.object(it, "_stage_bundle", side_effect=stage_then_create_local_file):
+            with self.assertRaisesRegex(it.OwnershipError, "support payload changed"):
+                it.install(env.archive_options())
+        self.assertEqual(pointer.read_bytes(), before)
+        self.assertEqual(local.read_text(), "keep unfinished work\n")
+
+    def test_full_guard_preserves_active_state_and_checks_legacy_quiescence(self) -> None:
+        env = self.env
+        profiles = env.pack["installation"].pop("profiles")
+        write_text(env.source / "scripts/agent/campaign_engine/cli.py", "# unguarded launcher\n")
+        self.refresh_bundle()
+        first = it.install(env.archive_options())
+        self.assertFalse(it.install(env.archive_options(dry_run=True))["legacy_runtime_quiescence_required"])
+        self.assertEqual(it.install(env.archive_options())["status"], "already_committed")
+        preview_removal = it.uninstall(it.UninstallOptions(env.skills, env.codex, dry_run=True))
+        self.assertTrue(preview_removal["legacy_runtime_quiescence_required"])
+        env.pack["installation"]["profiles"] = profiles
+        write_text(env.source / "payload/doc.txt", "new release\n")
+        self.refresh_bundle()
+        before_pointer = (env.codex / ".coding-os-install/current.json").read_bytes()
+        self.assertTrue(it.install(env.archive_options(dry_run=True))["legacy_runtime_quiescence_required"])
+        self.assertEqual((env.codex / ".coding-os-install/current.json").read_bytes(), before_pointer)
+        with self.assertRaisesRegex(it.OwnershipError, "predates"):
+            it.install(env.archive_options())
+        with closing(sqlite3.connect(env.state_db)) as writer:
+            writer.execute("BEGIN IMMEDIATE")
+            writer.execute("INSERT INTO campaigns(state) VALUES ('APPROVED')")
+            with self.assertRaisesRegex(it.OwnershipError, "state could not be verified"):
+                it.install(env.archive_options(legacy_runtime_quiescent=True))
+            writer.rollback()
+        probes = (
+            ("campaigns", "APPROVED", "approved or active campaigns"),
+            ("leases", "ACTIVE", "campaign leases"),
+            ("external_effect_outbox", "AMBIGUOUS", "unsettled campaign effects"),
+        )
+        for table, state, message in probes:
+            with self.subTest(table=table), closing(sqlite3.connect(env.state_db)) as connection:
+                connection.execute(f"INSERT INTO {table}(state) VALUES(?)", (state,))
+                connection.commit()
+                before_db = env.state_db.read_bytes()
+                with self.assertRaisesRegex(it.OwnershipError, message):
+                    it.install(env.archive_options(legacy_runtime_quiescent=True))
+                with self.assertRaisesRegex(it.OwnershipError, message):
+                    it.uninstall(it.UninstallOptions(env.skills, env.codex, legacy_runtime_quiescent=True))
+                self.assertEqual((env.codex / ".coding-os-install/current.json").read_bytes(), before_pointer)
+                self.assertEqual(env.state_db.read_bytes(), before_db)
+                connection.execute(f"DELETE FROM {table}")
+                connection.commit()
+        second = it.install(env.archive_options(legacy_runtime_quiescent=True))
+        self.assertNotEqual(first["runtime_pin"], second["runtime_pin"])
+        self.assertEqual(it.uninstall(it.UninstallOptions(env.skills, env.codex))["status"], "uninstalled")
+        self.assertTrue(env.state_db.is_file())
+
+    def test_pending_legacy_upgrade_requires_quiescence_even_with_an_old_journal(self) -> None:
+        env = self.env
+        env.pack["installation"].pop("profiles")
+        write_text(env.source / "scripts/agent/campaign_engine/cli.py", "# unguarded launcher\n")
+        self.refresh_bundle()
+        it.install(env.archive_options())
+        state = env.codex / ".coding-os-install"
+        before = (state / "current.json").read_bytes()
+        write_text(env.source / "payload/doc.txt", "new release\n")
+        self.refresh_bundle()
+        promote = it._promote_targets
+
+        def stop_before_pointer(*args: object, **kwargs: object) -> None:
+            promote(*args, **kwargs)
+            raise SystemExit(91)
+
+        options = env.archive_options(legacy_runtime_quiescent=True)
+        with mock.patch.object(it, "_promote_targets", side_effect=stop_before_pointer):
+            with self.assertRaises(SystemExit):
+                it.install(options)
+        self.assertEqual((state / "current.json").read_bytes(), before)
+        journals = [path for path in (state / "transactions").glob("*/journal.json")
+                    if json.loads(path.read_bytes())["status"] == "IN_PROGRESS"]
+        self.assertEqual(len(journals), 1)
+        path = journals[0]
+        pending = json.loads(path.read_bytes())
+        self.assertIs(pending.pop("requires_legacy_runtime_quiescence"), True)
+        pending.pop("profile")
+        write_text(path, json.dumps(pending))
+        with self.assertRaisesRegex(it.OwnershipError, "predates"):
+            it.install(env.archive_options())
+        self.assertFalse(json.loads(path.read_bytes())["recovery_attempted"])
+        self.assertEqual(it.install(options)["status"], "committed")
 
 
 if __name__ == "__main__":

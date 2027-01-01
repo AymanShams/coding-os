@@ -1,8 +1,9 @@
 # Codex Coding OS
 
-Codex Coding OS combines reusable skills with an optional campaign engine
-for teams that build software with Codex. A founder deciding whether to launch
-a feature needs a recommendation. A team shipping it needs a working change.
+Codex Coding OS helps you turn a software request into a working change,
+verify the behavior people will use, and resume unfinished work. Install Core
+for supervised Codex work. Choose Full when an approved unattended campaign
+needs durable execution limits, recovery, or cancellation.
 
 Consider three requests about the same checkout page.
 
@@ -17,6 +18,83 @@ technical tool can help answer a business question without turning it into
 an engineering project or a compliance audit.
 
 [Getting started](docs/getting-started.md) · [Philosophy](docs/philosophy.md) · [Releases](https://github.com/AymanShams/coding-os/releases)
+
+## Install Core
+
+Core provides the skill catalogue, templates and guidance for supervised
+development. It excludes the campaign runtime, hook, database initialization
+and managed campaign policy. The supervised workflow works with a single
+model.
+
+To ask a terminal-enabled agent to install Core for Codex on this account,
+give it this prompt:
+
+~~~text
+Install Coding OS Core for Codex in my operating-system account. Use the latest
+stable AymanShams/coding-os release that supports Core. Obtain its release ZIP,
+matching SHA-256, source commit and bundle identity. Verify the ZIP against the
+release checksum, then use the documented archive-mode installer. Preview once
+and apply once if the plan is unambiguous.
+Preserve my existing skill overrides, local changes and any Full installation.
+Stop and explain if trust information is missing, Core is unavailable, the
+preview shows a conflict, the intended result is unclear or an attempt fails.
+Report the outcome without retrying.
+~~~
+
+Follow the [verified ZIP instructions](docs/getting-started.md#install-from-a-release-zip)
+or use an exact clean tagged Git checkout. Run from the verified source root.
+On Windows, preview the installation in PowerShell.
+
+~~~powershell
+$SourceCommit = (git rev-parse HEAD).Trim()
+$BundleDigest = (Get-Content .\install-bundle.manifest.json -Raw | ConvertFrom-Json).aggregate_sha256
+$Install = @{
+  ExpectedSourceCommit = $SourceCommit
+  ExpectedBundleSha256 = $BundleDigest
+}
+.\scripts\install.ps1 @Install -Profile Core -DryRun
+~~~
+
+If the preview matches the intended source and ownership, run
+`.\scripts\install.ps1 @Install -Profile Core`. On Linux and macOS, select Core
+using the same release identity.
+
+~~~bash
+source_commit="$(git rev-parse HEAD)"
+bundle_digest="$(python3 -c 'import json; print(json.load(open("install-bundle.manifest.json"))["aggregate_sha256"])')"
+bash ./scripts/install.sh --profile core --dry-run \
+  --expected-source-commit "$source_commit" --expected-bundle-sha256 "$bundle_digest"
+~~~
+
+Repeat without `--dry-run` to apply the plan. For all options, run
+`Get-Help .\scripts\install.ps1 -Full` or `bash ./scripts/install.sh --help`.
+The installer uses the operating-system account profile's `.codex` directory,
+and any other skills root is rejected. An upgrade without a profile preserves
+the installed choice. For compatibility the existing command without a profile
+selects Full on a fresh account. Core can be promoted to Full. Direct conversion
+from Full to Core is unsupported in v1.7.0.
+
+## Complete a supervised change
+
+Open your project in Codex and describe the outcome in your own words. For
+example, ask Codex to keep zero quantities in exported CSV rows, leave missing
+quantities blank, and show the result of exporting both values through the same
+entry point customers use. Include the existing project requirements and any
+limits on edits or delivery.
+
+1. Inspect the implementation, callers and tests. Preserve unfinished changes.
+   Use coding discipline and the specialists the change needs.
+2. Verify the behavior at the entry point users use. Record the input, expected
+   output, observed result and revision or working-tree changes tested.
+3. For consequential work, give an independent reviewer the original
+   requirement and exact candidate. Resolve material findings and rerun the
+   affected checks.
+4. To resume, use the current request, Git state and observed validation. A short
+   handoff can help locate work and decisions.
+
+The [worked CSV examples](docs/worked-examples.md) cover a fix, a multi-session
+feature, and an approved unattended campaign. The
+[skill inventory](docs/full-skill-inventory.md) covers specialist dependencies.
 
 ## How we work
 
@@ -72,6 +150,29 @@ manages automated campaigns. It does not run ordinary Codex conversations.
 The engine decides which step comes next and records progress in SQLite.
 Repository state files, handoffs, comments, branch names, and caller-declared
 roles do not authorize or block work.
+
+## Install Full for unattended campaigns
+
+Use Full when the user explicitly wants an assignment to continue unattended
+with its scope, attempts and stopping decisions preserved across interruptions.
+Full installs the campaign runtime and campaign hook, initializes the external
+SQLite store, and records the runtime pin.
+
+Select `-Profile Full` or `--profile full` with the verified source and
+identity above. A verified release ZIP uses archive mode and preserves
+universal policy. Changing managed universal policy requires verified tagged
+source and explicit authority. See [Getting Started](docs/getting-started.md)
+for complete options and [campaign host prerequisites](docs/getting-started.md#campaign-host-prerequisites).
+
+Universal policy handling is tri-state. Omitting both policy action flags
+preserves a previously managed global `AGENTS.md` and `default.rules` unchanged.
+Explicit removal uses `-RemoveUniversalPolicy` on PowerShell or
+`--remove-universal-policy` on Linux and macOS. Explicit installation uses
+`-InstallUniversalPolicy` or `--install-universal-policy` together with a policy
+authority source and reference. A campaign publication authority additionally
+binds the campaign ID, node ID, authority epoch, cancellation epoch, exact
+candidate source commit, and the `EXACT_FILE_REPLACE` effect. Legacy archival is
+separately opt-in and keeps the source bytes unchanged.
 
 ### What a campaign can deliver
 
@@ -134,95 +235,6 @@ Admission, approval, lifecycle resumption, action authorization, reconciliation,
 and `doctor` reject an incomplete or mismatched pin. Cancellation remains
 available so STOP cannot be blocked by a damaged runtime.
 
-## Install
-
-For a routine upgrade, use a clean checkout of the exact revision you intend
-to install. Finish or account for work tied to the previous runtime first.
-Preview the transaction before applying it. This PowerShell example preserves
-existing global policy and shows which skills keep external ownership.
-
-```powershell
-$SourceCommit = (git rev-parse HEAD).Trim()
-$BundleDigest = (Get-Content .\install-bundle.manifest.json -Raw | ConvertFrom-Json).aggregate_sha256
-$Upgrade = @{
-  ExpectedSourceCommit = $SourceCommit
-  ExpectedBundleSha256 = $BundleDigest
-}
-.\scripts\install.ps1 @Upgrade -DryRun
-```
-
-If the preview matches the intended source and ownership, run
-`.\scripts\install.ps1 @Upgrade`. The installer preserves previously recorded
-external ownership of `doc` and `codex-design-artifacts`. See
-[Getting started](docs/getting-started.md) for explicit ownership choices
-and how the installer handles locally modified skills.
-
-For the complete installation, including managed universal policy, use an exact
-clean tagged Git checkout:
-
-```powershell
-$SourceCommit = (git rev-parse HEAD).Trim()
-$BundleDigest = (Get-Content .\install-bundle.manifest.json | ConvertFrom-Json).aggregate_sha256
-.\scripts\install.ps1 `
-  -ExpectedSourceCommit $SourceCommit `
-  -ExpectedBundleSha256 $BundleDigest `
-  -InstallUniversalPolicy `
-  -PolicyAuthoritySource explicit-user-approval `
-  -PolicyAuthorityReference "approved-tagged-installation"
-```
-
-The transactional installer verifies the bundle, promotes the support tree and
-managed skills, installs the campaign hook, initializes the SQLite store, and
-records the runtime pin. `CodexHome` must be the operating-system account
-profile's `.codex` directory, `%USERPROFILE%\.codex` on Windows. The public
-installers reject a command-line or environment override that resolves
-elsewhere because the runtime bootstrap uses that canonical account-profile
-path. `SkillsRoot` must be its `skills` directory, and the public installers
-also reject any other skills root. A clean first install and v3 reinstall or
-uninstall use this canonical nested layout without a
-migration flag. Only an existing strict v2 install at that layout requires
-`-LegacyOverlapMigration`, which preserves its migration evidence. Other
-overlapping root layouts are rejected. Use PowerShell help for the complete
-source and legacy archive options:
-
-```powershell
-Get-Help .\scripts\install.ps1 -Full
-```
-
-The published ZIP contains no `.git` directory. Verify its SHA-256 sidecar and
-use `-ArchiveMode` with the exact 40-character release commit recorded in the
-release notes. Archive mode installs the engine but preserves universal policy
-and cannot install or remove it. Use the tagged Git checkout when universal
-policy must be changed. [Getting Started](docs/getting-started.md) contains both
-command paths.
-
-Linux and macOS use:
-
-```bash
-source_commit="$(git rev-parse HEAD)"
-bundle_digest="$(python3 -c 'import json; print(json.load(open("install-bundle.manifest.json"))["aggregate_sha256"])')"
-./scripts/install.sh \
-  --expected-source-commit "$source_commit" \
-  --expected-bundle-sha256 "$bundle_digest" \
-  --install-universal-policy \
-  --policy-authority-source explicit-user-approval \
-  --policy-authority-reference approved-tagged-installation
-```
-
-The release bundle manifest is committed with the exact source. Packaging a
-new release is a maintainer operation performed with `scripts/package.ps1` on
-a clean reviewed commit.
-
-Universal policy handling is tri-state. Omitting both policy action flags
-preserves a previously managed global `AGENTS.md` and `default.rules` unchanged.
-Explicit removal uses `-RemoveUniversalPolicy` on PowerShell or
-`--remove-universal-policy` on Linux and macOS. Explicit installation uses
-`-InstallUniversalPolicy` or `--install-universal-policy` together with a policy
-authority source and reference. A campaign publication authority additionally
-binds the campaign ID, node ID, authority epoch, cancellation epoch, exact
-candidate source commit, and the `EXACT_FILE_REPLACE` effect. Legacy archival is
-separately opt-in and keeps the source bytes unchanged.
-
 ## Public commands
 
 Use the installed executable:
@@ -232,11 +244,11 @@ $Engine = "$env:USERPROFILE\.codex\coding-os\scripts\agent\campaign_engine\cli.p
 python -B $Engine --json doctor
 python -B $Engine --json prepare --spec .\proposed.json --repository C:\path\to\project --output .\campaign.json
 python -B $Engine --json admit --spec .\campaign.json
-python -B $Engine --json approve --campaign-id <id> --specification-digest <digest>
-python -B $Engine --json run --campaign-id <id>
-python -B $Engine --json status --campaign-id <id>
-python -B $Engine --json cancel --campaign-id <id>
-python -B $Engine --json reconcile --operation-id <operation-id>
+python -B $Engine --json approve --campaign-id '<id>' --specification-digest '<digest>'
+python -B $Engine --json run --campaign-id '<id>'
+python -B $Engine --json status --campaign-id '<id>'
+python -B $Engine --json cancel --campaign-id '<id>'
+python -B $Engine --json reconcile --operation-id '<operation-id>'
 python -B $Engine --json legacy inspect --source "$env:USERPROFILE\.codex\case-state"
 ```
 
@@ -248,12 +260,18 @@ the outcome, cost, and delivery scope described in [Getting Started](docs/gettin
 poll indefinitely. Every autonomous operation spends its durable budget token
 before execution.
 
-### Verify an upgrade
+### Inspect an installation or upgrade
 
-Run `doctor` from the installed path above. Compare its source commit and
-bundle digest with the chosen revision, check store integrity and confirm
-that your instructions and skills survived the change. The default diagnostic
-runs no model turns. It reports native skill discovery as `not_checked`.
+From a verified release ZIP or source checkout, run
+`python -B scripts/inspect_install.py` and review its JSON profile and
+integrity findings. Exit code 0 means the inspection completed and can include
+detected drift. Exit code 1 means the inspection was incomplete. See
+[inspect, upgrade and remove](docs/getting-started.md#inspect-upgrade-and-remove)
+for recovery and legacy replacement instructions.
+
+On Full, the installed `doctor` command can additionally verify the runtime and
+store integrity. The default check runs no model turns and reports live skill
+discovery as `not_checked`.
 
 To test skill selection, try the three checkout requests above in separate
 fresh chats against a disposable project. Leave skill names out of the prompts.
@@ -383,8 +401,9 @@ boundary and [Getting Started](docs/getting-started.md) for the 0.x upgrade.
 
 ## Repository adapters
 
-Product repositories use thin clients that call the installed engine. Hosted
-checks never read live local SQLite state. This workflow has six job categories:
+Product repositories that opt into managed campaigns can use thin clients that
+call the installed engine. Hosted checks never read live local SQLite state.
+This repository's workflow has six job categories:
 
 - `product-quality`
 - `product-tests`

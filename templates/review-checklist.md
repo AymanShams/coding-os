@@ -1,6 +1,19 @@
-# Exact-Head Review Checklist
+# Software Review Checklist
 
-## Review binding
+## Supervised review
+
+- Requested result and acceptance cases
+- Relevant project sources and exclusions
+- Base revision and candidate revision
+- Staged, unstaged and new files included in the check
+- Commands run, inputs, actual results and material gaps
+- Findings with evidence, user impact and scope of revalidation
+- Verdict for the tested candidate and remaining decisions
+
+Record whether this was an independent review or an implementer self-check.
+Use the campaign fields below only for approved managed work.
+
+## Campaign review binding
 
 - Campaign ID:
 - Specification digest:

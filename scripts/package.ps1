@@ -96,13 +96,22 @@ if ($Manifest.release_safety.excluded_paths) {
 }
 $ExcludedNames = $ExcludedNames | Select-Object -Unique
 
-if (Test-Path $OutputPath) {
-  Remove-Item -LiteralPath $OutputPath -Force
-}
-
 $GitCommand = Get-Command git -ErrorAction SilentlyContinue
-$GitRoot = Join-Path $RepoRoot ".git"
-if (-not $GitCommand -or -not (Test-Path $GitRoot)) {
+if (-not $GitCommand) {
+  throw "Deterministic release packaging requires Git."
+}
+$GitRoot = & git -C $RepoRoot rev-parse --show-toplevel
+$PathComparison = if ([IO.Path]::DirectorySeparatorChar -eq [char]92) {
+  [StringComparison]::OrdinalIgnoreCase
+} else {
+  [StringComparison]::Ordinal
+}
+if ($LASTEXITCODE -ne 0 -or -not $GitRoot -or
+    -not [string]::Equals(
+      (Resolve-Path -LiteralPath $GitRoot).ProviderPath,
+      (Resolve-Path -LiteralPath $RepoRoot).ProviderPath,
+      $PathComparison
+    )) {
   throw "Deterministic release packaging requires an exact clean Git checkout."
 }
 
@@ -112,6 +121,10 @@ if ($LASTEXITCODE -ne 0) {
 }
 if ($GitStatus.Count -gt 0) {
   throw "Git files, including untracked files, must match HEAD before packaging. Commit, remove, or ignore local files so validation and the archive use one reviewed revision."
+}
+
+if (Test-Path -LiteralPath $OutputPath) {
+  Remove-Item -LiteralPath $OutputPath -Force
 }
 
 & git -C $RepoRoot archive --format=zip --output=$OutputPath HEAD
@@ -184,8 +197,42 @@ try {
     }
   }
 
-  if ($ArchivePaths -notcontains "install-bundle.manifest.json") {
+  $ArchiveEntries = [System.Collections.Generic.Dictionary[string, System.IO.Compression.ZipArchiveEntry]]::new([StringComparer]::Ordinal)
+  foreach ($Entry in $Zip.Entries) {
+    if ($Entry.Name -eq "") { continue }
+    if (-not $ArchiveEntries.TryAdd($Entry.FullName, $Entry)) {
+      $BadEntries += "Duplicate file in release archive: $($Entry.FullName)"
+    }
+  }
+  $BundleRecord = $null
+  if (-not $ArchiveEntries.TryGetValue("install-bundle.manifest.json", [ref]$BundleRecord)) {
     $BadEntries += "install-bundle.manifest.json is missing from the release archive."
+  } else {
+    $Stream = $BundleRecord.Open()
+    try {
+      $ArchiveManifestHash = (Get-FileHash -Algorithm SHA256 -InputStream $Stream).Hash
+      if ($ArchiveManifestHash -ne (Get-FileHash -Algorithm SHA256 -LiteralPath $BundleManifestPath).Hash) {
+        $BadEntries += "Install bundle manifest differs in the release archive."
+      }
+    } finally {
+      $Stream.Dispose()
+    }
+  }
+  foreach ($BundleEntry in $BundleManifest.entries) {
+    $Entry = $null
+    if (-not $ArchiveEntries.TryGetValue([string]$BundleEntry.path, [ref]$Entry)) {
+      $BadEntries += "Install bundle file is missing from the release archive: $($BundleEntry.path)"
+      continue
+    }
+    $Stream = $Entry.Open()
+    try {
+      $Hash = (Get-FileHash -Algorithm SHA256 -InputStream $Stream).Hash
+      if ($Entry.Length -ne $BundleEntry.size -or $Hash -ne $BundleEntry.sha256) {
+        $BadEntries += "Install bundle file differs in the release archive: $($BundleEntry.path)"
+      }
+    } finally {
+      $Stream.Dispose()
+    }
   }
 
   if ($BadEntries.Count -gt 0) {

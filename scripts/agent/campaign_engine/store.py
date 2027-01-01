@@ -316,10 +316,12 @@ def _native_usage_breakdown(value: Any) -> dict[str, int] | None:
 class CampaignStore:
     """SQLite authority with compare-and-swap lifecycle transitions."""
 
-    def __init__(self, path: str | Path, *, timeout_seconds: float = 10.0) -> None:
+    def __init__(self, path: str | Path, *, timeout_seconds: float = 10.0, create: bool = True) -> None:
         self.path = Path(path).expanduser().resolve(strict=False)
         self.timeout_seconds = timeout_seconds
-        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.create = create
+        if create:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
         self._initialize()
 
     def __enter__(self) -> "CampaignStore":
@@ -333,7 +335,8 @@ class CampaignStore:
 
     def _connect(self) -> sqlite3.Connection:
         connection = sqlite3.connect(
-            self.path,
+            self.path if self.create else self.path.as_uri() + "?mode=rw",
+            uri=not self.create,
             timeout=self.timeout_seconds,
             isolation_level=None,
             check_same_thread=False,
@@ -347,10 +350,14 @@ class CampaignStore:
 
     def _initialize(self) -> None:
         existed = self.path.exists() and self.path.stat().st_size > 0
+        if not self.create and not existed:
+            raise StoreError("campaign history must exist before opening the installed store")
         with closing(self._connect()) as connection:
             if existed:
                 self._assert_integrity(connection)
             current = int(connection.execute("PRAGMA user_version").fetchone()[0])
+            if not self.create and current != SCHEMA_VERSION:
+                raise StoreError("installed campaign history schema cannot be opened")
             if current > SCHEMA_VERSION:
                 raise StoreError(
                     f"database schema {current} is newer than supported {SCHEMA_VERSION}"

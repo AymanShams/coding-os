@@ -6,6 +6,7 @@ codex_home="${CODEX_HOME:-$HOME/.codex}"
 skills_root="${SKILLS_ROOT:-}"
 expected_bundle=""
 expected_commit=""
+profile=""
 policy_authority_source=""
 policy_authority_reference=""
 publication_campaign_id=""
@@ -18,6 +19,7 @@ install_policy=0
 remove_policy=0
 universal_bundle_id="campaign-engine-policy-v1"
 legacy_overlap_migration=0
+legacy_runtime_quiescent=0
 archive_mode=0
 dry_run=0
 preserve_skills=()
@@ -27,6 +29,7 @@ usage() {
 Usage: ./scripts/install.sh --expected-bundle-sha256 HASH --expected-source-commit COMMIT [options]
 
 Options:
+  --profile core|full  Preserve the installed profile when omitted. A first install defaults to Full.
   --skills-root PATH  Must equal the canonical Codex home skills directory
   --codex-home PATH  Must equal the OS account profile's .codex directory
   --install-universal-policy
@@ -41,6 +44,7 @@ Options:
   --archive-legacy-state
   --legacy-state-root PATH
   --legacy-overlap-migration
+  --legacy-runtime-quiescent
   --archive-mode
   --dry-run
   --preserve-skill codex-design-artifacts|doc
@@ -54,6 +58,12 @@ while [[ $# -gt 0 ]]; do
     --codex-home) codex_home="$2"; shift 2 ;;
     --expected-bundle-sha256) expected_bundle="$2"; shift 2 ;;
     --expected-source-commit) expected_commit="$2"; shift 2 ;;
+    --profile)
+      if [[ "${2:-}" != "core" && "${2:-}" != "full" ]]; then
+        echo "--profile must be core or full" >&2
+        exit 2
+      fi
+      profile="$2"; shift 2 ;;
     --install-universal-policy) install_policy=1; shift ;;
     --remove-universal-policy) remove_policy=1; shift ;;
     --universal-bundle-id) universal_bundle_id="$2"; shift 2 ;;
@@ -66,6 +76,7 @@ while [[ $# -gt 0 ]]; do
     --archive-legacy-state) archive_legacy_state=1; shift ;;
     --legacy-state-root) legacy_state_root="$2"; shift 2 ;;
     --legacy-overlap-migration) legacy_overlap_migration=1; shift ;;
+    --legacy-runtime-quiescent) legacy_runtime_quiescent=1; shift ;;
     --archive-mode) archive_mode=1; shift ;;
     --dry-run) dry_run=1; shift ;;
     --preserve-skill) preserve_skills+=(--preserve-skill "$2"); shift 2 ;;
@@ -129,6 +140,7 @@ args=(
   --expected-bundle-sha256 "$expected_bundle" --universal-bundle-id "$universal_bundle_id"
 )
 args+=(--expected-source-commit "$expected_commit")
+[[ -z "$profile" ]] || args+=(--profile "$profile")
 [[ "$install_policy" -eq 0 ]] || args+=(--install-universal-policy)
 [[ "$remove_policy" -eq 0 ]] || args+=(--remove-universal-policy)
 [[ -z "$policy_authority_source" ]] || args+=(--policy-authority-source "$policy_authority_source")
@@ -141,6 +153,7 @@ args+=(--expected-source-commit "$expected_commit")
 [[ -z "$legacy_state_root" ]] || args+=(--legacy-state-root "$legacy_state_root")
 [[ "$archive_mode" -eq 0 ]] || args+=(--archive-mode)
 [[ "$legacy_overlap_migration" -eq 0 ]] || args+=(--legacy-overlap-migration)
+[[ "$legacy_runtime_quiescent" -eq 0 ]] || args+=(--legacy-runtime-quiescent)
 [[ "$dry_run" -eq 0 ]] || args+=(--dry-run)
 args+=("${preserve_skills[@]}")
 exec "$python_cmd" "${args[@]}"

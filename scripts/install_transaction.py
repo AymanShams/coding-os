@@ -22,6 +22,7 @@ import re
 import shlex
 import shutil
 import socket
+import sqlite3
 import stat
 import subprocess
 import sys
@@ -80,6 +81,9 @@ CODEX_MANAGED_PLUGIN_SKILL_DIRECTORY_KEYS = frozenset(
 ROUTER_AUTHORITY_OWNED_SKILL_DIRECTORIES = frozenset({"catalogue-router"})
 PRESERVABLE_SKILL_DIRECTORIES = frozenset({"codex-design-artifacts", "doc"})
 MANIFEST_VERSION = 3
+CORE_MANIFEST_VERSION = 4
+INSTALL_PROFILES = ("core", "full")
+CAMPAIGN_INSTALL_GUARD = "shared-install-lock-v1"
 JOURNAL_VERSION = 1
 PHASES = (
     "LOCK_ACQUIRED",
@@ -215,6 +219,8 @@ class InstallOptions:
     archive_mode: bool = False
     dry_run: bool = False
     preserve_skills: tuple[str, ...] = ()
+    profile: str | None = None
+    legacy_runtime_quiescent: bool = False
 
 
 @dataclass(frozen=True)
@@ -223,6 +229,7 @@ class UninstallOptions:
     codex_home: Path | str
     legacy_overlap_migration: bool = False
     dry_run: bool = False
+    legacy_runtime_quiescent: bool = False
 
 
 def _universal_policy_mode(options: InstallOptions) -> str:
@@ -235,6 +242,43 @@ def _universal_policy_mode(options: InstallOptions) -> str:
     if options.remove_universal_policy:
         return "remove"
     return "preserve"
+
+
+def _installed_profile(manifest: dict[str, Any]) -> str:
+    version = manifest.get("manifest_version")
+    if version in {2, MANIFEST_VERSION} and manifest.get("profile", "full") == "full":
+        return "full"
+    if version == CORE_MANIFEST_VERSION and manifest.get("profile") == "core":
+        targets = manifest.get("targets")
+        if (
+            manifest.get("runtime_pin") is None
+            and isinstance(targets, dict)
+            and targets.get("hooks_configuration") is None
+            and all(
+                isinstance(targets.get(name), dict) and targets[name].get("managed") is False
+                for name in ("campaign_hook", "global_agents", "default_rules")
+            )
+        ):
+            return "core"
+    raise OwnershipError("unsupported or inconsistent installation profile")
+
+
+def _select_profile(options: InstallOptions, previous: dict[str, Any] | None) -> str:
+    installed = _installed_profile(previous) if previous is not None else None
+    profile = options.profile if options.profile is not None else installed or "full"
+    if profile not in INSTALL_PROFILES:
+        raise TransactionError("installation profile must be core or full")
+    if profile == "core":
+        if installed == "full":
+            raise OwnershipError("converting an existing Full installation to Core is unsupported")
+        if (
+            _universal_policy_mode(options) != "preserve"
+            or options.archive_legacy_state
+            or options.legacy_state_root is not None
+            or options.legacy_overlap_migration
+        ):
+            raise AuthorityError("Core cannot install or remove campaign policy or migrate legacy campaign material")
+    return profile
 
 
 def utc_now() -> str:
@@ -319,7 +363,7 @@ def _load_json(path: Path, label: str) -> dict[str, Any]:
     return value
 
 
-def _atomic_write_bytes(path: Path, content: bytes) -> None:
+def _atomic_write_bytes(path: Path, content: bytes, *, replace: bool = True) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     _assert_no_link_components(path.parent)
     temporary = path.with_name(f".{path.name}.tmp-{uuid.uuid4().hex}")
@@ -328,7 +372,10 @@ def _atomic_write_bytes(path: Path, content: bytes) -> None:
             handle.write(content)
             handle.flush()
             os.fsync(handle.fileno())
-        os.replace(temporary, path)
+        if replace:
+            os.replace(temporary, path)
+        else:
+            os.link(temporary, path)
         try:
             directory_fd = os.open(path.parent, os.O_RDONLY)
         except OSError:
@@ -660,7 +707,86 @@ def _inventory_paths(root: Path, pack: dict[str, Any]) -> list[str]:
     files.difference_update(_git_ignored_paths(root, tuple(files)))
     ordered = sorted(files, key=lambda value: value.encode("utf-8"))
     _validate_casefold_collisions(ordered, "bundle path")
+    if "profiles" in installation:
+        _core_bundle_paths(pack, ordered)
     return ordered
+
+
+def _core_bundle_paths(pack: dict[str, Any], paths: Sequence[str]) -> set[str]:
+    installation = pack["installation"]
+    profiles = installation.get("profiles")
+    if not isinstance(profiles, dict) or set(profiles) != {"core"}:
+        raise BundleError("this bundle must declare exactly one explicit Core projection")
+    core = profiles["core"]
+    required = {"support_items", "runtime_files", "skills"}
+    if not isinstance(core, dict) or not required <= set(core) <= required | {"excluded_skill_files"}:
+        raise BundleError("Core must declare support_items, runtime_files and skills")
+
+    def members(key: str) -> list[str]:
+        values = core[key]
+        if not isinstance(values, list) or not values or any(not isinstance(item, str) for item in values):
+            raise BundleError(f"Core {key} must be a non-empty list of paths")
+        paths = [_normalize_relative(value) for value in values]
+        _validate_casefold_collisions(paths, f"Core {key}")
+        return paths
+
+    def within(path: str, root: str) -> bool:
+        return path == root or path.startswith(root + "/")
+
+    selected = {"pack.manifest.json"}
+    for key, declared in (
+        ("support_items", pack["support_items"]),
+        ("runtime_files", installation["runtime_files"]),
+    ):
+        roots = [_normalize_relative(value) for value in declared]
+        for item in members(key):
+            if item == "install-bundle.manifest.json":
+                # The verified inventory never includes its own generated manifest.
+                continue
+            if not any(within(item, root) for root in roots):
+                raise BundleError(f"Core {key} is outside the Full inventory: {item}")
+            matches = {path for path in paths if within(path, item)}
+            if not matches:
+                raise BundleError(f"Core {key} has no verified entries: {item}")
+            selected.update(matches)
+    skill_root = _normalize_relative(installation["managed_skill_root"])
+    bundle_skills = {item["name"] for item in pack["bundled_skills"]}
+    for name in members("skills"):
+        if name not in bundle_skills:
+            raise BundleError(f"Core skill is absent from the Full inventory: {name}")
+        root = f"{skill_root}/{name}"
+        if f"{root}/SKILL.md" not in paths:
+            raise BundleError(f"Core skill has no verified SKILL.md: {name}")
+        selected.update(path for path in paths if within(path, root))
+    if "excluded_skill_files" in core:
+        for path in members("excluded_skill_files"):
+            if (
+                path not in selected
+                or not path.startswith(skill_root + "/")
+                or PurePosixPath(path).name.casefold() == "skill.md"
+            ):
+                raise BundleError(f"Core excludes a path outside its included skill files: {path}")
+            selected.remove(path)
+    excluded_roots = (
+        "hooks", "universal", ".codex", ".github", "tests",
+        "scripts/agent/campaign_engine", "scripts/agent/case_state.py",
+        _normalize_relative(installation["campaign_hook"]["source"]),
+        *(_normalize_relative(value) for value in installation["universal_policy_sources"].values()),
+    )
+    for path in sorted(selected):
+        if any(within(path.casefold(), root.casefold()) for root in excluded_roots):
+            raise BundleError(f"Core contains campaign or host configuration material: {path}")
+    return selected
+
+
+def _core_skill_exclusions(pack: dict[str, Any]) -> dict[str, set[str]]:
+    installation = pack["installation"]
+    skill_root = installation["managed_skill_root"] + "/"
+    exclusions: dict[str, set[str]] = {}
+    for path in installation["profiles"]["core"].get("excluded_skill_files", []):
+        name, _, skill_relative = path[len(skill_root):].partition("/")
+        exclusions.setdefault(name, set()).add(skill_relative)
+    return exclusions
 
 
 def _entry_for(root: Path, relative: str) -> dict[str, Any]:
@@ -1135,6 +1261,7 @@ def exclusive_install_lock(state_root: Path | str, transaction_id: str, operatio
     root.mkdir(parents=True, exist_ok=True)
     _assert_no_link_components(root)
     lock_path = root / "install.lock"
+    _assert_no_link_components(lock_path, root)
     payload = {
         "pid": os.getpid(),
         "host": socket.gethostname(),
@@ -1164,7 +1291,7 @@ def exclusive_install_lock(state_root: Path | str, transaction_id: str, operatio
             invalid = ctypes.c_void_p(-1).value
             if raw_handle == invalid:
                 error = ctypes.get_last_error()
-                raise LockError(f"another install transaction holds the exclusive lock (Windows error {error})")
+                raise LockError(f"install lock is held by an installer or campaign command (Windows error {error})")
             fd = msvcrt.open_osfhandle(int(raw_handle), os.O_RDWR)
             handle = os.fdopen(fd, "r+b", buffering=0)
         else:
@@ -1174,7 +1301,7 @@ def exclusive_install_lock(state_root: Path | str, transaction_id: str, operatio
             try:
                 fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
             except OSError as exc:
-                raise LockError("another install transaction holds the exclusive lock") from exc
+                raise LockError("install lock is held by an installer or campaign command") from exc
         encoded = (json.dumps(payload, sort_keys=True) + "\n").encode("utf-8")
         handle.seek(0)
         handle.truncate()
@@ -1568,8 +1695,25 @@ def _load_previous_install(skills_root: Path, codex_home: Path) -> dict[str, Any
         if not manifest_path.is_file() or _sha_file(manifest_path) != pointer.get("install_manifest_sha256"):
             raise RecoveryError("current pointer does not match the installed manifest bytes")
         manifest = _load_json(manifest_path, "v3 install manifest")
-        if manifest.get("manifest_version") != 3 or manifest.get("transaction_protocol") != TRANSACTION_PROTOCOL:
-            raise OwnershipError("current pointer does not reference a supported v3 install manifest")
+        if (
+            manifest.get("manifest_version") not in {MANIFEST_VERSION, CORE_MANIFEST_VERSION}
+            or manifest.get("transaction_protocol") != TRANSACTION_PROTOCOL
+        ):
+            raise OwnershipError("current pointer does not reference a supported install manifest")
+        profile = _installed_profile(manifest)
+        if pointer.get("profile", "full") != profile:
+            raise OwnershipError("current pointer installation profile differs from the owned manifest")
+        if profile == "core" or manifest.get("campaign_install_guard") == CAMPAIGN_INSTALL_GUARD:
+            transaction = manifest.get("transaction")
+            package = manifest.get("package")
+            if (
+                not isinstance(transaction, dict)
+                or transaction.get("id") != pointer.get("transaction_id")
+                or not isinstance(package, dict)
+                or package.get("bundle_sha256") != pointer.get("bundle_sha256")
+                or pointer.get("runtime_pin") != manifest.get("runtime_pin")
+            ):
+                raise OwnershipError("current pointer provenance differs from the owned manifest")
         return manifest
     support_root = codex_home / "coding-os"
     if not support_root.exists():
@@ -1581,7 +1725,13 @@ def _load_previous_install(skills_root: Path, codex_home: Path) -> dict[str, Any
     text_path = support_root / "install-manifest.txt"
     if json_path.is_file():
         manifest = _load_json(json_path, "legacy install manifest")
-        if manifest.get("manifest_version") == 3:
+        if manifest.get("manifest_version") in {MANIFEST_VERSION, CORE_MANIFEST_VERSION}:
+            _installed_profile(manifest)
+            if (
+                manifest.get("manifest_version") == CORE_MANIFEST_VERSION
+                or manifest.get("campaign_install_guard") == CAMPAIGN_INSTALL_GUARD
+            ):
+                raise OwnershipError("this installation requires its committed install pointer")
             return manifest
         if manifest.get("package") not in LEGACY_V2_PACKAGES:
             raise OwnershipError("legacy JSON manifest is not a strict Codex Coding OS v2 manifest")
@@ -1686,7 +1836,7 @@ def _canonical_overlap_marker(
                 "an existing strict v2 CodexHome/skills install requires --legacy-overlap-migration"
             )
         return _legacy_overlap_manifest_marker(previous, skills_root, codex_home)
-    if version != 3:
+    if version not in {MANIFEST_VERSION, CORE_MANIFEST_VERSION}:
         raise OwnershipError("canonical nested install has an unsupported ownership manifest")
 
     targets = previous.get("targets")
@@ -1711,7 +1861,7 @@ def _canonical_overlap_marker(
 def _previous_skill_records(previous: dict[str, Any] | None, skills_root: Path) -> list[dict[str, Any]]:
     if previous is None:
         return []
-    if previous.get("manifest_version") == 3:
+    if previous.get("manifest_version") in {MANIFEST_VERSION, CORE_MANIFEST_VERSION}:
         records = previous.get("targets", {}).get("managed_skills", [])
     else:
         recorded_root = Path(str(previous.get("skills_root", ""))).expanduser().resolve(strict=False)
@@ -1747,15 +1897,19 @@ def _validate_unowned_collisions(
     previous: dict[str, Any] | None,
     preserved: frozenset[str] = frozenset(),
     incoming_skill_root: Path | None = None,
+    incoming_skill_exclusions: dict[str, set[str]] | None = None,
 ) -> list[dict[str, Any]]:
     previous_records = [record for record in _previous_skill_records(previous, skills_root)
                         if record["name"] not in preserved]
-    if previous is not None and previous.get("manifest_version") == 3:
+    if previous is not None and previous.get("manifest_version") in {MANIFEST_VERSION, CORE_MANIFEST_VERSION}:
         for record in previous_records:
             live_hash = _tree_hash(Path(record["path"]))
             if live_hash != record.get("sha256"):
                 incoming_hash = (
-                    _tree_hash(incoming_skill_root / record["name"])
+                    _tree_hash(
+                        incoming_skill_root / record["name"],
+                        (incoming_skill_exclusions or {}).get(record["name"]),
+                    )
                     if incoming_skill_root is not None and record["name"] in new_skill_names
                     else None
                 )
@@ -1954,6 +2108,171 @@ def _campaign_state_db(codex_home: Path) -> Path:
     return codex_home / "coding-os-state" / "campaigns.sqlite3"
 
 
+def _campaign_history_pin(
+    connection: sqlite3.Connection, expected: dict[str, Any] | None
+) -> dict[str, str]:
+    if connection.execute("PRAGMA user_version").fetchone() != (1,) or (
+        connection.execute("PRAGMA quick_check(1)").fetchone() != ("ok",)
+    ):
+        raise OwnershipError("campaign database schema or integrity cannot be verified")
+    if expected is None:
+        row = connection.execute(
+            "SELECT installation_id, installation_json FROM runtime_installations ORDER BY rowid DESC LIMIT 1"
+        ).fetchone()
+    else:
+        expected = _validate_runtime_pin(expected)
+        row = connection.execute(
+            "SELECT installation_id, installation_json FROM runtime_installations WHERE installation_id=?",
+            (expected["install_transaction"],),
+        ).fetchone()
+    if row is None:
+        raise OwnershipError("campaign history has no matching installation identity")
+    try:
+        record = json.loads(row[1])
+        if not isinstance(record, dict):
+            raise ValueError("runtime installation record is not an object")
+        installation_id = record.pop("installation_id", None)
+        pin = _validate_runtime_pin(record, install_transaction=row[0])
+        if record != pin:
+            raise ValueError("runtime installation pin fields must be strings")
+    except (TypeError, ValueError, TransactionError) as exc:
+        raise OwnershipError("campaign history contains an invalid installation identity") from exc
+    if installation_id != row[0] or (expected is not None and pin != expected):
+        raise OwnershipError("campaign history does not match the expected installation identity")
+    return pin
+
+
+def _verify_campaign_history(codex_home: Path, runtime_pin: dict[str, Any]) -> None:
+    database = _campaign_state_db(codex_home)
+    _assert_no_link_components(database, codex_home)
+    if not database.is_file() or database.stat().st_size == 0:
+        raise OwnershipError("missing campaign history; restore the original campaign database before retrying")
+    for suffix in ("-wal", "-shm", "-journal"):
+        _assert_no_link_components(database.with_name(database.name + suffix), codex_home)
+    try:
+        with contextlib.closing(sqlite3.connect(database.as_uri() + "?mode=ro", uri=True, timeout=0)) as connection:
+            connection.execute("PRAGMA trusted_schema=OFF")
+            connection.execute("BEGIN")
+            _campaign_history_pin(connection, runtime_pin)
+    except sqlite3.Error as exc:
+        raise OwnershipError("campaign history could not be verified") from exc
+
+
+def _requires_legacy_runtime_quiescence(
+    codex_home: Path, previous: dict[str, Any] | None
+) -> bool:
+    launcher = codex_home / "coding-os" / "scripts" / "agent" / "campaign_engine" / "cli.py"
+    if previous is None or _installed_profile(previous) == "core":
+        # A retained database may belong to an earlier, unguarded launcher.
+        return _campaign_state_db(codex_home).exists()
+    return (
+        launcher.is_file()
+        and previous.get("campaign_install_guard") != CAMPAIGN_INSTALL_GUARD
+    )
+
+
+def _owned_campaign_pin(manifest: dict[str, Any] | None) -> dict[str, str] | None:
+    if manifest is None or manifest.get("manifest_version") != MANIFEST_VERSION:
+        return None
+    return _validate_runtime_pin(manifest.get("runtime_pin"))
+
+
+def _retained_campaign_pin(state_root: Path) -> dict[str, str] | None:
+    latest: tuple[str, str] | None = None
+    pin: dict[str, str] | None = None
+    for path in (state_root / "transactions").glob("*/journal.json"):
+        receipt = _load_json(path, "transaction journal")
+        if (
+            receipt.get("status") == "COMMITTED"
+            and receipt.get("operation") == "install"
+            and isinstance(receipt.get("runtime_pin"), dict)
+        ):
+            pointer = receipt.get("new_pointer")
+            if (
+                not isinstance(pointer, dict)
+                or pointer.get("status") != "committed"
+                or pointer.get("transaction_id") != path.parent.name
+                or pointer.get("runtime_pin") != receipt["runtime_pin"]
+                or _sha_bytes(_json_bytes(pointer)) != receipt.get("new_pointer_sha256")
+            ):
+                raise RecoveryError("retained campaign installation receipt has inconsistent provenance")
+            candidate = (str(receipt.get("created_at", "")), path.parent.name)
+            if latest is None or candidate > latest:
+                pin = _validate_runtime_pin(
+                    receipt["runtime_pin"],
+                    install_transaction=path.parent.name,
+                    bundle_digest=pointer.get("bundle_sha256"),
+                )
+                latest = candidate
+    return pin
+
+
+@contextlib.contextmanager
+def _reserve_campaign_replacement(
+    codex_home: Path,
+    *,
+    legacy_runtime_quiescent: bool,
+    legacy_quiescence_required: bool,
+    previous_runtime_pin: dict[str, Any] | None = None,
+) -> Iterator[dict[str, str] | None]:
+    """Check the live campaign store while the installer excludes new guarded commands."""
+    previous_cli = codex_home / "coding-os" / "scripts" / "agent" / "campaign_engine" / "cli.py"
+    if legacy_quiescence_required and not legacy_runtime_quiescent:
+        raise OwnershipError(
+            "the installed campaign runtime predates the shared install lock or campaign history has no installed owner. "
+            "Stop its processes and pause every launcher before passing --legacy-runtime-quiescent."
+        )
+    database = _campaign_state_db(codex_home)
+    _assert_no_link_components(database, codex_home)
+    if not database.exists():
+        if previous_cli.is_file() or legacy_quiescence_required or previous_runtime_pin is not None:
+            raise OwnershipError("installed campaign runtime has no readable state database")
+        yield None
+        return
+    if not database.is_file():
+        raise OwnershipError("campaign state path is not a database file")
+    for suffix in ("-wal", "-shm", "-journal"):
+        sidecar = database.with_name(database.name + suffix)
+        _assert_no_link_components(sidecar, codex_home)
+        if sidecar.exists() and not sidecar.is_file():
+            raise OwnershipError("campaign database sidecar is not a regular file")
+    try:
+        with contextlib.closing(
+            sqlite3.connect(database.as_uri() + "?mode=rw", uri=True, timeout=0.0)
+        ) as connection:
+            connection.execute("PRAGMA trusted_schema=OFF")
+            # Reserve the writer slot before checking state and keep it through
+            # pointer commit. This transaction performs no campaign row updates.
+            connection.execute("BEGIN IMMEDIATE")
+            history_pin = _campaign_history_pin(connection, previous_runtime_pin)
+            blocked = (
+                (
+                    "SELECT 1 FROM campaigns WHERE state IS NULL OR state NOT IN "
+                    "('DRAFT', 'COMPLETED', 'FAILED', 'CANCELLED') LIMIT 1",
+                    "approved or active campaigns",
+                ),
+                (
+                    "SELECT 1 FROM leases WHERE state IS NULL OR state NOT IN "
+                    "('RELEASED', 'EXPIRED', 'INVALIDATED') LIMIT 1",
+                    "active or unrecognized campaign leases",
+                ),
+                (
+                    "SELECT 1 FROM external_effect_outbox WHERE state IS NULL OR state NOT IN "
+                    "('CONFIRMED', 'FAILED', 'CANCELLED') LIMIT 1",
+                    "unsettled campaign effects",
+                ),
+            )
+            for query, outstanding in blocked:
+                if connection.execute(query).fetchone() is not None:
+                    raise OwnershipError(
+                        f"runtime replacement is blocked by {outstanding}. "
+                        "Resolve the work with the installed campaign runtime before retrying."
+                    )
+            yield history_pin
+    except sqlite3.Error as exc:
+        raise OwnershipError("campaign state could not be verified for runtime replacement") from exc
+
+
 @contextlib.contextmanager
 def _campaign_runtime_modules(
     runtime_root: Path | str, *, include_effects: bool = False
@@ -2118,11 +2437,17 @@ def _check_universal_authority(
             "PublicationCancellationEpoch must be a nonnegative integer"
         )
 
+    if options.dry_run:
+        return {"source": authority_source, "verified": False}
     source_root = Path(str(source.get("repo_root", ""))).resolve(strict=True)
     codex_home = Path(options.codex_home).expanduser().resolve(strict=False)
     with _campaign_runtime_modules(source_root) as (store_module, _):
         try:
-            store = store_module.CampaignStore(_campaign_state_db(codex_home))
+            runtime_pin = _owned_campaign_pin(previous)
+            if runtime_pin is None:
+                raise AuthorityError("campaign publication authority requires installed campaign history")
+            _verify_campaign_history(codex_home, runtime_pin)
+            store = store_module.CampaignStore(_campaign_state_db(codex_home), create=False)
             verification = store.verify_publication_authority(
                 campaign_id,
                 "EXACT_FILE_REPLACE",
@@ -2447,20 +2772,16 @@ def _prepare_uninstall_hooks_configuration(
     return _json_bytes(document)
 
 
-def _payload_layout(bundle: BundleInfo) -> dict[str, Any]:
-    skill_prefix = _normalize_relative(
-        str(bundle.pack["installation"]["managed_skill_root"])
-    ) + "/"
-    skill_entries = [
-        str(entry["path"])
-        for entry in bundle.entries
-        if str(entry["path"]).startswith(skill_prefix)
-    ]
-    support_entries = [
-        str(entry["path"])
-        for entry in bundle.entries
-        if not str(entry["path"]).startswith(skill_prefix)
-    ]
+def _payload_layout(
+    pack: dict[str, Any], entries: Sequence[dict[str, Any]], profile: str
+) -> dict[str, Any]:
+    skill_prefix = _normalize_relative(str(pack["installation"]["managed_skill_root"])) + "/"
+    paths = [str(entry["path"]) for entry in entries]
+    if profile == "core":
+        selected = _core_bundle_paths(pack, paths)
+        paths = [path for path in paths if path in selected]
+    skill_entries = [path for path in paths if path.startswith(skill_prefix)]
+    support_entries = [path for path in paths if not path.startswith(skill_prefix)]
     if not skill_entries or not support_entries:
         raise BundleError("verified bundle must contain both skill and support payloads")
     return {
@@ -2497,13 +2818,28 @@ def _verify_split_payload_layout(
     entries = bundle_manifest.get("entries")
     if not isinstance(entries, list) or any(not isinstance(item, dict) for item in entries):
         raise OwnershipError("installed bundle entry inventory is malformed")
-    skill_paths = [str(item["path"]) for item in entries if str(item.get("path", "")).startswith(skill_prefix)]
-    support_paths = [str(item["path"]) for item in entries if not str(item.get("path", "")).startswith(skill_prefix)]
-    if layout["skill_entry_paths"] != skill_paths or layout["support_entry_paths"] != support_paths:
+    profile = _installed_profile(install_manifest)
+    if profile == "core":
+        # Bind the profile definition before trusting any of its projected paths.
+        pack_path = support_root / "pack.manifest.json"
+        pack_entry = next((entry for entry in entries if entry.get("path") == "pack.manifest.json"), {})
+        if not pack_path.is_file() or _sha_file(pack_path) != pack_entry.get("sha256"):
+            raise OwnershipError("installed pack manifest differs from the verified bundle")
+        projection = _payload_layout(_load_json(pack_path, "installed pack manifest"), entries, profile)
+    else:
+        projection = {
+            "skill_source_root": skill_prefix.rstrip("/"),
+            "skill_entry_paths": [entry["path"] for entry in entries if str(entry["path"]).startswith(skill_prefix)],
+            "support_entry_paths": [entry["path"] for entry in entries if not str(entry["path"]).startswith(skill_prefix)],
+        }
+    if layout != projection:
         raise OwnershipError("installed split payload inventory differs from the verified bundle")
+    selected = {*layout["skill_entry_paths"], *layout["support_entry_paths"]}
     preserved = _preserved_skills(install_manifest)
     for entry in entries:
         relative = _normalize_relative(str(entry.get("path", "")))
+        if relative not in selected:
+            continue
         if relative.startswith(skill_prefix):
             projected = relative[len(skill_prefix) :]
             owner = PurePosixPath(projected).parts[0].casefold()
@@ -2531,6 +2867,25 @@ def _support_payload_hash(root: Path, generated_files: Sequence[dict[str, Any]] 
         if isinstance(path, str):
             excluded.add(_normalize_relative(path))
     return _tree_hash(root, excluded)
+
+
+def _validate_owned_support(manifest: dict[str, Any], support_root: Path) -> None:
+    targets = manifest.get("targets")
+    generated = manifest.get("generated_files")
+    if not isinstance(targets, dict) or not isinstance(generated, list):
+        raise OwnershipError("installed support ownership is malformed")
+    support_sha = targets.get("support_payload_sha256")
+    if not isinstance(support_sha, str) or _support_payload_hash(support_root, generated) != support_sha:
+        raise OwnershipError("managed support payload changed since install; refusing replacement or removal")
+    for record in generated:
+        if not isinstance(record, dict):
+            raise OwnershipError("generated support file record is malformed")
+        if record.get("path") == "install-manifest.json":
+            continue
+        relative = _normalize_relative(str(record.get("path", "")))
+        path = support_root.joinpath(*PurePosixPath(relative).parts)
+        if not path.is_file() or _sha_file(path) != record.get("sha256"):
+            raise OwnershipError(f"generated support file changed since install: {relative}")
 
 
 def _validate_runtime_pin(
@@ -2581,6 +2936,7 @@ def _stage_bundle(
     source: dict[str, Any],
     authority: dict[str, Any],
     config_snapshot: dict[str, Any],
+    profile: str,
 ) -> dict[str, Any]:
     installation = bundle.pack["installation"]
     managed_skill_source = _safe_repo_path(source_root, str(installation["managed_skill_root"]))
@@ -2595,13 +2951,28 @@ def _stage_bundle(
     preserved = _preserved_skills(previous, options.preserve_skills)
     preserved_records: dict[str, Any] = {}
     skill_prefix = _normalize_relative(str(installation["managed_skill_root"])) + "/"
+    layout = _payload_layout(bundle.pack, bundle.entries, profile)
+    selected_names = {
+        PurePosixPath(path[len(skill_prefix):]).parts[0] for path in layout["skill_entry_paths"]
+    }
+    entries_by_path = {str(entry["path"]): entry for entry in bundle.entries}
+    exclusions = _core_skill_exclusions(bundle.pack) if profile == "core" else {}
     for skill in bundle.pack["bundled_skills"]:
         name = str(skill["name"])
+        if name not in selected_names:
+            continue
         skill_source = managed_skill_source / name
         staged = (support_stage / str(installation["managed_skill_root"]) / name
                   if name in preserved else skill_stage_root / name)
-        _copy_path(skill_source, staged)
-        source_hash = _tree_hash(skill_source)
+        if profile == "core":
+            prefix = f"{skill_prefix}{name}/"
+            for relative in layout["skill_entry_paths"]:
+                if relative.startswith(prefix):
+                    target = staged.joinpath(*PurePosixPath(relative[len(prefix):]).parts)
+                    _stage_bundle_file(source_root, target, entries_by_path[relative])
+        else:
+            _copy_path(skill_source, staged)
+        source_hash = _tree_hash(skill_source, exclusions.get(name))
         staged_hash = _tree_hash(staged)
         if source_hash != staged_hash:
             raise TransactionError(f"staged skill hash mismatch: {name}")
@@ -2618,23 +2989,20 @@ def _stage_bundle(
                 "sha256": staged_hash,
             }
         )
+    support_entries = set(layout["support_entry_paths"])
     for entry in bundle.entries:
         relative = str(entry["path"])
-        if relative.startswith(skill_prefix):
+        if relative not in support_entries:
             continue
-        source_file = _safe_repo_path(source_root, relative)
         staged_file = support_stage.joinpath(*PurePosixPath(relative).parts)
-        staged_file.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(source_file, staged_file)
-        if staged_file.stat().st_size != entry["size"] or _sha_file(staged_file) != entry["sha256"]:
-            raise TransactionError(f"staged support file hash mismatch: {relative}")
+        _stage_bundle_file(source_root, staged_file, entry)
     bundle_manifest_source = source_root / "install-bundle.manifest.json"
     bundle_manifest_stage = support_stage / "install-bundle.manifest.json"
     shutil.copy2(bundle_manifest_source, bundle_manifest_stage)
     if _sha_file(bundle_manifest_stage) != bundle.manifest_sha256:
         raise TransactionError("staged install bundle manifest hash mismatch")
 
-    hook_contract = _campaign_hook_contract(bundle.pack)
+    hook_contract = _campaign_hook_contract(bundle.pack) if profile == "full" else None
     hook_target: dict[str, Any] = {
         "path": str((codex_home / "hooks" / "campaign-engine").resolve(strict=False)),
         "managed": False,
@@ -2657,11 +3025,14 @@ def _stage_bundle(
             "sha256": hook_sha,
         }
 
-    hooks_config_bytes, hooks_config_target = _prepare_install_hooks_configuration(
-        previous, codex_home
-    )
-    staged_hooks_config = policy_stage / "hooks.json"
-    _atomic_write_bytes(staged_hooks_config, hooks_config_bytes)
+    hooks_config_target = None
+    staged_hooks_config = None
+    if profile == "full":
+        hooks_config_bytes, hooks_config_target = _prepare_install_hooks_configuration(
+            previous, codex_home
+        )
+        staged_hooks_config = policy_stage / "hooks.json"
+        _atomic_write_bytes(staged_hooks_config, hooks_config_bytes)
 
     generated_records: list[dict[str, Any]] = []
 
@@ -2678,17 +3049,9 @@ def _stage_bundle(
             "previous universal policy ownership must manage both policy targets"
         )
     if policy_mode == "install":
-        if not global_agents_path.is_file() or not default_rules_path.is_file():
-            raise PolicyMigrationError("universal policy migration requires existing AGENTS.md and default.rules")
-        _assert_no_link_components(global_agents_path, codex_home)
-        _assert_no_link_components(default_rules_path, codex_home)
-        policy_sources = installation["universal_policy_sources"]
-        agents_source = _safe_repo_path(source_root, str(policy_sources["global_agents"])).read_bytes()
-        rules_source = _safe_repo_path(source_root, str(policy_sources["default_rules"])).read_bytes()
-        agents_before = global_agents_path.read_bytes()
-        rules_before = default_rules_path.read_bytes()
-        agents_after = migrate_agents_bytes(agents_before, agents_source)
-        rules_after = migrate_rules_bytes(rules_before, rules_source, codex_home)
+        (agents_before, agents_after), (rules_before, rules_after) = _install_policy_bytes(
+            source_root, bundle.pack, codex_home
+        )
         staged_agents = policy_stage / "AGENTS.md"
         staged_rules = policy_stage / "rules" / "default.rules"
         _atomic_write_bytes(staged_agents, agents_after)
@@ -2775,9 +3138,10 @@ def _stage_bundle(
         "protocol_version": CAMPAIGN_PROTOCOL,
         "schema_compatibility": SCHEMA_COMPATIBILITY,
         "host_capability_probe_version": HOST_CAPABILITY_PROBE_VERSION,
-    }
+    } if profile == "full" else None
     install_manifest = {
-        "manifest_version": MANIFEST_VERSION,
+        "manifest_version": MANIFEST_VERSION if profile == "full" else CORE_MANIFEST_VERSION,
+        "profile": profile,
         "transaction_protocol": TRANSACTION_PROTOCOL,
         "package": {
             "name": bundle.pack["package_name"],
@@ -2793,7 +3157,7 @@ def _stage_bundle(
             "support_root": str((codex_home / "coding-os").resolve(strict=False)),
             "managed_skills": managed_skills,
             "support_payload_sha256": support_payload_sha,
-            "payload_layout": _payload_layout(bundle),
+            "payload_layout": layout,
             "campaign_hook": hook_target,
             "hooks_configuration": hooks_config_target,
             "global_agents": global_target,
@@ -2818,24 +3182,32 @@ def _stage_bundle(
         "generated_files": [],
         "previous_install": previous_summary,
     }
+    if runtime_pin is not None and "profiles" in installation:
+        install_manifest["campaign_install_guard"] = CAMPAIGN_INSTALL_GUARD
     if legacy_overlap_marker is not None:
         install_manifest["legacy_overlap_migration"] = legacy_overlap_marker
     manifest_path = support_stage / "install-manifest.json"
     _atomic_write_json(manifest_path, install_manifest)
     text_lines = [
-        "ManifestVersion=3",
+        f"ManifestVersion={install_manifest['manifest_version']}",
+        f"Profile={profile}",
         "Package=codex-coding-os",
         f"TransactionProtocol={TRANSACTION_PROTOCOL}",
         f"BundleSha256={bundle.aggregate_sha256}",
-        f"SourceCommit={runtime_pin['source_commit']}",
-        f"InstallTransaction={runtime_pin['install_transaction']}",
-        f"CampaignProtocol={runtime_pin['protocol_version']}",
-        f"SchemaCompatibility={runtime_pin['schema_compatibility']}",
-        f"HostCapabilityProbeVersion={runtime_pin['host_capability_probe_version']}",
+        f"SourceCommit={source['git_commit']}",
+        f"InstallTransaction={transaction_id}",
         f"SkillsRoot={skills_root}",
         f"CodexHome={codex_home}",
         f"SupportRoot={codex_home / 'coding-os'}",
     ]
+    if runtime_pin is not None:
+        text_lines.extend(
+            [
+                f"CampaignProtocol={runtime_pin['protocol_version']}",
+                f"SchemaCompatibility={runtime_pin['schema_compatibility']}",
+                f"HostCapabilityProbeVersion={runtime_pin['host_capability_probe_version']}",
+            ]
+        )
     if legacy_overlap_marker is not None:
         text_lines.extend(
             [
@@ -2867,6 +3239,7 @@ def _stage_bundle(
     _atomic_write_json(manifest_path, install_manifest)
     support_tree_sha = _tree_hash(support_stage)
     return {
+        "profile": profile,
         "skill_stage_root": skill_stage_root,
         "codex_stage_home": codex_stage_home,
         "support_stage": support_stage,
@@ -2875,6 +3248,7 @@ def _stage_bundle(
         "hooks_config_target": hooks_config_target,
         "staged_agents": staged_agents,
         "staged_rules": staged_rules,
+        "policy_install_hashes": (global_target.get("installed_sha256"), rules_target.get("installed_sha256")),
         "managed_skills": managed_skills,
         "preserved_skills": preserved,
         "support_payload_sha256": support_payload_sha,
@@ -2887,6 +3261,15 @@ def _stage_bundle(
     }
 
 
+def _stage_bundle_file(source_root: Path, target: Path, entry: dict[str, Any]) -> None:
+    relative = str(entry["path"])
+    source = _safe_repo_path(source_root, relative)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(source, target)
+    if target.stat().st_size != entry["size"] or _sha_file(target) != entry["sha256"]:
+        raise TransactionError(f"staged file hash mismatch: {relative}")
+
+
 def _is_idempotent(
     options: InstallOptions,
     previous: dict[str, Any] | None,
@@ -2896,7 +3279,10 @@ def _is_idempotent(
     skills_root: Path,
     codex_home: Path,
 ) -> bool:
-    if previous is None or previous.get("manifest_version") != 3:
+    if previous is None or previous.get("manifest_version") not in {MANIFEST_VERSION, CORE_MANIFEST_VERSION}:
+        return False
+    profile = staged["profile"]
+    if _installed_profile(previous) != profile:
         return False
     if previous.get("legacy_overlap_migration") != staged.get("legacy_overlap_migration"):
         return False
@@ -2909,17 +3295,18 @@ def _is_idempotent(
         return False
     if not isinstance(prior_source, dict) or prior_source.get("kind") != source.get("kind") or prior_source.get("git_commit") != source.get("git_commit"):
         return False
-    try:
-        _validate_runtime_pin(
-            previous.get("runtime_pin"),
-            source_commit=str(prior_source.get("git_commit") or ""),
-            bundle_digest=str(package.get("bundle_sha256") or "") if isinstance(package, dict) else "",
-            install_transaction=str(previous.get("transaction", {}).get("id") or "")
-            if isinstance(previous.get("transaction"), dict)
-            else "",
-        )
-    except TransactionError:
-        return False
+    if profile == "full":
+        try:
+            _validate_runtime_pin(
+                previous.get("runtime_pin"),
+                source_commit=str(prior_source.get("git_commit") or ""),
+                bundle_digest=str(package.get("bundle_sha256") or ""),
+                install_transaction=str(previous.get("transaction", {}).get("id") or "")
+                if isinstance(previous.get("transaction"), dict)
+                else "",
+            )
+        except TransactionError:
+            return False
     policy_mode = _universal_policy_mode(options)
     if policy_mode in {"install", "preserve"} and prior_authority != authority:
         return False
@@ -2951,21 +3338,22 @@ def _is_idempotent(
             return False
     elif previous_hook is not None:
         return False
-    previous_hooks_config = _previous_hooks_configuration(previous, codex_home)
-    live_hooks_config = _hooks_configuration_path(codex_home)
-    if (
-        previous_hooks_config is None
-        or not live_hooks_config.is_file()
-        or _sha_file(live_hooks_config)
-        != staged["hooks_config_target"]["installed_sha256"]
-    ):
-        return False
+    if profile == "full":
+        previous_hooks_config = _previous_hooks_configuration(previous, codex_home)
+        live_hooks_config = _hooks_configuration_path(codex_home)
+        if (
+            previous_hooks_config is None
+            or not live_hooks_config.is_file()
+            or _sha_file(live_hooks_config) != staged["hooks_config_target"]["installed_sha256"]
+        ):
+            return False
     if policy_mode == "install":
-        if staged["staged_agents"] is None or staged["staged_rules"] is None:
+        agents_sha, rules_sha = staged["policy_install_hashes"]
+        if not agents_sha or not rules_sha:
             return False
-        if _sha_file(codex_home / "AGENTS.md") != _sha_file(staged["staged_agents"]):
+        if _sha_file(codex_home / "AGENTS.md") != agents_sha:
             return False
-        if _sha_file(codex_home / "rules/default.rules") != _sha_file(staged["staged_rules"]):
+        if _sha_file(codex_home / "rules/default.rules") != rules_sha:
             return False
     return True
 
@@ -2994,6 +3382,17 @@ def _make_target(
     }
 
 
+def _make_support_target(
+    previous: dict[str, Any] | None, live: Path, staged: Path | None, rollback: Path
+) -> dict[str, Any]:
+    target = _make_target("support", live, staged, rollback)
+    if previous is not None and previous.get("manifest_version") in {MANIFEST_VERSION, CORE_MANIFEST_VERSION}:
+        _validate_owned_support(previous, live)
+        if _tree_hash(live) != target["prior_sha256"]:
+            raise RecoveryError("managed support payload drifted after target verification")
+    return target
+
+
 def _prepare_install_targets(
     skills_root: Path,
     codex_home: Path,
@@ -3019,8 +3418,8 @@ def _prepare_install_targets(
             continue
         targets.append(target)
     targets.append(
-        _make_target(
-            "support",
+        _make_support_target(
+            previous,
             codex_home / "coding-os",
             staged["support_stage"],
             codex_rollback / "coding-os",
@@ -3036,21 +3435,21 @@ def _prepare_install_targets(
         )
         if hook["prior_sha256"] != hook["new_sha256"]:
             targets.append(hook)
-    live_hooks_config = _hooks_configuration_path(codex_home)
     hooks_record = staged["hooks_config_target"]
-    expected_present = hooks_record["transaction_prior_state"] == "present"
-    if live_hooks_config.exists() != expected_present or (
-        expected_present
-        and _tree_hash(live_hooks_config)
-        != hooks_record["transaction_prior_sha256"]
-    ):
-        raise RecoveryError("hooks.json drifted after migration staging")
-    hooks = _make_target(
-        "hooks_configuration", live_hooks_config,
-        staged["staged_hooks_config"], codex_rollback / "hooks.json",
-    )
-    if hooks["prior_sha256"] != hooks["new_sha256"]:
-        targets.append(hooks)
+    if hooks_record is not None:
+        live_hooks_config = _hooks_configuration_path(codex_home)
+        expected_present = hooks_record["transaction_prior_state"] == "present"
+        if live_hooks_config.exists() != expected_present or (
+            expected_present
+            and _tree_hash(live_hooks_config) != hooks_record["transaction_prior_sha256"]
+        ):
+            raise RecoveryError("hooks.json drifted after migration staging")
+        hooks = _make_target(
+            "hooks_configuration", live_hooks_config,
+            staged["staged_hooks_config"], codex_rollback / "hooks.json",
+        )
+        if hooks["prior_sha256"] != hooks["new_sha256"]:
+            targets.append(hooks)
     if staged["staged_agents"] is not None:
         targets.append(
             _make_target(
@@ -3311,31 +3710,75 @@ def _retain_and_cleanup(
     journal.save()
 
 
+def _register_campaign_runtime(store: Any, pin: dict[str, str]) -> dict[str, Any]:
+    integrity = store.integrity_check()
+    if (
+        not isinstance(integrity, dict)
+        or integrity.get("status") != "ok"
+        or integrity.get("foreign_keys") != 1
+        or integrity.get("journal_mode") != "wal"
+        or integrity.get("synchronous") != 2
+    ):
+        raise TransactionError("CampaignStore startup integrity contract failed")
+    store.record_runtime_installation({"installation_id": pin["install_transaction"], **pin})
+    return integrity
+
+
+def _create_campaign_history(
+    store_module: Any, journal: Journal, database: Path, pin: dict[str, str], codex_home: Path
+) -> dict[str, Any]:
+    skills_root = Path(journal.data["skills_root"])
+    _validate_journal_workspace(journal, skills_root, codex_home)
+    workspace = _transaction_workspace_paths(journal.data["transaction_id"], skills_root, codex_home)
+    stage = workspace["codex_home"] / "stage"
+    _assert_no_link_components(stage, codex_home)
+    with tempfile.TemporaryDirectory(prefix="campaign-history-", dir=stage) as temporary:
+        staged = Path(temporary) / database.name
+        store = store_module.CampaignStore(staged)
+        _fault_after("CAMPAIGN_HISTORY_INITIALIZED", skills_root, codex_home)
+        integrity = _register_campaign_runtime(store, pin)
+        with contextlib.closing(sqlite3.connect(staged.as_uri() + "?mode=rw", uri=True)) as connection:
+            if connection.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone() != (0, 0, 0):
+                raise TransactionError("first campaign database could not be checkpointed")
+        for suffix in ("-wal", "-shm", "-journal"):
+            sidecar = database.with_name(database.name + suffix)
+            _assert_no_link_components(sidecar, codex_home)
+            if sidecar.exists():
+                raise OwnershipError("campaign history appeared during initialization; refusing replacement")
+        try:
+            _atomic_write_bytes(database, staged.read_bytes(), replace=False)
+        except FileExistsError as exc:
+            raise OwnershipError("campaign history appeared during initialization; refusing replacement") from exc
+    return integrity
+
+
 def _finalize_campaign_runtime(
     *,
     codex_home: Path,
     runtime_pin: dict[str, Any],
+    previous_runtime_pin: dict[str, Any] | None,
     legacy_state_root: str | None,
     legacy_source_digest: str | None,
+    journal: Journal | None = None,
 ) -> dict[str, Any]:
     pin = _validate_runtime_pin(runtime_pin)
     support_root = (codex_home / "coding-os").resolve(strict=True)
     state_root = (codex_home / "coding-os-state").resolve(strict=False)
+    database = _campaign_state_db(codex_home)
+    _assert_no_link_components(database, codex_home)
+    create_history = previous_runtime_pin is None and not database.exists()
+    if not create_history:
+        # A first install can resume after registration of its own new history.
+        # Never adopt a database that appeared after an empty preflight.
+        _verify_campaign_history(codex_home, previous_runtime_pin if previous_runtime_pin is not None else pin)
     with _campaign_runtime_modules(support_root) as (store_module, legacy_module):
         try:
-            store = store_module.CampaignStore(_campaign_state_db(codex_home))
-            integrity = store.integrity_check()
-            if (
-                not isinstance(integrity, dict)
-                or integrity.get("status") != "ok"
-                or integrity.get("foreign_keys") != 1
-                or integrity.get("journal_mode") != "wal"
-                or integrity.get("synchronous") != 2
-            ):
-                raise TransactionError("CampaignStore startup integrity contract failed")
-            store.record_runtime_installation(
-                {"installation_id": pin["install_transaction"], **pin}
-            )
+            if create_history:
+                if journal is None:
+                    raise TransactionError("first campaign history requires transaction staging")
+                integrity = _create_campaign_history(store_module, journal, database, pin, codex_home)
+            else:
+                integrity = _register_campaign_runtime(store_module.CampaignStore(database, create=False), pin)
             archive_receipt: dict[str, Any] | None = None
             if legacy_state_root is not None:
                 current = legacy_module.inspect_legacy_root(legacy_state_root)
@@ -3346,7 +3789,7 @@ def _finalize_campaign_runtime(
                 result = legacy_module.archive_legacy_root(
                     legacy_state_root,
                     state_root=state_root,
-                    store=store,
+                    store=store_module.CampaignStore(database, create=False),
                 )
                 if result.source_digest != legacy_source_digest:
                     raise TransactionError(
@@ -3366,23 +3809,65 @@ def _finalize_campaign_runtime(
 
 
 def _finalize_journal_campaign_runtime(journal: Journal, codex_home: Path) -> None:
+    profile = journal.data.get("profile", "full")
+    if journal.data.get("operation") == "install" and not _pointer_matches_profile(journal, profile):
+        raise RecoveryError("committed install pointer differs from its transaction profile")
     if journal.data.get("operation") != "install" or not isinstance(
         journal.data.get("runtime_pin"), dict
-    ):
+    ) or profile == "core":
         return
     if isinstance(journal.data.get("campaign_runtime_finalization"), dict):
+        _verify_campaign_history(codex_home, journal.data["runtime_pin"])
         return
     receipt = _finalize_campaign_runtime(
         codex_home=codex_home,
         runtime_pin=journal.data["runtime_pin"],
+        previous_runtime_pin=_journal_campaign_history_pin(journal, codex_home),
         legacy_state_root=journal.data.get("legacy_state_root"),
         legacy_source_digest=journal.data.get("legacy_source_digest"),
+        journal=journal,
     )
     journal.data["campaign_runtime_finalization"] = receipt
     journal.save()
 
 
-def _recover_pending(state_root: Path, skills_root: Path, codex_home: Path) -> None:
+def _journal_campaign_history_pin(journal: Journal, codex_home: Path) -> dict[str, Any] | None:
+    if "previous_campaign_runtime_pin" in journal.data:
+        return journal.data["previous_campaign_runtime_pin"]
+    # Older journals carry the previous pointer but did not attest an empty
+    # history path. They can finish with known history and cannot create it.
+    previous = _validated_previous_pointer(journal, codex_home / ".coding-os-install")
+    if previous is not None:
+        pointer = json.loads(previous)
+        if pointer.get("status") == "committed" and pointer.get("profile", "full") == "full":
+            return _validate_runtime_pin(
+                pointer.get("runtime_pin"),
+                install_transaction=pointer.get("transaction_id"),
+                bundle_digest=pointer.get("bundle_sha256"),
+            )
+    return _retained_campaign_pin(codex_home / ".coding-os-install") or journal.data["runtime_pin"]
+
+
+def _pointer_matches_profile(journal: Journal, profile: str) -> bool:
+    pointer = journal.data.get("new_pointer")
+    return (
+        profile in INSTALL_PROFILES
+        and isinstance(pointer, dict)
+        and pointer.get("profile", "full") == profile
+        and (
+            profile != "core"
+            or journal.data.get("runtime_pin") is None and pointer.get("runtime_pin") is None
+        )
+    )
+
+
+def _recover_pending(
+    state_root: Path,
+    skills_root: Path,
+    codex_home: Path,
+    *,
+    legacy_runtime_quiescent: bool = False,
+) -> None:
     transactions = state_root / "transactions"
     if not transactions.exists():
         return
@@ -3402,15 +3887,47 @@ def _recover_pending(state_root: Path, skills_root: Path, codex_home: Path) -> N
     if not pending:
         return
     journal = pending[0]
+    _validate_journal_workspace(journal, skills_root, codex_home)
+    legacy_recovery = journal.data.get("requires_legacy_runtime_quiescence") is True
+    if "profile" not in journal.data:
+        # A pre-profile journal did not record whether the rollback tree held a
+        # CLI predating the shared installer lock.
+        launcher = Path("scripts/agent/campaign_engine/cli.py")
+        for target in journal.data.get("targets", []):
+            if target.get("target_id") != "support" or target.get("prior_state") != "present":
+                continue
+            for key in ("live_path", "rollback_path"):
+                if (Path(str(target[key])) / launcher).is_file():
+                    legacy_recovery = True
+    with contextlib.ExitStack() as guard:
+        if legacy_recovery and not _pointer_matches_new(journal, state_root):
+            guard.enter_context(_reserve_campaign_replacement(
+                codex_home,
+                legacy_runtime_quiescent=legacy_runtime_quiescent,
+                legacy_quiescence_required=True,
+                previous_runtime_pin=journal.data.get("previous_campaign_runtime_pin"),
+            ))
+        _recover_install_journal(journal, state_root, skills_root, codex_home)
+
+
+def _recover_install_journal(
+    journal: Journal, state_root: Path, skills_root: Path, codex_home: Path
+) -> None:
     if journal.data.get("recovery_attempted"):
         journal.data["status"] = "RECOVERY_FAILED"
         journal.data["recovery_error"] = "one recovery attempt was already consumed"
         journal.save()
         raise RecoveryError("incomplete transaction already consumed its single recovery attempt")
+    committed = _pointer_matches_new(journal, state_root)
+    if committed and journal.data.get("operation") == "install" and isinstance(journal.data.get("runtime_pin"), dict):
+        # Fail before consuming recovery if history first needs to be restored.
+        # The finalizer also checks continuity immediately before opening the store.
+        pin = _journal_campaign_history_pin(journal, codex_home)
+        if pin is not None or _campaign_state_db(codex_home).exists():
+            _verify_campaign_history(codex_home, pin if pin is not None else journal.data["runtime_pin"])
     journal.data["recovery_attempted"] = True
     journal.save()
-    _validate_journal_workspace(journal, skills_root, codex_home)
-    if _pointer_matches_new(journal, state_root):
+    if committed:
         for target in journal.data.get("targets", []):
             if not _verify_target_state(target, True):
                 journal.data["status"] = "RECOVERY_FAILED"
@@ -3427,6 +3944,25 @@ def _recover_pending(state_root: Path, skills_root: Path, codex_home: Path) -> N
 
 def _json_bytes(value: dict[str, Any]) -> bytes:
     return (json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True) + "\n").encode("utf-8")
+
+
+def _install_policy_bytes(
+    source_root: Path, pack: dict[str, Any], codex_home: Path
+) -> tuple[tuple[bytes, bytes], tuple[bytes, bytes]]:
+    agents = codex_home / "AGENTS.md"
+    rules = codex_home / "rules" / "default.rules"
+    if not agents.is_file() or not rules.is_file():
+        raise PolicyMigrationError("universal policy migration requires existing AGENTS.md and default.rules")
+    _assert_no_link_components(agents, codex_home)
+    _assert_no_link_components(rules, codex_home)
+    policies = pack["installation"]["universal_policy_sources"]
+    agents_source = _safe_repo_path(source_root, str(policies["global_agents"])).read_bytes()
+    rules_source = _safe_repo_path(source_root, str(policies["default_rules"])).read_bytes()
+    agents_before, rules_before = agents.read_bytes(), rules.read_bytes()
+    return (
+        (agents_before, migrate_agents_bytes(agents_before, agents_source)),
+        (rules_before, migrate_rules_bytes(rules_before, rules_source, codex_home)),
+    )
 
 
 def _preflight_policy_sources(
@@ -3473,15 +4009,7 @@ def _preflight_policy_sources(
             label="default.rules",
         )
         return
-    policies = pack["installation"]["universal_policy_sources"]
-    agents_source = _safe_repo_path(source_root, str(policies["global_agents"])).read_bytes()
-    rules_source = _safe_repo_path(source_root, str(policies["default_rules"])).read_bytes()
-    agents = codex_home / "AGENTS.md"
-    rules = codex_home / "rules" / "default.rules"
-    if not agents.is_file() or not rules.is_file():
-        raise PolicyMigrationError("universal policy migration requires existing AGENTS.md and default.rules")
-    migrate_agents_bytes(agents.read_bytes(), agents_source)
-    migrate_rules_bytes(rules.read_bytes(), rules_source, codex_home)
+    _install_policy_bytes(source_root, pack, codex_home)
 
 
 def _previous_managed_policy_targets(previous: dict[str, Any] | None, codex_home: Path) -> tuple[bool, bool]:
@@ -3615,10 +4143,16 @@ def _install_preflight(
     source_root: Path,
     skills_root: Path,
     codex_home: Path,
-) -> tuple[dict[str, Any] | None, list[dict[str, Any]], dict[str, Any], dict[str, Any] | None]:
+) -> tuple[dict[str, Any] | None, list[dict[str, Any]], str, dict[str, Any] | None]:
     pack = _load_pack(source_root)
-    names = [str(record["name"]) for record in pack["bundled_skills"]]
     previous = _load_previous_install(skills_root, codex_home)
+    profile = _select_profile(options, previous)
+    names = [str(record["name"]) for record in pack["bundled_skills"]]
+    if profile == "core":
+        if "profiles" not in pack["installation"]:
+            raise BundleError("this bundle does not support Core")
+        _inventory_paths(source_root, pack)
+        names = pack["installation"]["profiles"]["core"]["skills"]
     legacy_overlap_marker = _canonical_overlap_marker(
         previous,
         skills_root,
@@ -3632,16 +4166,20 @@ def _install_preflight(
         previous,
         _preserved_skills(previous, options.preserve_skills),
         _safe_repo_path(source_root, str(pack["installation"]["managed_skill_root"])),
+        _core_skill_exclusions(pack) if profile == "core" else None,
     )
     _validate_legacy_v2_skill_descendants(previous, previous_records, source_root, pack)
-    _preflight_campaign_hook(pack, previous, source_root, codex_home)
-    _prepare_install_hooks_configuration(previous, codex_home)
-    _legacy_archive_source(options, codex_home)
-    _preflight_policy_sources(options, source_root, pack, codex_home, previous)
+    if previous is not None and previous.get("manifest_version") in {MANIFEST_VERSION, CORE_MANIFEST_VERSION}:
+        _validate_owned_support(previous, codex_home / "coding-os")
+    if profile == "full":
+        _preflight_campaign_hook(pack, previous, source_root, codex_home)
+        _prepare_install_hooks_configuration(previous, codex_home)
+        _legacy_archive_source(options, codex_home)
+        _preflight_policy_sources(options, source_root, pack, codex_home, previous)
     config = codex_home / "config.toml"
     if config.exists():
         _assert_no_link_components(config, codex_home)
-    return previous, previous_records, pack, legacy_overlap_marker
+    return previous, previous_records, profile, legacy_overlap_marker
 
 
 def _dry_run_install(options: InstallOptions, source_root: Path, skills_root: Path, codex_home: Path) -> dict[str, Any]:
@@ -3655,21 +4193,72 @@ def _dry_run_install(options: InstallOptions, source_root: Path, skills_root: Pa
                 pending.append(path)
         if pending:
             raise RecoveryError("dry run refuses to bypass pending recovery state")
-    previous, _, _, _ = _install_preflight(
+    previous, previous_records, profile, legacy_overlap_marker = _install_preflight(
         options, source_root, skills_root, codex_home
     )
     bundle = verify_bundle(source_root, options.expected_bundle_sha256)
     source = _verify_source(options, source_root, bundle)
     authority = _check_universal_authority(options, source, bundle, previous)
+    layout = _payload_layout(bundle.pack, bundle.entries, profile)
+    preserved = _preserved_skills(previous, options.preserve_skills)
+    skill_prefix = layout["skill_source_root"] + "/"
+    new_names = {
+        PurePosixPath(path[len(skill_prefix):]).parts[0] for path in layout["skill_entry_paths"]
+    }
+    installed = {record["name"] for record in previous_records}
+    exclusions = _core_skill_exclusions(bundle.pack) if profile == "core" else {}
+    affected_skills = {
+        name: "remove" if name not in new_names
+        else "add" if name not in installed
+        else "preserve" if _tree_hash(skills_root / name) == _tree_hash(
+            source_root / skill_prefix / name, exclusions.get(name)
+        )
+        else "replace"
+        for name in sorted((installed | new_names) - preserved)
+    }
+    legacy_quiescence = profile == "full" and _requires_legacy_runtime_quiescence(codex_home, previous)
+    if legacy_quiescence and previous is not None and previous.get("manifest_version") == MANIFEST_VERSION:
+        _, hooks_config = _prepare_install_hooks_configuration(previous, codex_home)
+        policy_hashes = None
+        if _universal_policy_mode(options) == "install":
+            policy_hashes = tuple(
+                _sha_bytes(after) for _, after in _install_policy_bytes(source_root, bundle.pack, codex_home)
+            )
+        # Preflight already verified the owned support payload. The unchanged
+        # Full bundle and source identity are separately checked by idempotence.
+        projected = {
+            "profile": profile,
+            "legacy_overlap_migration": legacy_overlap_marker,
+            "preserved_skills": preserved,
+            "managed_skills": [
+                {"name": name, "sha256": _tree_hash(source_root / skill_prefix / name)}
+                for name in new_names - preserved
+            ],
+            "support_payload_sha256": previous["targets"]["support_payload_sha256"],
+            "hook_stage": _safe_repo_path(source_root, _campaign_hook_contract(bundle.pack)["source"]),
+            "hooks_config_target": hooks_config,
+            "policy_install_hashes": policy_hashes,
+        }
+        legacy_quiescence = not _is_idempotent(options, previous, projected, source, authority, skills_root, codex_home)
     return {
         "status": "dry_run",
         "operation": "install",
+        "profile": profile,
         "bundle_sha256": bundle.aggregate_sha256,
         "source_commit": source.get("git_commit"),
         "policy_authority_source": authority.get("source"),
+        "policy_authority_verified": authority.get("verified", True),
         "skills_root": str(skills_root),
         "support_root": str(codex_home / "coding-os"),
-        "preserved_skills": sorted(_preserved_skills(previous, options.preserve_skills)),
+        "preserved_skills": sorted(preserved),
+        "affected_skills": affected_skills,
+        "support_entry_count": len(layout["support_entry_paths"]),
+        "projected_support_entries": layout["support_entry_paths"],
+        "campaign_hook_in_profile": profile == "full",
+        "campaign_store_in_profile": profile == "full",
+        "universal_policy_operation": _universal_policy_mode(options),
+        "legacy_runtime_quiescence_required": legacy_quiescence,
+        "runtime_replacement_safety_rechecked_on_install": profile == "full",
     }
 
 
@@ -3686,8 +4275,12 @@ def install(options: InstallOptions) -> dict[str, Any]:
     transaction_id = uuid.uuid4().hex
     transaction_workspaces = _transaction_workspace_paths(transaction_id, skills_root, codex_home)
     state_root = codex_home / ".coding-os-install"
-    with exclusive_install_lock(state_root, transaction_id, "install"):
-        _recover_pending(state_root, skills_root, codex_home)
+    with exclusive_install_lock(state_root, transaction_id, "install"), contextlib.ExitStack() as replacement:
+        _recover_pending(
+            state_root, skills_root, codex_home,
+            legacy_runtime_quiescent=options.legacy_runtime_quiescent,
+        )
+        _select_profile(options, _load_previous_install(skills_root, codex_home))
         if _legacy_overlap_layout(skills_root, codex_home):
             _canonical_overlap_marker(
                 _load_previous_install(skills_root, codex_home),
@@ -3736,8 +4329,11 @@ def install(options: InstallOptions) -> dict[str, Any]:
         journal.save()
         try:
             journal.phase("LOCK_ACQUIRED", skills_root, codex_home)
-            previous, previous_records, _, legacy_overlap_marker = _install_preflight(
+            previous, previous_records, profile, legacy_overlap_marker = _install_preflight(
                 options, source_root, skills_root, codex_home
+            )
+            legacy_quiescence_required = profile == "full" and _requires_legacy_runtime_quiescence(
+                codex_home, previous
             )
             journal.phase("PREFLIGHT_VERIFIED", skills_root, codex_home)
             bundle = verify_bundle(source_root, options.expected_bundle_sha256)
@@ -3747,6 +4343,7 @@ def install(options: InstallOptions) -> dict[str, Any]:
                 source_root, legacy_state_root
             )
             authority = _check_universal_authority(options, source, bundle, previous)
+            journal.data["profile"] = profile
             journal.data["bundle_sha256"] = bundle.aggregate_sha256
             journal.data["source_commit"] = source.get("git_commit")
             journal.save()
@@ -3766,6 +4363,7 @@ def install(options: InstallOptions) -> dict[str, Any]:
                 source,
                 authority,
                 config_snapshot,
+                profile,
             )
             journal.data["runtime_pin"] = staged["runtime_pin"]
             journal.data["legacy_state_root"] = legacy_state_root
@@ -3777,15 +4375,20 @@ def install(options: InstallOptions) -> dict[str, Any]:
             journal.save()
             journal.phase("STAGE_VERIFIED", skills_root, codex_home)
             if _is_idempotent(options, previous, staged, source, authority, skills_root, codex_home):
-                runtime_receipt = _finalize_campaign_runtime(
-                    codex_home=codex_home,
-                    runtime_pin=previous["runtime_pin"],
-                    legacy_state_root=journal.data["legacy_state_root"],
-                    legacy_source_digest=journal.data["legacy_source_digest"],
-                )
+                if profile == "full":
+                    previous_runtime_pin = _validate_runtime_pin(previous["runtime_pin"])
+                    if legacy_state_root is not None:
+                        journal.data["campaign_runtime_finalization"] = _finalize_campaign_runtime(
+                            codex_home=codex_home,
+                            runtime_pin=previous_runtime_pin,
+                            previous_runtime_pin=previous_runtime_pin,
+                            legacy_state_root=legacy_state_root,
+                            legacy_source_digest=journal.data["legacy_source_digest"],
+                        )
+                    else:
+                        _verify_campaign_history(codex_home, previous_runtime_pin)
                 journal.data["status"] = "NOOP"
                 journal.data["outcome"] = "already_committed"
-                journal.data["campaign_runtime_finalization"] = runtime_receipt
                 journal.save()
                 _retain_and_cleanup(
                     journal, state_root, committed=False, skills_root=skills_root, codex_home=codex_home
@@ -3793,9 +4396,19 @@ def install(options: InstallOptions) -> dict[str, Any]:
                 return {
                     "status": "already_committed",
                     "operation": "install",
+                    "profile": profile,
                     "bundle_sha256": bundle.aggregate_sha256,
-                    "runtime_pin": previous["runtime_pin"],
+                    "runtime_pin": previous.get("runtime_pin"),
                 }
+            if profile == "full":
+                previous_runtime_pin = _owned_campaign_pin(previous) or _retained_campaign_pin(state_root)
+                journal.data["previous_campaign_runtime_pin"] = replacement.enter_context(_reserve_campaign_replacement(
+                    codex_home,
+                    legacy_runtime_quiescent=options.legacy_runtime_quiescent,
+                    legacy_quiescence_required=legacy_quiescence_required,
+                    previous_runtime_pin=previous_runtime_pin,
+                ))
+                journal.data["requires_legacy_runtime_quiescence"] = legacy_quiescence_required
             targets = _prepare_install_targets(
                 skills_root,
                 codex_home,
@@ -3810,6 +4423,7 @@ def install(options: InstallOptions) -> dict[str, Any]:
             pointer = {
                 "protocol": TRANSACTION_PROTOCOL,
                 "status": "committed",
+                "profile": profile,
                 "transaction_id": transaction_id,
                 "install_manifest_path": str(install_manifest_path),
                 "install_manifest_sha256": staged["install_manifest_sha256"],
@@ -3822,18 +4436,21 @@ def install(options: InstallOptions) -> dict[str, Any]:
             journal.save()
             journal.phase("PROMOTION_PREPARED", skills_root, codex_home)
             journal.phase("PROMOTING", skills_root, codex_home)
-            with _campaign_runtime_modules(
-                source_root, include_effects=True
-            ) as (_, _, effects_module):
-                exact_file_driver = effects_module.ExactFileEffectDriver(
-                    transaction_dir / "exact-file-effects"
-                )
-                _promote_targets(
-                    journal,
-                    skills_root,
-                    codex_home,
-                    exact_file_driver=exact_file_driver,
-                )
+            if profile == "core":
+                _promote_targets(journal, skills_root, codex_home)
+            else:
+                with _campaign_runtime_modules(
+                    source_root, include_effects=True
+                ) as (_, _, effects_module):
+                    exact_file_driver = effects_module.ExactFileEffectDriver(
+                        transaction_dir / "exact-file-effects"
+                    )
+                    _promote_targets(
+                        journal,
+                        skills_root,
+                        codex_home,
+                        exact_file_driver=exact_file_driver,
+                    )
             for target in targets:
                 if not _verify_target_state(target, True):
                     raise RecoveryError(f"live target verification failed: {target['target_id']}")
@@ -3844,19 +4461,23 @@ def install(options: InstallOptions) -> dict[str, Any]:
             if _sha_file(live_manifest) != staged["install_manifest_sha256"]:
                 raise RecoveryError("live install manifest hash differs from staged provenance")
             live_manifest_data = _load_json(live_manifest, "live install manifest")
-            _validate_runtime_pin(
-                live_manifest_data.get("runtime_pin"),
-                source_commit=str(live_manifest_data.get("source", {}).get("git_commit") or "")
-                if isinstance(live_manifest_data.get("source"), dict)
-                else "",
-                bundle_digest=bundle.aggregate_sha256,
-                install_transaction=transaction_id,
-            )
+            if profile != _installed_profile(live_manifest_data):
+                raise RecoveryError("live install manifest profile differs from the transaction")
+            if profile == "full":
+                _validate_runtime_pin(
+                    live_manifest_data.get("runtime_pin"),
+                    source_commit=str(live_manifest_data.get("source", {}).get("git_commit") or "")
+                    if isinstance(live_manifest_data.get("source"), dict)
+                    else "",
+                    bundle_digest=bundle.aggregate_sha256,
+                    install_transaction=transaction_id,
+                )
             _verify_split_payload_layout(
                 live_manifest_data, skills_root, codex_home / "coding-os"
             )
             _atomic_write_bytes(state_root / "current.json", pointer_bytes)
             journal.phase("CURRENT_POINTER_COMMITTED", skills_root, codex_home)
+            replacement.close()
             _finalize_journal_campaign_runtime(journal, codex_home)
             journal.data["outcome"] = "committed"
             journal.save()
@@ -3867,6 +4488,7 @@ def install(options: InstallOptions) -> dict[str, Any]:
             return {
                 "status": "committed",
                 "operation": "install",
+                "profile": profile,
                 "transaction_id": transaction_id,
                 "bundle_sha256": bundle.aggregate_sha256,
                 "install_manifest_sha256": staged["install_manifest_sha256"],
@@ -3880,6 +4502,7 @@ def install(options: InstallOptions) -> dict[str, Any]:
                         journal.data["recovery_error"] = f"post-pointer target mismatch: {target['target_id']}"
                         journal.save()
                         raise RecoveryError(journal.data["recovery_error"]) from exc
+                replacement.close()
                 _finalize_journal_campaign_runtime(journal, codex_home)
                 journal.data["outcome"] = "committed_recovered"
                 _retain_and_cleanup(
@@ -3888,6 +4511,7 @@ def install(options: InstallOptions) -> dict[str, Any]:
                 return {
                     "status": "committed_recovered",
                     "operation": "install",
+                    "profile": journal.data.get("profile", "full"),
                     "transaction_id": transaction_id,
                     "bundle_sha256": journal.data.get("bundle_sha256"),
                     "runtime_pin": journal.data.get("runtime_pin"),
@@ -3899,15 +4523,19 @@ def install(options: InstallOptions) -> dict[str, Any]:
             raise
 
 
-def _validate_v3_for_uninstall(
+def _validate_owned_install_for_uninstall(
     manifest: dict[str, Any],
     skills_root: Path,
     codex_home: Path,
     *,
     legacy_overlap_migration: bool = False,
 ) -> tuple[list[dict[str, Any]], Path]:
-    if manifest.get("manifest_version") != 3 or manifest.get("transaction_protocol") != TRANSACTION_PROTOCOL:
-        raise TransactionError("uninstall requires a readable v3 manifest or strict v2 migration")
+    if (
+        manifest.get("manifest_version") not in {MANIFEST_VERSION, CORE_MANIFEST_VERSION}
+        or manifest.get("transaction_protocol") != TRANSACTION_PROTOCOL
+    ):
+        raise TransactionError("uninstall requires a supported ownership manifest or strict v2 migration")
+    profile = _installed_profile(manifest)
     targets = manifest.get("targets")
     if not isinstance(targets, dict):
         raise TransactionError("v3 target inventory is invalid")
@@ -3927,7 +4555,9 @@ def _validate_v3_for_uninstall(
     package = manifest.get("package")
     source = manifest.get("source")
     transaction = manifest.get("transaction")
-    if isinstance(package, dict) and isinstance(source, dict) and isinstance(transaction, dict):
+    if profile == "full":
+        if not all(isinstance(item, dict) for item in (package, source, transaction)):
+            raise OwnershipError("installed Full runtime provenance is incomplete")
         _validate_runtime_pin(
             manifest.get("runtime_pin"),
             source_commit=str(source.get("git_commit") or ""),
@@ -3939,16 +4569,7 @@ def _validate_v3_for_uninstall(
         live = Path(record["path"])
         if not live.exists() or _tree_hash(live) != record.get("sha256"):
             raise OwnershipError(f"managed skill changed since install; refusing uninstall: {record['name']}")
-    generated = manifest.get("generated_files") if isinstance(manifest.get("generated_files"), list) else []
-    if _support_payload_hash(support_root, generated) != targets.get("support_payload_sha256"):
-        raise OwnershipError("managed support payload changed since install; refusing uninstall")
-    for record in generated:
-        if not isinstance(record, dict) or record.get("path") == "install-manifest.json":
-            continue
-        relative = _normalize_relative(str(record.get("path", "")))
-        path = support_root.joinpath(*PurePosixPath(relative).parts)
-        if not path.is_file() or _sha_file(path) != record.get("sha256"):
-            raise OwnershipError(f"generated support file changed since install: {relative}")
+    _validate_owned_support(manifest, support_root)
     _verify_split_payload_layout(manifest, skills_root, support_root)
     hook = _previous_campaign_hook(manifest, codex_home)
     if hook is not None:
@@ -3968,8 +4589,9 @@ def _dry_run_uninstall(options: UninstallOptions, skills_root: Path, codex_home:
     manifest = _load_previous_install(skills_root, codex_home)
     if manifest is None:
         raise TransactionError("no owned install manifest is available for uninstall")
-    if manifest.get("manifest_version") == 3:
-        records, support = _validate_v3_for_uninstall(
+    profile = _installed_profile(manifest)
+    if manifest.get("manifest_version") in {MANIFEST_VERSION, CORE_MANIFEST_VERSION}:
+        records, support = _validate_owned_install_for_uninstall(
             manifest,
             skills_root,
             codex_home,
@@ -3992,8 +4614,12 @@ def _dry_run_uninstall(options: UninstallOptions, skills_root: Path, codex_home:
     return {
         "status": "dry_run",
         "operation": "uninstall",
+        "profile": profile,
         "managed_skills": [record["name"] for record in records],
         "support_root": str(support),
+        "legacy_runtime_quiescence_required": (
+            profile == "full" and _requires_legacy_runtime_quiescence(codex_home, manifest)
+        ),
     }
 
 
@@ -4009,14 +4635,18 @@ def uninstall(options: UninstallOptions) -> dict[str, Any]:
     transaction_id = uuid.uuid4().hex
     transaction_workspaces = _transaction_workspace_paths(transaction_id, skills_root, codex_home)
     state_root = codex_home / ".coding-os-install"
-    with exclusive_install_lock(state_root, transaction_id, "uninstall"):
-        _recover_pending(state_root, skills_root, codex_home)
+    with exclusive_install_lock(state_root, transaction_id, "uninstall"), contextlib.ExitStack() as replacement:
+        _recover_pending(
+            state_root, skills_root, codex_home,
+            legacy_runtime_quiescent=options.legacy_runtime_quiescent,
+        )
         previous_current, pointer = _read_previous_current(state_root)
         if pointer is not None and pointer.get("status") == "uninstalled":
             return {"status": "already_uninstalled", "operation": "uninstall"}
         manifest = _load_previous_install(skills_root, codex_home)
         if manifest is None:
             raise TransactionError("no owned install manifest is available for uninstall")
+        profile = _installed_profile(manifest)
         transaction_dir = state_root / "transactions" / transaction_id
         transaction_dir.mkdir(parents=True, exist_ok=False)
         config_path = codex_home / "config.toml"
@@ -4031,6 +4661,7 @@ def uninstall(options: UninstallOptions) -> dict[str, Any]:
                     role: str(path) for role, path in transaction_workspaces.items()
                 },
                 "operation": "uninstall",
+                "profile": profile,
                 "status": "IN_PROGRESS",
                 "phase": None,
                 "created_at": utc_now(),
@@ -4057,8 +4688,8 @@ def uninstall(options: UninstallOptions) -> dict[str, Any]:
         journal.save()
         try:
             journal.phase("LOCK_ACQUIRED", skills_root, codex_home)
-            if manifest.get("manifest_version") == 3:
-                records, support_root = _validate_v3_for_uninstall(
+            if manifest.get("manifest_version") in {MANIFEST_VERSION, CORE_MANIFEST_VERSION}:
+                records, support_root = _validate_owned_install_for_uninstall(
                     manifest,
                     skills_root,
                     codex_home,
@@ -4079,6 +4710,17 @@ def uninstall(options: UninstallOptions) -> dict[str, Any]:
                 }:
                     raise TransactionError("legacy support root is outside the requested CodexHome")
             journal.phase("PREFLIGHT_VERIFIED", skills_root, codex_home)
+            if profile == "full":
+                legacy_quiescence_required = _requires_legacy_runtime_quiescence(
+                    codex_home, manifest
+                )
+                replacement.enter_context(_reserve_campaign_replacement(
+                    codex_home,
+                    legacy_runtime_quiescent=options.legacy_runtime_quiescent,
+                    legacy_quiescence_required=legacy_quiescence_required,
+                    previous_runtime_pin=_owned_campaign_pin(manifest),
+                ))
+                journal.data["requires_legacy_runtime_quiescence"] = legacy_quiescence_required
             journal.phase("SOURCE_VERIFIED", skills_root, codex_home)
             _assert_workspace_devices(transaction_workspaces, skills_root, codex_home)
             _create_transaction_workspaces(transaction_workspaces)
@@ -4096,8 +4738,10 @@ def uninstall(options: UninstallOptions) -> dict[str, Any]:
                         skill_rollback / str(record["name"]),
                     )
                 )
-            targets.append(_make_target("support", support_root, None, codex_rollback / support_root.name))
-            if manifest.get("manifest_version") == 3:
+            targets.append(
+                _make_support_target(manifest, support_root, None, codex_rollback / support_root.name)
+            )
+            if manifest.get("manifest_version") == MANIFEST_VERSION:
                 target_info = manifest["targets"]
                 hook_record = _previous_campaign_hook(manifest, codex_home)
                 if hook_record is not None:
@@ -4182,6 +4826,7 @@ def uninstall(options: UninstallOptions) -> dict[str, Any]:
             new_pointer = {
                 "protocol": TRANSACTION_PROTOCOL,
                 "status": "uninstalled",
+                "profile": profile,
                 "transaction_id": transaction_id,
                 "uninstalled_at": utc_now(),
                 "previous_install_manifest_sha256": (
@@ -4208,7 +4853,7 @@ def uninstall(options: UninstallOptions) -> dict[str, Any]:
             journal.save()
             _retain_and_cleanup(journal, state_root, committed=True, skills_root=skills_root, codex_home=codex_home)
             _fault_after("CLEANUP_COMPLETE", skills_root, codex_home)
-            return {"status": "uninstalled", "operation": "uninstall", "transaction_id": transaction_id}
+            return {"status": "uninstalled", "operation": "uninstall", "profile": profile, "transaction_id": transaction_id}
         except Exception as exc:
             if _pointer_matches_new(journal, state_root):
                 for target in journal.data.get("targets", []):
@@ -4221,10 +4866,111 @@ def uninstall(options: UninstallOptions) -> dict[str, Any]:
                 _retain_and_cleanup(
                     journal, state_root, committed=True, skills_root=skills_root, codex_home=codex_home
                 )
-                return {"status": "uninstalled_recovered", "operation": "uninstall", "transaction_id": transaction_id}
+                return {"status": "uninstalled_recovered", "operation": "uninstall", "profile": profile, "transaction_id": transaction_id}
             _rollback_targets(journal, state_root)
             _retain_and_cleanup(journal, state_root, committed=False, skills_root=skills_root, codex_home=codex_home)
             raise
+
+
+def restore_install_pointer(skills_root: Path | str, codex_home: Path | str) -> dict[str, Any]:
+    """Restore only a missing Full pointer from the installed transaction's completed journal."""
+    skills, codex = _canonical_roots(skills_root, codex_home)
+    state = codex / ".coding-os-install"
+    pointer_path = state / "current.json"
+    manifest_path = codex / "coding-os" / "install-manifest.json"
+    transactions = state / "transactions"
+    _assert_no_link_components(transactions, codex)
+    if not transactions.is_dir():
+        raise RecoveryError("no installed transaction journals are available for pointer restoration")
+
+    try:
+        if __package__:
+            from .agent.campaign_engine.runtime_bootstrap import (
+                RuntimeBootstrapError, RuntimeLayout, verify_cancel_dependency_closure,
+            )
+            from .inspect_install import _campaign_history
+        else:
+            from agent.campaign_engine.runtime_bootstrap import (
+                RuntimeBootstrapError, RuntimeLayout, verify_cancel_dependency_closure,
+            )
+            from inspect_install import _campaign_history
+    except ImportError as exc:
+        raise RecoveryError("run restore-pointer from the matching verified release source") from exc
+
+    with exclusive_install_lock(state, uuid.uuid4().hex, "restore-pointer"):
+        if os.path.lexists(pointer_path):
+            raise RecoveryError("the current install pointer already exists; refusing to overwrite it")
+        _assert_no_link_components(manifest_path, codex)
+        if not manifest_path.is_file():
+            raise RecoveryError("no exact installed manifest is available for pointer restoration")
+        manifest = _load_json(manifest_path, "installed manifest")
+        if (
+            _installed_profile(manifest) != "full"
+            or manifest.get("campaign_install_guard") != CAMPAIGN_INSTALL_GUARD
+        ):
+            raise RecoveryError("pointer restoration requires a Full installation with the shared install lock")
+        pin = _validate_runtime_pin(manifest.get("runtime_pin"))
+        transaction = pin["install_transaction"]
+        receipt = None
+        for directory in sorted(transactions.iterdir()):
+            journal_path = directory / "journal.json"
+            _assert_no_link_components(journal_path, transactions)
+            if not journal_path.is_file():
+                raise RecoveryError("an installation transaction has no readable journal")
+            data = _load_json(journal_path, "transaction journal")
+            if data.get("status") not in {"COMMITTED", "ROLLED_BACK", "NOOP"}:
+                raise RecoveryError("resolve the pending installation transaction before restoring the pointer")
+            if directory.name == transaction:
+                receipt = data
+
+        if (
+            receipt is None
+            or receipt.get("journal_version") != JOURNAL_VERSION
+            or receipt.get("transaction_protocol") != TRANSACTION_PROTOCOL
+            or receipt.get("transaction_id") != transaction
+            or receipt.get("operation") != "install"
+            or receipt.get("status") != "COMMITTED"
+            or receipt.get("phase") != "CLEANUP_COMPLETE"
+            or receipt.get("profile") != "full"
+            or receipt.get("runtime_pin") != pin
+        ):
+            raise RecoveryError("no completed Full transaction journal matches the installed manifest")
+        pointer = {
+            "protocol": TRANSACTION_PROTOCOL,
+            "status": "committed",
+            "profile": "full",
+            "transaction_id": transaction,
+            "install_manifest_path": str(manifest_path),
+            "install_manifest_sha256": _sha_file(manifest_path),
+            "bundle_sha256": pin["bundle_digest"],
+            "runtime_pin": pin,
+        }
+        content = _json_bytes(pointer)
+        if receipt.get("new_pointer") != pointer or receipt.get("new_pointer_sha256") != _sha_bytes(content):
+            raise RecoveryError("the committed pointer evidence differs from the installed manifest")
+        # The same pinned files required by emergency cancellation must survive.
+        # The restored pointer grants no exception to the normal runtime checks.
+        layout = RuntimeLayout(
+            codex.parent, codex, manifest_path.parent, skills, _campaign_state_db(codex),
+            manifest_path, manifest_path.with_name("install-bundle.manifest.json"),
+        )
+        try:
+            verify_cancel_dependency_closure(layout)
+        except (RuntimeBootstrapError, OSError) as exc:
+            raise RecoveryError(f"cannot verify the installed cancellation runtime: {exc}") from exc
+        history = _campaign_history(codex, expected_pin=pin)
+        if history.get("status") != "observed":
+            reason = history.get("reason", "campaign history is missing")
+            raise RecoveryError(f"cannot verify campaign history for pointer restoration: {reason}")
+        try:
+            _atomic_write_bytes(pointer_path, content, replace=False)
+        except FileExistsError as exc:
+            raise RecoveryError("the current install pointer appeared during recovery; it was preserved") from exc
+        except OSError as exc:
+            raise RecoveryError(f"cannot restore the current install pointer: {exc}") from exc
+        return {
+            "status": "pointer_restored", "operation": "restore-pointer", "transaction_id": transaction,
+        }
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -4247,6 +4993,8 @@ def build_parser() -> argparse.ArgumentParser:
     install_parser.add_argument("--codex-home", required=True)
     install_parser.add_argument("--expected-bundle-sha256", required=True)
     install_parser.add_argument("--expected-source-commit", required=True)
+    install_parser.add_argument("--profile", choices=INSTALL_PROFILES)
+    install_parser.add_argument("--legacy-runtime-quiescent", action="store_true")
     policy_action = install_parser.add_mutually_exclusive_group()
     policy_action.add_argument("--install-universal-policy", action="store_true")
     policy_action.add_argument("--remove-universal-policy", action="store_true")
@@ -4272,7 +5020,12 @@ def build_parser() -> argparse.ArgumentParser:
     uninstall_parser.add_argument("--skills-root", required=True)
     uninstall_parser.add_argument("--codex-home", required=True)
     uninstall_parser.add_argument("--legacy-overlap-migration", action="store_true")
+    uninstall_parser.add_argument("--legacy-runtime-quiescent", action="store_true")
     uninstall_parser.add_argument("--dry-run", action="store_true")
+
+    restore_parser = commands.add_parser("restore-pointer", help="Restore a missing Full installation pointer.")
+    restore_parser.add_argument("--skills-root", required=True)
+    restore_parser.add_argument("--codex-home", required=True)
     return parser
 
 
@@ -4316,6 +5069,8 @@ def execute(args: argparse.Namespace) -> dict[str, Any]:
                 archive_mode=args.archive_mode,
                 dry_run=args.dry_run,
                 preserve_skills=tuple(args.preserve_skill),
+                profile=args.profile,
+                legacy_runtime_quiescent=args.legacy_runtime_quiescent,
             )
         )
     if args.command == "uninstall":
@@ -4325,8 +5080,11 @@ def execute(args: argparse.Namespace) -> dict[str, Any]:
                 codex_home=args.codex_home,
                 legacy_overlap_migration=args.legacy_overlap_migration,
                 dry_run=args.dry_run,
+                legacy_runtime_quiescent=args.legacy_runtime_quiescent,
             )
         )
+    if args.command == "restore-pointer":
+        return restore_install_pointer(args.skills_root, args.codex_home)
     raise AssertionError(f"unhandled command: {args.command}")
 
 

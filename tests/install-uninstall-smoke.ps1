@@ -208,9 +208,52 @@ raise SystemExit(cli.main(["--json", "doctor"], injected_runtime=runtime_layout(
   $Uninstalled = Get-Content -Raw -LiteralPath $CurrentPath | ConvertFrom-Json
   if ($Uninstalled.status -ne "uninstalled") { throw "Uninstall pointer was not committed." }
 
+  $CoreHome = Join-Path $TestRoot "core-profile\.codex"
+  $CoreSkills = Join-Path $CoreHome "skills"
+  $CoreInstallArguments = @(
+    "install", "--source-root", $RepoRoot, "--skills-root", $CoreSkills,
+    "--codex-home", $CoreHome, "--expected-bundle-sha256", $BundleHash,
+    "--expected-source-commit", $SourceCommit, "--archive-mode"
+  )
+  Invoke-Transaction -TransactionArguments ($CoreInstallArguments + @("--profile", "core"))
+  $CoreManifest = Get-Content -Raw -LiteralPath (Join-Path $CoreHome "coding-os\install-manifest.json") | ConvertFrom-Json
+  if ($CoreManifest.profile -ne "core" -or $CoreManifest.runtime_pin) {
+    throw "Core manifest misidentifies the installation."
+  }
+  foreach ($SkillName in ($RepositorySecuritySkills + @("codex-coding-os-master", "project-session-continuity", "ai-coding-discipline"))) {
+    if (-not (Test-Path -LiteralPath (Join-Path $CoreSkills "$SkillName\SKILL.md") -PathType Leaf)) {
+      throw "Core skill is missing: $SkillName"
+    }
+  }
+  $CoreForbiddenPaths = @(
+    "coding-os\scripts\agent\campaign_engine", "hooks\campaign-engine", "hooks.json",
+    "coding-os-state", "AGENTS.md", "rules\default.rules", "config.toml"
+  )
+  foreach ($RelativePath in $CoreForbiddenPaths) {
+    if (Test-Path -LiteralPath (Join-Path $CoreHome $RelativePath)) {
+      throw "Core profile created an unexpected path: $RelativePath"
+    }
+  }
+  $CorePointer = Join-Path $CoreHome ".coding-os-install\current.json"
+  $CorePointerBefore = (Get-FileHash -Algorithm SHA256 -LiteralPath $CorePointer).Hash
+  Invoke-Transaction -TransactionArguments $CoreInstallArguments
+  if ((Get-FileHash -Algorithm SHA256 -LiteralPath $CorePointer).Hash -ne $CorePointerBefore) {
+    throw "Flagless Core reinstall changed current.json."
+  }
+  Invoke-Transaction -TransactionArguments @("uninstall", "--skills-root", $CoreSkills, "--codex-home", $CoreHome)
+  if ((Test-Path -LiteralPath (Join-Path $CoreHome "coding-os")) -or
+      (Test-Path -LiteralPath (Join-Path $CoreSkills "ai-coding-discipline")) -or
+      (Test-Path -LiteralPath (Join-Path $CoreHome "coding-os-state"))) {
+    throw "Core uninstall left an unexpected support, skill or campaign path."
+  }
+
   Write-Output "Transactional PowerShell install/uninstall smoke test passed."
 } finally {
-  if (Test-Path $TestRoot) {
-    Remove-Item -LiteralPath $TestRoot -Recurse -Force
+  if (Test-Path -LiteralPath $TestRoot) {
+    $ResolvedTestRoot = (Resolve-Path -LiteralPath $TestRoot).ProviderPath
+    if ($ResolvedTestRoot -ne [IO.Path]::GetFullPath($TestRoot)) {
+      throw "Test root unexpectedly resolved outside its disposable directory."
+    }
+    Remove-Item -LiteralPath $ResolvedTestRoot -Recurse -Force
   }
 }

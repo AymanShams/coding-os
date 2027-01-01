@@ -16,11 +16,13 @@ param(
   [switch]$ArchiveLegacyState,
   [string]$LegacyStateRoot,
   [switch]$LegacyOverlapMigration,
+  [switch]$LegacyRuntimeQuiescent,
   [switch]$ArchiveMode,
   [switch]$InstallExternalSkills,
   [switch]$AllowUnpinnedExternalSkills,
   [switch]$DryRun,
-  [ValidateSet("codex-design-artifacts", "doc")][string[]]$PreserveSkill = @()
+  [ValidateSet("codex-design-artifacts", "doc")][string[]]$PreserveSkill = @(),
+  [ValidateSet("Core", "Full")][string]$Profile
 )
 
 $ErrorActionPreference = "Stop"
@@ -87,6 +89,7 @@ $Arguments = @(
   "--universal-bundle-id", $UniversalBundleId
 )
 $Arguments += @("--expected-source-commit", $ExpectedSourceCommit)
+if ($Profile) { $Arguments += @("--profile", $Profile.ToLowerInvariant()) }
 if ($InstallUniversalPolicy) { $Arguments += "--install-universal-policy" }
 if ($RemoveUniversalPolicy) { $Arguments += "--remove-universal-policy" }
 if ($PolicyAuthoritySource) { $Arguments += @("--policy-authority-source", $PolicyAuthoritySource) }
@@ -99,6 +102,7 @@ if ($ArchiveLegacyState) { $Arguments += "--archive-legacy-state" }
 if ($LegacyStateRoot) { $Arguments += @("--legacy-state-root", $LegacyStateRoot) }
 if ($ArchiveMode) { $Arguments += "--archive-mode" }
 if ($LegacyOverlapMigration) { $Arguments += "--legacy-overlap-migration" }
+if ($LegacyRuntimeQuiescent) { $Arguments += "--legacy-runtime-quiescent" }
 if ($DryRun) { $Arguments += "--dry-run" }
 foreach ($SkillName in $PreserveSkill) { $Arguments += @("--preserve-skill", $SkillName) }
 

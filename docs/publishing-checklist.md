@@ -7,7 +7,7 @@
 - Run `.\tests\install-uninstall-smoke.ps1`.
 - Confirm a new user can follow `templates/first-codex-prompt.md` with their own project idea.
 - Rebuild the ZIP with `.\scripts\package.ps1`.
-- Install from the ZIP in a clean Windows test account.
+- Exercise Core and Full from the ZIP in separate disposable accounts.
 
 ## Before public release
 
@@ -59,7 +59,10 @@
 
 - Create an annotated `vX.Y.Z` tag at the exact validated `main` head and verify the remote tag resolves to that commit before creating the release.
 - Name the assets `codex-coding-os-vX.Y.Z.zip` and `codex-coding-os-vX.Y.Z.zip.sha256`, and verify the uploaded ZIP digest against the sidecar.
-- Install the exact tagged source or verified release archive in a controlled test account. Confirm its generated `install-manifest.json` and SQLite `runtime_installations` record agree on source commit, bundle digest, install transaction, protocol version, schema compatibility, and host capability probe version.
+- Install the exact tagged source or verified release archive in disposable accounts. For Core, verify the selected profile, shared skills and ownership inventory, and check for absence of the campaign executable, hook registration and SQLite store. Execute a supervised example against the actual user-facing entry point.
+- For Full, confirm its generated `install-manifest.json` and SQLite `runtime_installations` record agree on source commit, bundle digest, install transaction, protocol version, schema compatibility, and host capability probe version.
+- Verify repeat installation, profile retention, Core promotion to Full, legacy upgrade protection, recovery before and after installation commit, and uninstall preservation of user-owned data.
+- Check the verified-source inspector on correct, drifted and incomplete installations. Compare the inspected files and campaign records before and after each run.
 - Inspect the ZIP and confirm excluded local files are absent.
 - Verify every third-party source in `external-skills/manifest.json`.
 - Confirm attribution and license notes in `THIRD_PARTY_SKILLS.md`.

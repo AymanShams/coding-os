@@ -41,11 +41,20 @@ work without improving the outcome.
 
 ## Choose the right amount of automation
 
-Ordinary Codex tasks remain appropriate for small changes. Campaigns serve
-work that benefits from durable state and bounded delivery across sessions.
-The additional machinery has to earn its place through accepted results.
+Supervised work can span several sessions and involve optional delegation.
+Resume with the current request, actual repository state and valid acceptance
+evidence. Check outcomes through the path people use, including relevant
+failure cases. A separate reviewer can challenge consequential changes
+against the same request and candidate. Record a self-check accurately when
+one agent fills both roles.
 
-The user approves one complete immutable contract. A pure reducer decides every
+Campaigns serve unattended work that benefits from durable state, bounded
+attempts and preserved cancellation across restarts. Compare the supervision
+and recovery each assignment needs before choosing this path. Routing models,
+account limits and machine-specific execution settings belong to each
+operator.
+
+For a campaign, the user approves one complete immutable contract. A pure reducer decides every
 lifecycle transition. A durable store serializes those decisions. A
 deterministic supervisor chooses only from the approved finite graph. Workers
 receive the smallest effective execution boundary. Evidence and external

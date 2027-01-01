@@ -45,6 +45,14 @@ codex_managed_plugin_skill_directories=(
 cleanup() { rm -rf "$test_root"; }
 trap cleanup EXIT
 
+fingerprint() {
+  "$python_cmd" -B - "$@" <<'PY'
+import hashlib, pathlib, sys
+for name in sys.argv[1:]:
+    print(hashlib.sha256(pathlib.Path(name).read_bytes()).hexdigest(), name)
+PY
+}
+
 install_synthetic_runtime() {
   "$python_cmd" -B "$repo_root/scripts/install_transaction.py" --json install \
     --source-root "$repo_root" \
@@ -52,7 +60,7 @@ install_synthetic_runtime() {
     --codex-home "$codex_home" \
     --expected-bundle-sha256 "$bundle_hash" \
     --expected-source-commit "$source_commit" \
-    --archive-mode
+    --archive-mode "$@"
 }
 
 uninstall_synthetic_runtime() {
@@ -66,7 +74,7 @@ printf 'preserved-config' > "$codex_home/config.toml"
 printf 'preserved-case' > "$codex_home/case-state/case.json"
 printf 'preserved-plugin' > "$codex_home/plugins/plugin.txt"
 printf 'preserved-skill' > "$skills_root/unmanaged/SKILL.md"
-preserved_before="$(sha256sum "$codex_home/config.toml" "$codex_home/case-state/case.json" "$codex_home/plugins/plugin.txt" "$skills_root/unmanaged/SKILL.md")"
+preserved_before="$(fingerprint "$codex_home/config.toml" "$codex_home/case-state/case.json" "$codex_home/plugins/plugin.txt" "$skills_root/unmanaged/SKILL.md")"
 
 rejection_output="$test_root/noncanonical-install.txt"
 if HOME="$profile_root" CODEX_HOME= SKILLS_ROOT= bash "$repo_root/scripts/install.sh" \
@@ -113,7 +121,7 @@ for skill_name in "${repository_security_skills[@]}"; do
 done
 for skill_name in "${codex_managed_plugin_skill_directories[@]}"; do
   test ! -e "$skills_root/$skill_name"
-  test ! -e "$skills_root/${skill_name^^}"
+  test ! -e "$skills_root/$(printf '%s' "$skill_name" | tr '[:lower:]' '[:upper:]')"
 done
 test ! -e "$codex_home/coding-os/capability-routing"
 test ! -e "$codex_home/coding-os/capability-index"
@@ -138,10 +146,10 @@ PY
 )"
 "$python_cmd" -c 'import json,sys; value=json.load(sys.stdin); assert value["ok"] and value["integrity"]["status"] == "ok"' <<<"$doctor_output"
 
-pointer_before="$(sha256sum "$codex_home/.coding-os-install/current.json")"
+pointer_before="$(fingerprint "$codex_home/.coding-os-install/current.json")"
 install_synthetic_runtime
-test "$(sha256sum "$codex_home/.coding-os-install/current.json")" = "$pointer_before"
-test "$(sha256sum "$codex_home/config.toml" "$codex_home/case-state/case.json" "$codex_home/plugins/plugin.txt" "$skills_root/unmanaged/SKILL.md")" = "$preserved_before"
+test "$(fingerprint "$codex_home/.coding-os-install/current.json")" = "$pointer_before"
+test "$(fingerprint "$codex_home/config.toml" "$codex_home/case-state/case.json" "$codex_home/plugins/plugin.txt" "$skills_root/unmanaged/SKILL.md")" = "$preserved_before"
 
 uninstall_synthetic_runtime
 test ! -e "$codex_home/coding-os"
@@ -151,10 +159,33 @@ for skill_name in "${repository_security_skills[@]}"; do
 done
 test ! -e "$codex_home/hooks/campaign-engine"
 test -f "$codex_home/coding-os-state/campaigns.sqlite3"
-test "$(sha256sum "$codex_home/config.toml" "$codex_home/case-state/case.json" "$codex_home/plugins/plugin.txt" "$skills_root/unmanaged/SKILL.md")" = "$preserved_before"
+test "$(fingerprint "$codex_home/config.toml" "$codex_home/case-state/case.json" "$codex_home/plugins/plugin.txt" "$skills_root/unmanaged/SKILL.md")" = "$preserved_before"
 "$python_cmd" - "$codex_home/.coding-os-install/current.json" <<'PY'
 import json, pathlib, sys
 assert json.loads(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))["status"] == "uninstalled"
 PY
+
+codex_home="$test_root/core-profile/.codex"
+skills_root="$codex_home/skills"
+install_synthetic_runtime --profile core
+"$python_cmd" -B - "$codex_home/coding-os/install-manifest.json" <<'PY'
+import json, pathlib, sys
+manifest = json.loads(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))
+assert manifest["profile"] == "core" and not manifest.get("runtime_pin")
+PY
+for skill_name in "${repository_security_skills[@]}" ai-coding-discipline codex-coding-os-master project-session-continuity; do
+  test -f "$skills_root/$skill_name/SKILL.md"
+done
+for relative_path in coding-os/scripts/agent/campaign_engine hooks/campaign-engine hooks.json \
+  coding-os-state AGENTS.md rules/default.rules config.toml; do
+  test ! -e "$codex_home/$relative_path"
+done
+pointer_before="$(fingerprint "$codex_home/.coding-os-install/current.json")"
+install_synthetic_runtime
+test "$(fingerprint "$codex_home/.coding-os-install/current.json")" = "$pointer_before"
+uninstall_synthetic_runtime
+test ! -e "$codex_home/coding-os"
+test ! -e "$skills_root/ai-coding-discipline"
+test ! -e "$codex_home/coding-os-state"
 
 echo "Transactional Bash install/uninstall smoke test passed."

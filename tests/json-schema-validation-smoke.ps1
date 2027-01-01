@@ -52,6 +52,20 @@ try {
   if ($UnexpectedPropertyErrors.Count -eq 0) {
     throw "An undeclared artifact property unexpectedly passed JSON Schema validation."
   }
+
+  $DuplicateCoreSkillFixture = Get-Content -Raw -LiteralPath $ManifestPath | ConvertFrom-Json
+  $DuplicateCoreSkillFixture.installation.profiles.core.skills += $DuplicateCoreSkillFixture.installation.profiles.core.skills[0]
+  [System.IO.File]::WriteAllText(
+    $TemporaryManifest,
+    ($DuplicateCoreSkillFixture | ConvertTo-Json -Depth 100),
+    [System.Text.UTF8Encoding]::new($false)
+  )
+  $DuplicateCoreSkillErrors = @(
+    Get-JsonSchemaValidationErrors -JsonPath $TemporaryManifest -SchemaPath $SchemaPath
+  )
+  if ($DuplicateCoreSkillErrors.Count -eq 0) {
+    throw "A duplicate Core profile skill unexpectedly passed JSON Schema validation."
+  }
 } finally {
   if (Test-Path -LiteralPath $TemporaryManifest -PathType Leaf) {
     Remove-Item -LiteralPath $TemporaryManifest -Force

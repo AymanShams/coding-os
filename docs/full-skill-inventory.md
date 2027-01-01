@@ -12,7 +12,7 @@ to the upstream versions used for comparison or the Coding OS source. The
 | [chat-export-capability-miner](../.agents/skills/chat-export-capability-miner/SKILL.md) | [Coding OS](../.agents/skills/chat-export-capability-miner/SKILL.md) · [MPL-2.0](../LICENSE.md) | Created by Coding OS contributors | Finds reusable skills, tools, and workflows in AI chat exports. |
 | [ai-coding-discipline](../.agents/skills/ai-coding-discipline/SKILL.md) | [Coding OS](../.agents/skills/ai-coding-discipline/SKILL.md) · [MPL-2.0](../LICENSE.md) · [Forrest Chang’s Karpathy-guidelines implementation](https://github.com/multica-ai/andrej-karpathy-skills/blob/2c606141936f1eeef17fa3043a72095b4765b9c2/skills/karpathy-guidelines/SKILL.md) · [MIT declaration for Chang’s upstream repository](https://github.com/multica-ai/andrej-karpathy-skills/blob/2c606141936f1eeef17fa3043a72095b4765b9c2/README.md#license) · [Mnimiy’s extension](https://x.com/Mnilax/status/2053116311132155938) | Created by Coding OS contributors | Scopes coding work and verifies changes and proposed patches. The early skill drew on both sources. The [optional coding guidelines](coding-guidelines.md) retain short adaptations of Mnimiy’s rules 5–12. |
 | [new-project-documentation-system](../.agents/skills/new-project-documentation-system/SKILL.md) | [Coding OS](../.agents/skills/new-project-documentation-system/SKILL.md) · [MPL-2.0](../LICENSE.md) | Created by Coding OS contributors | Turns project sources into requirements, technical documentation, and a handoff. |
-| [project-session-continuity](../.agents/skills/project-session-continuity/SKILL.md) | [Coding OS](../.agents/skills/project-session-continuity/SKILL.md) · [MPL-2.0](../LICENSE.md) | Created by Coding OS contributors | Checks and manages campaign status at session boundaries. |
+| [project-session-continuity](../.agents/skills/project-session-continuity/SKILL.md) | [Coding OS](../.agents/skills/project-session-continuity/SKILL.md) · [MPL-2.0](../LICENSE.md) | Created by Coding OS contributors | Reconciles supervised work with current evidence and supports Full campaign status. |
 | [technical-docs-pack](../.agents/skills/technical-docs-pack/SKILL.md) | [Coding OS](../.agents/skills/technical-docs-pack/SKILL.md) · [MPL-2.0](../LICENSE.md) | Created by Coding OS contributors | Creates and maintains a [software documentation pack](../.agents/skills/technical-docs-pack/references/repo-docs-template.md). |
 | [create-prd](../.agents/skills/create-prd/SKILL.md) | [PM Skills](https://github.com/phuryn/pm-skills/tree/2b4e4dc1510eb4be06d10bb3196f4705aa30a929/pm-execution/skills/create-prd) · [MIT](https://github.com/phuryn/pm-skills/blob/2b4e4dc1510eb4be06d10bb3196f4705aa30a929/LICENSE) | Adapted | Expands requirements intake, journey coverage, and handoff checks. |
 | [product-strategy](../.agents/skills/product-strategy/SKILL.md) | [PM Skills](https://github.com/phuryn/pm-skills/tree/2b4e4dc1510eb4be06d10bb3196f4705aa30a929/pm-product-strategy/skills/product-strategy) · [MIT](https://github.com/phuryn/pm-skills/blob/2b4e4dc1510eb4be06d10bb3196f4705aa30a929/LICENSE) | Adapted | Adds problem framing, critique, and stakeholder and failure-path checks. |
@@ -53,6 +53,24 @@ to the upstream versions used for comparison or the Coding OS source. The
 | [code-review-graph](../.agents/skills/code-review-graph/SKILL.md) | [Coding OS companion](../.agents/skills/code-review-graph/SKILL.md) · [Code Review Graph](https://github.com/tirth8205/code-review-graph/tree/414c9f4a148777c49ac7f39dcfba3c58d83f72a8) · [MIT](https://github.com/tirth8205/code-review-graph/blob/414c9f4a148777c49ac7f39dcfba3c58d83f72a8/LICENSE) | Created as a tool companion | Guides graph-backed review with a separately installed tool. |
 | [vexor-cli](../.agents/skills/vexor-cli/SKILL.md) | [Vexor](https://github.com/scarletkc/vexor/tree/6035d105c6a8e06692d6c09e741a1336c62d54b7/plugins/vexor/skills/vexor-cli) · [MIT](https://github.com/scarletkc/vexor/blob/6035d105c6a8e06692d6c09e741a1336c62d54b7/LICENSE) | Adapted | Changes the description and documents a cache option against the early upstream source. |
 | [external-skill-management](../.agents/skills/external-skill-management/SKILL.md) | [Coding OS](../.agents/skills/external-skill-management/SKILL.md) · [MPL-2.0](../LICENSE.md) | Created by Coding OS contributors | Evaluates external skills, sources, licenses, installation, and adaptations. |
+
+## Profile coverage and dependencies
+
+Both installation profiles provide all 45 skill entries below the same managed
+skills root, subject to explicitly preserved external ownership. Full also
+installs the campaign compatibility script in `project-session-continuity`.
+Use its supervised path on Core. The Core file projection in
+[pack.manifest.json](../pack.manifest.json) is the source for packaging and
+verification.
+
+| Work | Dependencies and checks |
+|---|---|
+| Software work | `codex-coding-os-master` selects the path. `ai-coding-discipline` uses the applicable React, PostgreSQL permissions, secure-coding, architecture or Playwright specialist. Both profiles retain these skills and their bundled resources. Read the selected skill and its referenced guidance before acting. |
+| Project documentation | `new-project-documentation-system` uses the project brief, approved requirements and artifact-specific specialists. Both profiles keep its validator scripts and existing paths. |
+| Review and resumption | `deep-critic` and `evidence-checker` support a relevant challenge or evidence check. `project-session-continuity` uses the current request, Git and project validation for supervised work. |
+| Tool-dependent work | Playwright CLI requires Node/npm and the relevant browser. Document and PDF rendering can require libraries and local renderers. Graph, search and Vercel tools have their own installation, project and account prerequisites. Check the relevant skill before claiming the capability is ready. |
+| Provider-managed capability | Enable the supported Codex plugin or integration when you need its capabilities. Bundled guidance does not install provider services, plugin skills or credentials. |
+| Managed campaigns | The campaign branch of the master and continuity skills requires Full and the existing approval and host prerequisites. |
 
 ## Historical routing material
 

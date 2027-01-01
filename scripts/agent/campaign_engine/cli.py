@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import ast
 from dataclasses import asdict
+from contextlib import nullcontext
 import hashlib
 import json
 import math
@@ -22,6 +23,7 @@ if __package__ in {None, ""}:
         BootstrapEvidence,
         RuntimeBootstrapError,
         RuntimeLayout,
+        hold_install_guard,
         runtime_layout,
         verify_cancel_dependency_closure,
         verify_installed_bundle,
@@ -32,6 +34,7 @@ else:
         BootstrapEvidence,
         RuntimeBootstrapError,
         RuntimeLayout,
+        hold_install_guard,
         runtime_layout,
         verify_cancel_dependency_closure,
         verify_installed_bundle,
@@ -157,7 +160,9 @@ def _emit(value: Any, *, json_output: bool) -> None:
 
 def _store(args: argparse.Namespace) -> CampaignStore:
     del args
-    return CampaignStore(_state_path())
+    layout = _layout()
+    install_lock = layout.codex_home / ".coding-os-install" / "install.lock"
+    return CampaignStore(layout.state_db, create=not install_lock.exists())
 
 
 def _driver(store: CampaignStore) -> ExternalEffectDriver:
@@ -1094,7 +1099,7 @@ def main(
 ) -> int:
     """Run against canonical production paths or an in-process test layout."""
 
-    global _BOOTSTRAP_EVIDENCE, _BOOTSTRAP_FAILURE, _RUNTIME_LAYOUT
+    global _RUNTIME_LAYOUT
     arguments = list(argv if argv is not None else sys.argv[1:])
     json_anywhere = "--json" in arguments
     if json_anywhere:
@@ -1106,6 +1111,28 @@ def main(
         _RUNTIME_LAYOUT = injected_runtime or runtime_layout()
         if injected_runtime is None:
             verify_launcher(_RUNTIME_LAYOUT, Path(__file__))
+        # Temporary fixtures can provide an injected layout without an installer.
+        # A fixture created by an installer follows the production interlock.
+        state = _RUNTIME_LAYOUT.codex_home / ".coding-os-install"
+        guard = (
+            hold_install_guard(_RUNTIME_LAYOUT)
+            if injected_runtime is None or (state / "install.lock").exists()
+            else nullcontext()
+        )
+        with guard:
+            return _dispatch(arguments, command, json_anywhere)
+    except (RuntimeBootstrapError, OSError) as exc:
+        _emit(
+            {"ok": False, "code": "RUNTIME_BOOTSTRAP_FAILED", "message": str(exc)},
+            json_output=json_anywhere,
+        )
+        return EXIT_FAILED
+
+
+def _dispatch(arguments: list[str], command: str, json_anywhere: bool) -> int:
+    global _BOOTSTRAP_EVIDENCE, _BOOTSTRAP_FAILURE
+    assert _RUNTIME_LAYOUT is not None
+    try:
         _BOOTSTRAP_EVIDENCE = verify_installed_bundle(_RUNTIME_LAYOUT)
         _BOOTSTRAP_FAILURE = None
     except RuntimeBootstrapError as exc:

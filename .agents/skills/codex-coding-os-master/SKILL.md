@@ -1,19 +1,27 @@
 ---
 name: codex-coding-os-master
-description: Use for software implementation, review, validation, publication, installation, cancellation, or recovery through the single executable Coding OS campaign engine.
+description: Guide supervised software changes, review and resumption on Core or Full. Use the executable campaign engine only for explicitly approved unattended campaigns.
 ---
 
 # Codex Coding OS Master
 
-Use the installed `coding-os/scripts/agent/campaign_engine/cli.py` beneath
-the Codex home as the only automated lifecycle authority. Campaign state
-lives under `coding-os-state/` in the same Codex home. The Codex home is
-`%USERPROFILE%\.codex` on Windows and `$HOME/.codex` on macOS and Linux.
+## Supervised software work
 
-For manual coding, follow the current task, repository sources, exact Git
-identity, and project validation. For automated work, admit one immutable finite
-campaign specification, obtain approval of its exact specification digest, and
-run only the engine command named in its receipt.
+Use the current request, repository instructions, relevant product sources,
+Git evidence and project validation. Read `ai-coding-discipline` and the
+specialists relevant to the change. Preserve existing edits in the canonical
+checkout. Plan and delegate where that improves a consequential change and
+the current environment supports it. A single agent can implement and verify
+a change. Describe its own verification as a self-check.
+
+Check the requested behavior on representative inputs through the real entry
+point. Bind the result to the exact revision and tested changes, including
+working-tree edits where applicable. For consequential work, an independent
+reviewer can verify the same candidate and evidence against the original
+request. Correct the material findings the task authorizes and rerun affected
+checks. Resume supervised work with `project-session-continuity`.
+
+## Decisions and delivery
 
 Start with the customer's requested outcome and approved sources. Reuse prior
 decisions while their scope and assumptions still hold. Derive routine technical
@@ -35,8 +43,8 @@ or silently discard the proposal. Prefer preserving the approved behavior when
 sources conflict and no customer benefit supports changing it. Producing a code
 change is not itself a reason to change the customer's outcome.
 
-For a status request, report the outcome, evidence, and remaining blocker from
-the engine or current Git evidence. Do not reopen answered questions, require a
+For supervised status, report the outcome, evidence and remaining blocker
+from current project and Git evidence. Query the engine for campaign status. Do not reopen answered questions, require a
 new documentation run, or create a status-only change. Change durable documents
 only when an approved requirement or technical contract has changed.
 Report only progress that the evidence establishes. A failed test alone proves
@@ -44,6 +52,14 @@ neither that implementation is complete nor that delivery occurred.
 
 Use Codex native skill discovery for manual work. Repository `AGENTS.md` owns
 authority boundaries. Skill selection grants no additional action authority.
+## Managed campaigns on Full
+
+The installed `coding-os/scripts/agent/campaign_engine/cli.py` beneath Codex
+home is the only automated lifecycle authority. The external
+`coding-os-state/campaigns.sqlite3` is under the same home. Admit one immutable
+finite specification, obtain approval of the exact specification digest, and
+run only the engine command named in the approved receipt.
+
 Check `doctor` entry prerequisites before promising campaign execution. Declare
 required host tools in proposed campaign nodes so unavailable capabilities
 are rejected before admission.

@@ -81,14 +81,19 @@ jobs:
           git archive --format=zip --output="$journey/baseline.zip" "$baseline"
           git archive --format=zip --output="$journey/candidate.zip" "$candidate"
           account_profile="$(python3 -c 'import os,pwd; print(pwd.getpwuid(os.getuid()).pw_dir)')"
-          bwrap --unshare-user --uid "$(id -u)" --gid "$(id -g)" --ro-bind / / \
-            --tmpfs "$account_profile" --tmpfs /tmp --proc /proc --dev /dev \
-            --ro-bind "$journey" /srv --chdir /srv \
-            --bind "$journey/output" /var/tmp --setenv HOME "$account_profile" --unsetenv CODEX_HOME --unsetenv SKILLS_ROOT \
-            --unsetenv PYTHONPATH --setenv PYTHONDONTWRITEBYTECODE 1 \
-            python3 -B /srv/supported_install_journey.py \
-            --baseline-archive /srv/baseline.zip --baseline-commit "$baseline" \
-            --candidate-archive /srv/candidate.zip --candidate-commit "$candidate"
+          for profile in full core; do
+            journey_args=()
+            if [[ "$profile" == core ]]; then journey_args+=(--core-only); fi
+            bwrap --unshare-user --uid "$(id -u)" --gid "$(id -g)" --ro-bind / / \
+              --tmpfs "$account_profile" --tmpfs /tmp --proc /proc --dev /dev \
+              --ro-bind "$journey" /srv --chdir /srv \
+              --bind "$journey/output" /var/tmp --setenv HOME "$account_profile" --unsetenv CODEX_HOME --unsetenv SKILLS_ROOT \
+              --unsetenv PYTHONPATH --setenv PYTHONDONTWRITEBYTECODE 1 \
+              python3 -B /srv/supported_install_journey.py \
+              --baseline-archive /srv/baseline.zip --baseline-commit "$baseline" \
+              --candidate-archive /srv/candidate.zip --candidate-commit "$candidate" \
+              --output "/var/tmp/$profile-install-journey.json" "${journey_args[@]}"
+          done
       - name: Check installation evidence
         id: evidence
         if: always()
@@ -249,6 +254,8 @@ jobs:
           retention-days: 14
       - name: Test transactional install contract
         run: python -B tests/test_install_transaction.py
+      - name: Test installation inspection and pointer restoration
+        run: python -B -m unittest tests.test_inspect_install tests.test_restore_pointer -v
       - name: Test optional external skill installation
         run: python -B tests/test_external_skills.py
       - name: Check retired router exclusion and plugin boundaries

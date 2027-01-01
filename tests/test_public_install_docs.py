@@ -1,4 +1,4 @@
-"""Public installation contract checks for the single campaign engine runtime."""
+"""Public installation and supervised workflow contract checks."""
 
 from __future__ import annotations
 
@@ -99,6 +99,45 @@ class PublicInstallDocumentationTests(unittest.TestCase):
         )
         self.assertIn('[[ -n "$expected_commit" ]] ||', self.install_sh)
         self.assertIn('install_parser.add_argument("--expected-source-commit", required=True)', self.transaction)
+
+    def test_core_is_the_first_use_in_installation_examples(self) -> None:
+        for guide in (self.readme, self.getting_started):
+            self.assertLess(guide.index("-Profile Core"), guide.index("-Profile Full"))
+            self.assertIn("--profile core --dry-run", guide)
+            self.assertIn("scripts/inspect_install.py", guide)
+        self.assertIn("-ArchiveMode -Profile Core -DryRun", self.getting_started)
+        self.assertIn("--archive-mode --profile core --dry-run", self.getting_started)
+
+    def test_core_has_all_catalogue_entries_and_keeps_required_skill_files(self) -> None:
+        core = self.pack_manifest["installation"]["profiles"]["core"]
+        all_skills = {entry["name"] for entry in self.pack_manifest["bundled_skills"]}
+        self.assertEqual(set(core["skills"]), all_skills)
+        self.assertEqual(len(all_skills), 45)
+        client = ".agents/skills/project-session-continuity/scripts/session_continuity.py"
+        self.assertEqual(core["excluded_skill_files"], [client])
+        for name in (
+            "react-best-practices",
+            "postgres-security-best-practices",
+            "security-best-practices",
+            "playwright",
+            "improve-codebase-architecture",
+            "new-project-documentation-system",
+        ):
+            self.assertIn(name, core["skills"])
+        for name in ("validate_workflow_manifest.py", "validate_filled_artifacts.py"):
+            path = f".agents/skills/new-project-documentation-system/scripts/{name}"
+            self.assertIn(path, {entry["path"] for entry in self.bundle_manifest["entries"]})
+            self.assertNotIn(path, core["excluded_skill_files"])
+
+    def test_supervised_csv_examples_execute_as_documented(self) -> None:
+        examples = self.repo_root / "docs" / "worked-examples.md"
+        code = re.findall(r"(?ms)^~~~python\n(.*?)^~~~$", examples.read_text(encoding="utf-8"))
+        self.assertEqual(len(code), 4, "Expected an implementation and check for each scenario")
+        for scenario, index in (("fix", 0), ("feature", 2)):
+            with self.subTest(scenario=scenario):
+                namespace: dict[str, object] = {}
+                exec(compile(code[index], str(examples), "exec"), namespace)
+                exec(compile(code[index + 1], str(examples), "exec"), namespace)
 
     def test_public_docs_define_the_complete_runtime_pin(self) -> None:
         for field in (

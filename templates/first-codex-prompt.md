@@ -1,5 +1,28 @@
 # First Codex Prompt
 
+## Supervised change
+
+~~~text
+Use the project's instructions and the applicable Coding OS skills. In the
+existing repository, make the following change within the limits I specify.
+
+Requested behavior
+{{what_the_user_should_be_able_to_do}}
+
+Evidence of success
+{{representative_input_expected_result_and_behavior_to_preserve}}
+
+Limits
+{{areas_excluded_and_actions_requiring_further_permission}}
+
+Preserve unfinished changes. Inspect the current behavior and direct tests.
+Verify the result at the entry point users use and report the exact candidate
+and inputs checked. If prior work exists, reconcile it with the current Git
+state and identify remaining validation.
+~~~
+
+## Documentation intake
+
 Use this intake only for a requested software documentation set. Give a single brief, PRD or plan directly to its specialist.
 
 ```text

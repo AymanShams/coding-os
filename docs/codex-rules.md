@@ -10,7 +10,7 @@ This pack includes an optional rules template at:
 
 ### User-level managed rules
 
-Install the managed universal policy through the transactional installer. Its
+Use Full and the transactional installer to install the optional managed universal policy. Its
 rules block adds no command prompts. The campaign engine authorizes automated
 external effects, while manual GitHub and Git commands follow the active
 session permissions. The installer replaces only the marked Coding OS block
@@ -22,7 +22,7 @@ $BundleDigest = (Get-Content .\install-bundle.manifest.json | ConvertFrom-Json).
 .\scripts\install.ps1 `
   -ExpectedSourceCommit $SourceCommit `
   -ExpectedBundleSha256 $BundleDigest `
-  -InstallUniversalPolicy `
+  -Profile Full -InstallUniversalPolicy `
   -PolicyAuthoritySource explicit-user-approval `
   -PolicyAuthorityReference "approved-universal-policy-installation"
 ```

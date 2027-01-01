@@ -23,11 +23,11 @@ function New-SyntheticRoots {
   }
 }
 
-$Scenarios = @(
-  @{ Operation = "install"; Point = "PROMOTION:middle"; ExpectedExit = 86 },
-  @{ Operation = "install"; Point = "CURRENT_POINTER_COMMITTED"; ExpectedExit = 86 },
-  @{ Operation = "uninstall"; Point = "PROMOTION:middle"; ExpectedExit = 86 }
-)
+$Scenarios = foreach ($ProfileName in @("full", "core")) {
+  @{ Profile = $ProfileName; Operation = "install"; Point = "PROMOTION:middle"; ExpectedExit = 86 }
+  @{ Profile = $ProfileName; Operation = "install"; Point = "CURRENT_POINTER_COMMITTED"; ExpectedExit = 86 }
+  @{ Profile = $ProfileName; Operation = "uninstall"; Point = "PROMOTION:middle"; ExpectedExit = 86 }
+}
 
 foreach ($Scenario in $Scenarios) {
   $Roots = New-SyntheticRoots
@@ -38,6 +38,7 @@ foreach ($Scenario in $Scenarios) {
       "--codex-home", $Roots.Codex,
       "--expected-bundle-sha256", $BundleHash,
       "--expected-source-commit", $SourceCommit,
+      "--profile", $Scenario.Profile,
       "--archive-mode"
     )
     if ($Scenario.Operation -eq "uninstall") {
@@ -60,17 +61,33 @@ foreach ($Scenario in $Scenarios) {
       $Current = Get-Content -Raw -LiteralPath (Join-Path $Roots.Codex ".coding-os-install\current.json") | ConvertFrom-Json
       if ($Current.status -ne "committed") { throw "Recovered install did not commit." }
       $Manifest = Get-Content -Raw -LiteralPath (Join-Path $Roots.Codex "coding-os\install-manifest.json") | ConvertFrom-Json
-      if ($Manifest.runtime_pin.source_commit -ne $SourceCommit) { throw "Recovered install source pin mismatch." }
-      if ($Manifest.runtime_pin.bundle_digest -ne $BundleHash) { throw "Recovered install bundle pin mismatch." }
+      if ($Manifest.profile -ne $Scenario.Profile) { throw "Recovered install profile mismatch." }
+      if ($Scenario.Profile -eq "full") {
+        if ($Manifest.runtime_pin.source_commit -ne $SourceCommit) { throw "Recovered install source pin mismatch." }
+        if ($Manifest.runtime_pin.bundle_digest -ne $BundleHash) { throw "Recovered install bundle pin mismatch." }
+      }
     } else {
       $Code = Invoke-Engine -Arguments @("uninstall", "--skills-root", $Roots.Skills, "--codex-home", $Roots.Codex)
       if ($Code -ne 0) { throw "Uninstall recovery invocation failed." }
       $Current = Get-Content -Raw -LiteralPath (Join-Path $Roots.Codex ".coding-os-install\current.json") | ConvertFrom-Json
       if ($Current.status -ne "uninstalled") { throw "Recovered uninstall did not commit." }
     }
+    if ($Scenario.Profile -eq "core") {
+      foreach ($RelativePath in @("coding-os-state", "hooks\campaign-engine", "hooks.json")) {
+        if (Test-Path -LiteralPath (Join-Path $Roots.Codex $RelativePath)) {
+          throw "Core recovery created an unexpected path: $RelativePath"
+        }
+      }
+    }
   } finally {
     Remove-Item Env:CCOS_INSTALL_TEST_MODE, Env:CCOS_INSTALL_TEST_FAIL_AFTER, Env:CCOS_INSTALL_TEST_HARD_CRASH -ErrorAction SilentlyContinue
-    if (Test-Path $Roots.Root) { Remove-Item -LiteralPath $Roots.Root -Recurse -Force }
+    if (Test-Path -LiteralPath $Roots.Root) {
+      $ResolvedTestRoot = (Resolve-Path -LiteralPath $Roots.Root).ProviderPath
+      if ($ResolvedTestRoot -ne [IO.Path]::GetFullPath($Roots.Root)) {
+        throw "Fault root unexpectedly resolved outside its disposable directory."
+      }
+      Remove-Item -LiteralPath $ResolvedTestRoot -Recurse -Force
+    }
   }
 }
 

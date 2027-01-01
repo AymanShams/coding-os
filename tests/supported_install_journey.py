@@ -125,10 +125,63 @@ def unpack(archive, commit, destination):
             "bundle_sha256": bundle["aggregate_sha256"], "root": destination}
 
 
-def install(source):
+def install(source, *extra_args, expected_exit=0):
     return run_json(["bash", str(source["root"] / "scripts/install.sh"),
                      "--archive-mode", "--expected-source-commit", source["commit"],
-                     "--expected-bundle-sha256", source["bundle_sha256"]], cwd=ACCOUNT_PROFILE)
+                     "--expected-bundle-sha256", source["bundle_sha256"], *extra_args],
+                    cwd=ACCOUNT_PROFILE, expected_exit=expected_exit)
+
+
+def core_installation(source, report):
+    """Check supervised installation through the public archive wrappers."""
+    skills_root = CODEX / "skills"
+    external_skill = skills_root / "example-user-skill/SKILL.md"
+    external_skill.parent.mkdir(parents=True)
+    external_skill.write_text("User-owned skill\n", encoding="utf-8")
+    original_hash = sha256(external_skill)
+    campaign_paths = (
+        LAUNCHER,
+        CODEX / "hooks/campaign-engine",
+        CODEX / "hooks.json",
+        CODEX / "coding-os-state",
+        CODEX / "AGENTS.md",
+        CODEX / "rules/default.rules",
+        CODEX / "config.toml",
+    )
+
+    def require_core_boundaries():
+        require(not any(path.exists() for path in campaign_paths),
+                "Core installation created campaign infrastructure or changed global configuration")
+        require(sha256(external_skill) == original_hash, "Core changed a user-owned skill")
+
+    report["core_install"] = install(source, "--profile", "core")
+    manifest = json.loads((INSTALLED / "install-manifest.json").read_text(encoding="utf-8"))
+    require(manifest.get("profile") == "core" and not manifest.get("runtime_pin"),
+            "Core profile and runtime boundary were not recorded")
+    pack = json.loads((source["root"] / "pack.manifest.json").read_text(encoding="utf-8"))
+    core_profile = pack["installation"]["profiles"]["core"]
+    core_skills = core_profile["skills"]
+    for name in core_skills:
+        live = skills_root / name / "SKILL.md"
+        expected = source["root"] / ".agents/skills" / name / "SKILL.md"
+        require(sha256(live) == sha256(expected), f"Core skill differs from the release archive: {name}")
+    for relative in core_profile.get("excluded_skill_files", []):
+        path = PurePosixPath(relative).relative_to(".agents/skills")
+        require(not (skills_root / path).exists(), f"Core installed an excluded skill file: {relative}")
+    report["verified_core_skills"] = len(core_skills)
+    require_core_boundaries()
+
+    pointer = CODEX / ".coding-os-install/current.json"
+    before = sha256(pointer)
+    report["core_reinstall"] = install(source)
+    require(sha256(pointer) == before, "Flagless Core reinstall changed the committed transaction")
+    require_core_boundaries()
+    report["core_uninstall"] = run_json(
+        ["bash", str(source["root"] / "scripts/uninstall.sh")], cwd=ACCOUNT_PROFILE)
+    require(not INSTALLED.exists(), "Core support remained after removal")
+    require(not any((skills_root / name).exists() for name in core_skills),
+            "A managed Core skill remained after removal")
+    require_core_boundaries()
 
 
 def installed_delivery(source, report, *, native_options=None):
@@ -236,11 +289,15 @@ def main():
     parser.add_argument("--candidate-archive", type=Path, required=True)
     parser.add_argument("--candidate-commit", required=True)
     parser.add_argument("--native", action="store_true", help="Run actual authenticated native model turns")
+    parser.add_argument("--core-only", action="store_true",
+                        help="Exercise the supervised installation and removal path")
     parser.add_argument("--native-model", help="Exact model for the optional native fixture")
     parser.add_argument("--native-effort", default="medium", choices=("low", "medium", "high", "max"))
     parser.add_argument("--worker-timeout", type=int, default=180)
     parser.add_argument("--output", type=Path, default=Path("/var/tmp/supported-install-journey.json"))
     args = parser.parse_args()
+    if args.core_only and args.native:
+        parser.error("--core-only does not run campaign model turns")
     require(args.output.parent.resolve() == Path("/var/tmp"), "Receipt must go to the dedicated /var/tmp mount")
     account = disposable_account(native=args.native)  # Reject non-disposable execution before any write.
     report = {"protocol": "ccos-supported-install-journey-v1", "status": "failed", "account": account,
@@ -253,11 +310,29 @@ def main():
             candidate = unpack(args.candidate_archive, args.candidate_commit, base / "candidate")
             report["sources"] = {name: {key: value for key, value in source.items() if key != "root"}
                                  for name, source in (("baseline", baseline), ("candidate", candidate))}
+            if args.core_only:
+                core_installation(candidate, report)
+                report["status"] = "passed"
+                print(json.dumps({"status": report["status"], "profile": "core"}))
+                return
             report["initial_install"] = install(baseline)
             report["initial_doctor"] = cli("doctor")
             require(report["initial_doctor"]["integrity"]["status"] == "ok", "Initial store integrity failed")
             require(cli("status")["campaign_count"] == 0, "Fresh installation contains a campaign")
-            report["upgrade"] = install(candidate)
+            prior_manifest = INSTALLED / "install-manifest.json"
+            if not json.loads(prior_manifest.read_text(encoding="utf-8")).get("campaign_install_guard"):
+                pointer = CODEX / ".coding-os-install/current.json"
+                before = sha256(pointer), sha256(prior_manifest)
+                rejected = install(candidate, expected_exit=2)
+                require(rejected.get("error") == "OwnershipError"
+                        and "--legacy-runtime-quiescent" in rejected.get("message", ""),
+                        "Legacy upgrade refusal did not explain the required quiescence")
+                require((sha256(pointer), sha256(prior_manifest)) == before,
+                        "Refused legacy upgrade changed the installed ownership")
+                report["unattested_legacy_upgrade_refusal"] = rejected
+                report["upgrade"] = install(candidate, "--legacy-runtime-quiescent")
+            else:
+                report["upgrade"] = install(candidate)
             require(report["upgrade"]["runtime_pin"]["source_commit"] == args.candidate_commit,
                     "Upgrade did not activate candidate source")
             report["upgraded_doctor"] = cli("doctor")

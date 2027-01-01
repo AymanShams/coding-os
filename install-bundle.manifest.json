@@ -1,5 +1,5 @@
 {
-  "aggregate_sha256": "a20b0481893fcba9a2b4b5f54a36929c7559c8492a865abf18713b331ec681ea",
+  "aggregate_sha256": "2d7700d3bba5b53bd58d8411487d7bf2e15fb4ee1f6ad7bf0d32c8f2ee3b53a7",
   "entries": [
     {
       "path": ".agents/skills/ai-coding-discipline/SKILL.md",
@@ -83,8 +83,8 @@
     },
     {
       "path": ".agents/skills/codex-coding-os-master/SKILL.md",
-      "sha256": "392be47dd07aab88b7ff9b1ca6343919d39efc2ef0fa5e52e56a17d01e8283c8",
-      "size": 3900
+      "sha256": "82cc02580f5a39cfabdb7605e5b0e5a7c5a6194134f32f22ee027d7d60da4390",
+      "size": 4676
     },
     {
       "path": ".agents/skills/codex-design-artifacts/SKILL.md",
@@ -538,8 +538,8 @@
     },
     {
       "path": ".agents/skills/project-session-continuity/SKILL.md",
-      "sha256": "ae7dbb9b3dd06fb79ec2709abb22219f4b1d2eb53defd7c5553a12b4c648d025",
-      "size": 931
+      "sha256": "a87d466a66a8f2c9bc667d027d17b8212a0662f9d12a02772ee4fa1866435d24",
+      "size": 1960
     },
     {
       "path": ".agents/skills/project-session-continuity/assets/active-slice-manifest.template.json",
@@ -2183,13 +2183,13 @@
     },
     {
       "path": ".github/workflows/validate.yml",
-      "sha256": "aedb4bb179117bd70ac8ee421dd0f5d717fc37339f70beee541fce5087ce3efe",
-      "size": 15761
+      "sha256": "551362343a031d5db9a76fe9a23ac4fab5e445079a94e487fd5db4694b1f554f",
+      "size": 16183
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "602d1dcc97eaa96a21f517509885d7435dad5960ba7d014187bb57e879d09a57",
-      "size": 31361
+      "sha256": "955e475e173c1d93abcd5dbd0b0162128ef403f6a15c8eae6c50fdcb27df6db6",
+      "size": 32015
     },
     {
       "path": "COMMERCIAL-USE.md",
@@ -2213,8 +2213,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "edce86a4afa7d44725846ffce9554e0405dbc4d0e83dc0d4b098ee8cde33da73",
-      "size": 24059
+      "sha256": "ab0aaf00acb52f770ee19e1071d852cb02a0bb598563c73acd46ce936452b7aa",
+      "size": 25432
     },
     {
       "path": "SECURITY.md",
@@ -2283,13 +2283,13 @@
     },
     {
       "path": "docs/codex-plugins-mcps-hooks.md",
-      "sha256": "30a844dd07f01995c98417a6e802234eef435a673a4a732a0d0a5aa6ec3e1d84",
-      "size": 8797
+      "sha256": "76deb491ddcb2b6d97ae14a030e0d69d6b4ad7a0a54f85545d6a51693710aac0",
+      "size": 8821
     },
     {
       "path": "docs/codex-rules.md",
-      "sha256": "6a00e7cd06dacb82c903246b479e6d50e077c25c3e9d0b362088161a09b3f3e8",
-      "size": 2629
+      "sha256": "2c850bbbe068560147205df3f9b7f18e40f790fe7d20110322b4f49ed407a703",
+      "size": 2660
     },
     {
       "path": "docs/coding-guidelines.md",
@@ -2298,8 +2298,8 @@
     },
     {
       "path": "docs/component-classification.md",
-      "sha256": "feab2b723435620d9523601f9bae2d96f185131c3b819a129c1897aba5003eda",
-      "size": 1827
+      "sha256": "8e0201f45760c8df6a6b78003432647a708a3b1f0a7b0564af1af78292388ca6",
+      "size": 2808
     },
     {
       "path": "docs/external-skills-installation.md",
@@ -2308,13 +2308,13 @@
     },
     {
       "path": "docs/full-skill-inventory.md",
-      "sha256": "8b0384f250d7ca071601a957ae9968e14d18d99c990ac481062e388d11e976bb",
-      "size": 19274
+      "sha256": "76ded5f2793fe64df72ba9e5bd8bae84ef6ebe7091c52319199d1aff31c74ddc",
+      "size": 21166
     },
     {
       "path": "docs/getting-started.md",
-      "sha256": "7b3a516449e0913c1f73ff14bb63470e6c083c53b1dc4d822ac61c78a37f93e4",
-      "size": 18005
+      "sha256": "7ae002c0f6749fad4b6c94929217f94fffb590d42c6955c472b0a91e1b0698a3",
+      "size": 24677
     },
     {
       "path": "docs/license-strategy.md",
@@ -2328,8 +2328,8 @@
     },
     {
       "path": "docs/pack-design.md",
-      "sha256": "7b193f01954cce01a4b8a3e47695e586efc7073b168978853604c114db9de981",
-      "size": 1779
+      "sha256": "82bd29b8cd00dc9724bbec66b2d3158e124432769a0b452a988901610697489d",
+      "size": 2240
     },
     {
       "path": "docs/parallel-worktree-doctrine.md",
@@ -2338,18 +2338,18 @@
     },
     {
       "path": "docs/philosophy.md",
-      "sha256": "40fa958828532c1c38febb8eb9f5aceed619f44489cb91b9e8df12635051ecec",
-      "size": 4859
+      "sha256": "45ceb919f840b67578f92910154a39a760de5646e2a7ceef92bb974e74e69e9d",
+      "size": 5362
     },
     {
       "path": "docs/publishing-checklist.md",
-      "sha256": "e582dd67226d0555e064435350ea490185caecfa832557b85f97e06348c56ba6",
-      "size": 7422
+      "sha256": "273093a9917da4bcf9822bce99c4c9db6077152af6874ea40847fa19e2b3a001",
+      "size": 8038
     },
     {
       "path": "docs/review-doctrine.md",
-      "sha256": "88c8e30a40ba60335ead10fa3624c116eb2bbf2c05d69c98a6b233af87a20913",
-      "size": 2137
+      "sha256": "ccec9d896dab508068ddda081c09ca2c100a7d596edd478e309a19ade1a7fca3",
+      "size": 2943
     },
     {
       "path": "docs/security-capability-operating-model.md",
@@ -2367,6 +2367,11 @@
       "size": 3581
     },
     {
+      "path": "docs/worked-examples.md",
+      "sha256": "00b665de4d7f02271f18512495f06936fc84c1858c83acbb62661ff590d32b8a",
+      "size": 5548
+    },
+    {
       "path": "external-skills/manifest.json",
       "sha256": "9765dfcf0338281392d7551f551dad570bf8c3b8f48af815b55f0aba3d8a20c7",
       "size": 6831
@@ -2378,13 +2383,13 @@
     },
     {
       "path": "pack.manifest.json",
-      "sha256": "552b764866225faa39c35c2c2eae270c31005bc87bcb441f76740f1df0e2d58f",
-      "size": 26907
+      "sha256": "7583e15211c266fcc59703e0ccc43ff91fec749816aba8fce68f3c3b0cb46028",
+      "size": 29459
     },
     {
       "path": "pack.schema.json",
-      "sha256": "ffabe86546e765d7aacebc6b16106f5e53ccef5925478691f08e49ae74ac8f6b",
-      "size": 8533
+      "sha256": "3d0e1300aec76826e8df3dabc6aaffa0354a6fdbf33effd16ef689c61915ccfd",
+      "size": 9855
     },
     {
       "path": "pyproject.toml",
@@ -2408,8 +2413,8 @@
     },
     {
       "path": "scripts/agent/campaign_engine/cli.py",
-      "sha256": "0ad7a77cb6eae4a035c9ce2548fee4daf317bac282b1c3042f2dcab294dad507",
-      "size": 51314
+      "sha256": "b70a380acd7cff8b22578b3339e65547d1526cb29d9a222f3f8241fb9a7748d0",
+      "size": 52401
     },
     {
       "path": "scripts/agent/campaign_engine/ed25519.py",
@@ -2448,13 +2453,13 @@
     },
     {
       "path": "scripts/agent/campaign_engine/runtime_bootstrap.py",
-      "sha256": "678d20da34bb080466aeb3531b7cddb2797e79ad81651dd025b101ddedea843f",
-      "size": 19169
+      "sha256": "3b03c604161cc525f8aa8efd0524d95e47fde1b97909d868c69dc963b357dfc7",
+      "size": 23457
     },
     {
       "path": "scripts/agent/campaign_engine/store.py",
-      "sha256": "f4d0adb25a5f4022971507c3d44bfeb2a43c7e5d5a2737227506e721014383e2",
-      "size": 133238
+      "sha256": "053db60fb3478e2f7dda5060eb32934363d297879f158f3acf9a9d25d6f493c7",
+      "size": 133684
     },
     {
       "path": "scripts/agent/campaign_engine/supervisor.py",
@@ -2482,24 +2487,29 @@
       "size": 4185
     },
     {
+      "path": "scripts/inspect_install.py",
+      "sha256": "691f6fd50d23b10054d87ceef6d87485ab939074d0211492f8d07d092c7b6bca",
+      "size": 38959
+    },
+    {
       "path": "scripts/install-external-skills.ps1",
       "sha256": "2866b504d470e7d1ab0bf18b6d24e1ac193cfe943b5d79e2635459b19b244b44",
       "size": 8594
     },
     {
       "path": "scripts/install.ps1",
-      "sha256": "e1242e2dfb3132fd0f6e8488d61109ff65cffacd278d48163cffdf536907815b",
-      "size": 5409
+      "sha256": "d9234714233a3e2ab49efa3a21a61ffe29a2a51fe5d9824cdf6c72788b425506",
+      "size": 5645
     },
     {
       "path": "scripts/install.sh",
-      "sha256": "6cc71233bb332240b5f5cff8387595ce0cd75ae1894373a9742944a77774c635",
-      "size": 5994
+      "sha256": "07317ae3200983304d20324cb437358a872d0259231a384ecdcca2343f09cffc",
+      "size": 6544
     },
     {
       "path": "scripts/install_transaction.py",
-      "sha256": "cd2a336d089108f4d5f4575f7f0184c087e06999d7d5f21e0312220cfd42a75d",
-      "size": 195526
+      "sha256": "d5e851960d96bec3e77be85a0dfc12e9cb9618d7d8d89b5d6b53d6d179db0d11",
+      "size": 234780
     },
     {
       "path": "scripts/json-schema-validation.ps1",
@@ -2508,8 +2518,8 @@
     },
     {
       "path": "scripts/package.ps1",
-      "sha256": "6d82489194cccde5e10e024448bd64edee223f0771081ad3ab77e9f91195efba",
-      "size": 8448
+      "sha256": "188e813e74b4664dfb3cfc1e2443992eb9cfcd585e88e1989beb69feb87ee274",
+      "size": 10315
     },
     {
       "path": "scripts/prepare_linux_validation_boundary.sh",
@@ -2548,13 +2558,13 @@
     },
     {
       "path": "scripts/uninstall.ps1",
-      "sha256": "b25952507e14f0aad3d25e500f6a01b142cadbf6b647a803decf4f4743aec7f6",
-      "size": 1451
+      "sha256": "10e479e5456ec055d5f7d76d3617814532c2a8fe3aec9c74b9f468536da21bab",
+      "size": 1562
     },
     {
       "path": "scripts/uninstall.sh",
-      "sha256": "95a77cd9a401e427ef6e855fbf8e1fec00ed300195c358b3b7746d1c83392309",
-      "size": 1230
+      "sha256": "02dbebcb494310d43d5004828023aeabe2794ec1a2848998c833fffdafe82d91",
+      "size": 1433
     },
     {
       "path": "scripts/validate-links.ps1",
@@ -2598,8 +2608,8 @@
     },
     {
       "path": "templates/first-codex-prompt.md",
-      "sha256": "d31c4162abc194025c8f042891f84279faf9547d1aecadd198e4ae2b8b354af4",
-      "size": 2229
+      "sha256": "994e1324b34450c67ee264703641403945be895a441d593e990d907a39b8a554",
+      "size": 2926
     },
     {
       "path": "templates/fresh-context-review.md",
@@ -2613,8 +2623,8 @@
     },
     {
       "path": "templates/handoff-note.md",
-      "sha256": "8fa95112f1831b254b3cd2bc33ec3ce298f0d85e56eb55fcadd568b8a2f62130",
-      "size": 1185
+      "sha256": "9e381b99a4f050205c261038bce1480b056fcc8030bf15c863d632f348eafe69",
+      "size": 1375
     },
     {
       "path": "templates/implementation-plan.md",
@@ -2658,8 +2668,8 @@
     },
     {
       "path": "templates/review-checklist.md",
-      "sha256": "a72f8833231fb47632ef0437015cd2477536a67df0c5f4d3b7609b01c04c1b1e",
-      "size": 1350
+      "sha256": "42d33e85f59598ca1cd313e60464cfc40e68be486d85d6371653a878c8c3f557",
+      "size": 1875
     },
     {
       "path": "templates/scoped-AGENTS.md",
@@ -2793,23 +2803,23 @@
     },
     {
       "path": "tests/install-transaction-faults.ps1",
-      "sha256": "16d8ed1c4cb3e899610ee7b2132b78c7db522f77ae3cff644e5205d7e143019e",
-      "size": 3755
+      "sha256": "36cc9681de020d1c393f1f2a224f26a7e713fd7b2a3b7b0b1e2ef9bd0d48c6af",
+      "size": 4639
     },
     {
       "path": "tests/install-uninstall-smoke.ps1",
-      "sha256": "b2281da761723d7f205ab1a2e01318262c5841e7737fae63117e63e40541459a",
-      "size": 10350
+      "sha256": "98176195e48473dace2f0e9e397ba0ce90a3b6824ed61a45e30476ebd70f615c",
+      "size": 12786
     },
     {
       "path": "tests/install-uninstall-smoke.sh",
-      "sha256": "2cd210ffe3996d9a8e24681763a0f432fc18e38f0227ed4f35601b843d36dafd",
-      "size": 6843
+      "sha256": "63aac443f4eb5f436401b2b924ed65b0778473c7fec000f6efd6bfdf9e076384",
+      "size": 8182
     },
     {
       "path": "tests/json-schema-validation-smoke.ps1",
-      "sha256": "88975d733dba76dc8480370c32a174d8754f88b32e54e66333513a156757d604",
-      "size": 2430
+      "sha256": "fe3271d698d23d836b072c58a8b26b1018cef09d91e2cb96fe5ea76d6bc3f3da",
+      "size": 3086
     },
     {
       "path": "tests/native_product_journey.py",
@@ -2818,8 +2828,8 @@
     },
     {
       "path": "tests/supported_install_journey.py",
-      "sha256": "ca2ebf22b7544ea3253db8f4970d3c8e92ac3f1bbd5c87bb775041796efcc1e8",
-      "size": 18070
+      "sha256": "5894ca68eb0bc58802c02dc6be99086e1c0e96c8e0a8f55941ebcda6f17066e0",
+      "size": 22234
     },
     {
       "path": "tests/test_campaign_acceptance_sources.py",
@@ -2917,9 +2927,14 @@
       "size": 2747
     },
     {
+      "path": "tests/test_inspect_install.py",
+      "sha256": "71e59b2d8916555aeb965e00ee9853e51bae8debf8ff6615d4ea72e92d4abbd1",
+      "size": 24241
+    },
+    {
       "path": "tests/test_install_transaction.py",
-      "sha256": "a1899cc05c4b1b6ba4ed2b9fbd6a936dd6a20eb4afb22d99c8f2d90cd04b8276",
-      "size": 144002
+      "sha256": "4285c4f23a4fb51ae13886bd9bb136b9a3e2f2bdd7de3c2b236bbd8e9cdce8d5",
+      "size": 169418
     },
     {
       "path": "tests/test_local_security_skill_parity.py",
@@ -2948,13 +2963,18 @@
     },
     {
       "path": "tests/test_public_install_docs.py",
-      "sha256": "05e3158cfc73b8c645e646e994a7843e3dcd4e95748761da217aad023175c4b0",
-      "size": 22012
+      "sha256": "4732e102444094acb43a171674c5e8490cdcd9b664f0a15f34f60d0112b5f448",
+      "size": 24327
     },
     {
       "path": "tests/test_reducer_mutation_gate.py",
       "sha256": "2af5f2ab81cd0ea84a084e8c1bd5e30c4445180ef985c2adbb7798ed992563e6",
       "size": 3618
+    },
+    {
+      "path": "tests/test_restore_pointer.py",
+      "sha256": "d670d0e97fc805f80dc5f4478d00b7511f4615748edf686d70a002854cf8b251",
+      "size": 7740
     },
     {
       "path": "tests/test_source_repository_profile.py",
@@ -2994,7 +3014,7 @@
   ],
   "package": {
     "name": "codex-coding-os",
-    "version": "1.6.0"
+    "version": "1.7.0"
   },
   "protocol": "CCOS-INSTALL-BUNDLE-v1"
 }

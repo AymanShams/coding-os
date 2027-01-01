@@ -151,7 +151,7 @@ complete user rules file by copying the template. See `docs/codex-rules.md`.
 
 ## Hooks policy
 
-The campaign hook is installed transactionally with the engine. It is a narrow
+On Full, the campaign hook is installed transactionally with the engine. Core omits it. It is a narrow
 enforcement and state-location client and does not own lifecycle state. Other
 optional hooks remain disabled unless separately reviewed and enabled.
 

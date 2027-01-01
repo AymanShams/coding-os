@@ -1,10 +1,26 @@
-# Exact-Head Review Doctrine
+# Software Review
 
-This doctrine applies to independent review in an approved software
-campaign. In ordinary work, the requested outcome sets the scope. A
-request to review a launch proposal may call for a recommendation. A
-request to find defects in the implementation calls for evidence of
-what breaks and how it affects users.
+## Supervised development
+
+A request to review a launch proposal may call for a recommendation. A
+request to find defects in software calls for evidence of what breaks and how
+it affects users. Match the depth of review to the consequences of the change.
+
+Give an independent reviewer the original request, governing project sources,
+base, exact candidate, acceptance scenarios and observed results. Include the
+dirty diff and relevant new files whenever they form part of the candidate.
+A single agent can carry out a fresh self-check and report it as such.
+Record reproducible defects with location, effect, triggering input and the
+correction or evidence needed for acceptance.
+
+Check representative behavior through the entry point that users or
+downstream systems actually use. After repair, rerun affected checks on the
+changed candidate. For example, an exported file that exists can still drop
+a valid zero quantity. Verify both the zero and missing-value cases through
+the exporter and read the CSV output. Use the
+[review checklist](../templates/review-checklist.md) to record the result.
+
+## Approved campaign review
 
 Review one frozen candidate head and diff against the approved objective,
 acceptance criteria, stable product sources, and explicit non-goals.

@@ -3,6 +3,7 @@ param(
   [string]$CodexHome = "$HOME\.codex",
   [string]$SkillsRoot,
   [switch]$LegacyOverlapMigration,
+  [switch]$LegacyRuntimeQuiescent,
   [switch]$DryRun
 )
 
@@ -21,6 +22,7 @@ $Arguments = @(
   "--codex-home", $CodexHome
 )
 if ($LegacyOverlapMigration) { $Arguments += "--legacy-overlap-migration" }
+if ($LegacyRuntimeQuiescent) { $Arguments += "--legacy-runtime-quiescent" }
 if ($DryRun) { $Arguments += "--dry-run" }
 $TargetDescription = "SkillsRoot=$SkillsRoot; CodexHome=$CodexHome"
 if ($DryRun -or $PSCmdlet.ShouldProcess($TargetDescription, "Run one transactional Codex Coding OS uninstall")) {
